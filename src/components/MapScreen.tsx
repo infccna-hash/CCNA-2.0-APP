@@ -18,11 +18,15 @@ export function MapScreen({
   onReset,
   onTransfer,
   onArcade,
+  onCodex,
+  onLabs,
 }: {
   onPlay: (a: MapAction) => void
   onReset: () => void
   onTransfer: () => void
   onArcade: () => void
+  onCodex: () => void
+  onLabs: () => void
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
@@ -38,6 +42,17 @@ export function MapScreen({
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button onClick={onCodex} className="neon-btn border-2 border-cyan bg-cyan/10 px-4 py-2 text-xs text-cyan">
+              ◈ Codex
+            </button>
+            <button
+              onClick={onLabs}
+              disabled={!s.completed['u2-cables']}
+              title={s.completed['u2-cables'] ? undefined : 'Clear Cut Wires to unlock'}
+              className="neon-btn border-2 border-acid bg-acid/10 px-4 py-2 text-xs text-acid"
+            >
+              ⌁ Labs{s.completed['u2-cables'] ? '' : ' (locked)'}
+            </button>
             <button
               onClick={onArcade}
               disabled={!s.completed['u4-subnet']}

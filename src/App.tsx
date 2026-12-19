@@ -5,6 +5,9 @@ import { game, useGame } from './game/store'
 import { Transfer } from './components/Transfer'
 import { FxLayer } from './components/Fx'
 import { Arcade } from './components/Arcade'
+import { Codex } from './components/Codex'
+import { LabList, LabPlayer, labXp } from './components/Labs'
+import { labs } from './content/labs'
 import { sfx } from './game/sfx'
 import { useEffect } from 'react'
 import { BossBattle } from './components/BossBattle'
@@ -18,6 +21,9 @@ type Screen =
   | { name: 'map' }
   | { name: 'transfer' }
   | { name: 'arcade' }
+  | { name: 'codex' }
+  | { name: 'labs' }
+  | { name: 'lab'; labId: string; run: number }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
   | { name: 'story'; panels: Panel[]; cta?: string; then: Screen }
@@ -76,6 +82,48 @@ export default function App() {
         onReset={() => game.reset()}
         onTransfer={() => setScreen({ name: 'transfer' })}
         onArcade={() => setScreen({ name: 'arcade' })}
+        onCodex={() => setScreen({ name: 'codex' })}
+        onLabs={() => setScreen({ name: 'labs' })}
+      />
+    )
+  } else if (screen.name === 'codex') {
+    view = <Codex onBack={() => setScreen(MAP)} />
+  } else if (screen.name === 'labs') {
+    view = (
+      <LabList
+        onBack={() => setScreen(MAP)}
+        onOpen={(labId) => {
+          setRun((r) => r + 1)
+          setScreen({ name: 'lab', labId, run })
+        }}
+      />
+    )
+  } else if (screen.name === 'lab') {
+    const lab = labs.find((l) => l.id === screen.labId)!
+    const LABS: Screen = { name: 'labs' }
+    view = (
+      <LabPlayer
+        key={screen.run}
+        lab={lab}
+        onExit={() => setScreen(LABS)}
+        onWin={(hints) => {
+          const first = !save.labs.includes(lab.id)
+          const xp = labXp(first, hints)
+          game.clearLab(lab.id)
+          const res = game.finish({ xp, accuracy: 0 })
+          game.track('labs')
+          setScreen({
+            name: 'result',
+            title: `${lab.title} fixed`,
+            xp,
+            accuracy: Math.max(0, 100 - hints * 25),
+            streak: res.streak,
+            streakBefore: res.streakBefore,
+            rankUp: res.rankUp,
+            extra: first ? (hints ? `Lab cleared with ${hints} hint${hints > 1 ? 's' : ''}` : 'Lab cleared with no hints: full XP') : 'Replay: +5 XP',
+            then: LABS,
+          })
+        }}
       />
     )
   } else if (screen.name === 'arcade') {
@@ -172,7 +220,9 @@ export default function App() {
       ? `lesson-${screen.lessonId}-${screen.run}`
       : screen.name === 'boss'
         ? `boss-${screen.run}`
-        : screen.name === 'story'
+        : screen.name === 'lab'
+          ? `lab-${screen.run}`
+          : screen.name === 'story'
           ? `story-${screen.panels[0]?.text}`
           : screen.name
   return (

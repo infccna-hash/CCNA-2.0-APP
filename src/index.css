@@ -231,3 +231,24 @@ body {
 
 /* Skip rendering (and animating) districts that are off screen */
 .district { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Codex tree */
+@keyframes grow { from { opacity: 0; transform: translateY(-6px) scaleY(0.92); transform-origin: top; } to { opacity: 1; transform: none; } }
+.anim-grow { animation: grow 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both; transform-origin: top; }
+@keyframes branch-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.anim-branch { animation: branch-in 0.3s ease-out both; }
+.codex-child { position: relative; margin-top: 0.5rem; }
+.codex-child::before { content: ''; position: absolute; left: -1rem; top: 1.35rem; width: 0.9rem; border-top: 2px solid color-mix(in srgb, var(--c) 35%, transparent); }
+@keyframes flow-step { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.flow-step { animation: flow-step 0.3s ease-out both; }
+@keyframes flow-packet { 0% { left: 0; opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+.flow-packet { left: 0; opacity: 0; animation: flow-packet 0.7s ease-in-out both; }
+@keyframes flow-packet-l { 0% { left: calc(100% - 10px); opacity: 1; } 90% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+.flow-packet.flow-left { animation-name: flow-packet-l; }
+
+/* Labs */
+@keyframes lab-packet { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes dead-link { 50% { stroke: #ff4b5c; opacity: 0.4; } }
+.lab-dead { animation: dead-link 0.8s ease-in-out infinite; }
+@keyframes ring { 0% { r: 4; opacity: 0.9; } 100% { r: 10; opacity: 0; } }
+.lab-ring { animation: ring 1.6s ease-out infinite; }

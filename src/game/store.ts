@@ -19,6 +19,7 @@ export interface Save {
   muted: boolean // sound only; vibration follows the device's reduce-motion setting
   arcadeBest: number
   daily: Daily
+  labs: string[] // troubleshooting labs cleared
 }
 
 export interface Daily {
@@ -43,6 +44,7 @@ const fresh = (): Save => ({
   muted: false,
   arcadeBest: 0,
   daily: { date: '', progress: {}, claimed: [] },
+  labs: [],
 })
 
 function load(): Save {
@@ -183,6 +185,9 @@ export const game = {
     set({ ...state, xp: state.xp + xp, daily: { ...state.daily, claimed: [...state.daily.claimed, id] } })
     return true
   },
+  clearLab(id: string) {
+    if (!state.labs.includes(id)) set({ ...state, labs: [...state.labs, id] })
+  },
   setArcadeBest(score: number) {
     if (score > state.arcadeBest) set({ ...state, arcadeBest: score })
   },
@@ -244,6 +249,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     seenIntro: true,
     muted: a.muted, // the device you are on keeps its own sound setting
     arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
+    labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
     lastPlayed: streakSrc.lastPlayed,

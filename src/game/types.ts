@@ -59,3 +59,66 @@ export interface District {
   lessons: Lesson[]
   boss?: Boss
 }
+
+// ---------- Codex: the protocol tree ----------
+export interface CodexStep {
+  from: number // index into actors
+  to: number
+  label: string
+}
+
+export interface CodexNode {
+  id: string
+  name: string
+  tag?: string // short badge, such as "TCP 22" or "L2"
+  summary: string // one or two plain sentences
+  facts?: string[]
+  actors?: string[] // 2 or 3 boxes for the message-flow diagram
+  steps?: CodexStep[]
+  commands?: string[]
+  lesson?: string // the mission that teaches it
+  children?: CodexNode[]
+}
+
+// ---------- Troubleshooting labs ----------
+export interface LabDevice {
+  id: string
+  name: string // hostname, used as the prompt
+  kind: 'router' | 'switch' | 'pc' | 'server' | 'cloud'
+  x: number // position in a 100 x 56 box
+  y: number
+  ip?: string
+}
+
+export interface LabShow {
+  cmd: string // full IOS form; shortened keywords are accepted
+  before: string
+  after?: string // output once the fault is fixed (defaults to before)
+}
+
+export interface Lab {
+  id: string
+  title: string
+  requires: string // lesson id that unlocks the lab
+  district: string // district id, for colour and grouping
+  briefing: Panel[]
+  symptom: string
+  devices: LabDevice[]
+  links: { a: string; b: string; la?: string; lb?: string }[]
+  /** Ping test: the devices the packet visits, there and back. */
+  trip: string[]
+  breakAt: number // index in trip where the packet dies while the fault is live
+  pingCmd: string // shown in the ping panel, e.g. "PC1> ping 10.0.2.10"
+  failText: string
+  consoles: Record<string, LabShow[]>
+  fix: {
+    device: string
+    context: string[] // config sub-mode command(s) that must be entered first, e.g. ["interface g0/1"]; [] = global config
+    steps: string[][] // commands in order; each step lists accepted forms
+    logs: string[] // console messages printed once fixed
+    stepLogs?: string[][] // messages printed as each step lands
+    traps?: { match: string[]; out: string }[] // common wrong moves, with an explanation
+  }
+  hints: [string, string, string]
+  debrief: string
+}

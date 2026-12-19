@@ -22,6 +22,8 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Sound: synthesized WebAudio effects (no audio files), with its own mute button saved in progress
 - Subnet Arcade: 60-second run of generated subnetting questions (hosts, masks, network and broadcast addresses, prefixes, subnet counts), best score saved; unlocks after Subnet Sprint
 - Daily quests: three goals a day with XP rewards, picked from the date and stored on the device
+- The Codex: every blueprint protocol as an expandable tree (6 branches, 53 nodes). Tap one to open it: what it does, ports and numbers, an animated message-flow diagram, the IOS commands and the mission that trains it. Searchable.
+- Field Labs: 9 troubleshooting simulations (dark port, DHCP relay, wrong VLAN, trunk allowed list, missing return route, OSPF area mismatch, NAT inside, ACL order, err-disabled port). Clickable topology, a live IOS-style console on each device (modes, shortened keywords, real show output), an end-to-end test that animates the packet, 3 hints and XP. Each lab unlocks with its mission.
 - Save transfer code: copy your progress from one device and paste it on another. No account or server needed
 
 ## Run it
