@@ -7,6 +7,7 @@ import { Byte, Portrait } from './Characters'
 import { Feedback } from './Feedback'
 import { Heart } from './Hud'
 import { fx } from './Fx'
+import { sfx } from '../game/sfx'
 
 export interface LessonResult {
   total: number
@@ -48,11 +49,15 @@ export function LessonPlayer({
       setCombo(n)
       fx.burst('#39ff88')
       fx.buzz(10)
+      sfx.play(n >= 3 ? 'combo' : 'correct')
+      game.track('correct')
+      game.track('combo', n, 'max')
       if (n >= 3) fx.text(`COMBO x${n}`, '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
     } else {
       if (combo >= 2) fx.text('COMBO LOST', '#8c7fb0', { x: innerWidth - 70, y: 110 })
       setCombo(0)
       fx.buzz([20, 40, 20])
+      sfx.play('wrong')
       fx.shake()
       fx.flash('#ff4b5c')
       setMissed((m) => new Set(m).add(idx))

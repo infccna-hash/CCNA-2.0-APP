@@ -7,6 +7,8 @@ import { Feedback } from './Feedback'
 import { Heart, fmt } from './Hud'
 import { Shell } from './LessonPlayer'
 import { fx } from './Fx'
+import { sfx } from '../game/sfx'
+import { game } from '../game/store'
 
 function sample<T>(arr: T[], n: number): T[] {
   const a = [...arr]
@@ -63,6 +65,8 @@ export function BossBattle({
       const finishing = hits + 1 >= boss.hp
       // Bolt flies from the answer to the boss, then the boss takes the punch.
       if (at) fx.bolt(at, finishing ? '#f5ff00' : '#00f0ff')
+      game.track('bossHits')
+      game.track('correct')
       setHits((h) => h + 1) // game state updates now; only the visuals wait for the bolt
       setTimeout(() => {
         setHurt(true)
@@ -70,13 +74,17 @@ export function BossBattle({
         fx.burst('#ff4b5c', at, finishing ? 40 : 18)
         fx.text(finishing ? 'K.O.' : 'HIT!', '#f5ff00', at, finishing)
         fx.buzz(finishing ? [10, 30, 10, 30, 60] : 10)
+        sfx.play(finishing ? 'ko' : 'hit')
+        if (finishing) {
+          // One beat: punch, K.O., flash and confetti land together.
+          fx.flash('#ffffff')
+          fx.confetti()
+        }
       }, 240)
-      if (finishing) {
-        fx.flash('#ffffff')
-        fx.confetti()
-      }
+      sfx.play('zap')
     } else {
       setShields((s) => s - 1)
+      sfx.play('shield')
       fx.buzz([20, 40, 20])
       fx.shake()
       fx.flash('#ff4b5c')

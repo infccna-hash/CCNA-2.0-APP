@@ -2,6 +2,7 @@ import { rankFor, useGame } from '../game/store'
 import { useEffect } from 'react'
 import { Byte } from './Characters'
 import { fx, useCountUp } from './Fx'
+import { sfx } from '../game/sfx'
 
 export function Result({
   title,
@@ -28,6 +29,7 @@ export function Result({
   const accShown = useCountUp(accuracy)
   useEffect(() => {
     fx.confetti()
+    sfx.play(rankUp ? 'rankup' : 'win')
     if (rankUp) setTimeout(() => fx.confetti(['#ff2bd6', '#f5ff00']), 700)
   }, [rankUp])
   return (

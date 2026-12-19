@@ -4,6 +4,9 @@ import type { Panel } from './game/types'
 import { game, useGame } from './game/store'
 import { Transfer } from './components/Transfer'
 import { FxLayer } from './components/Fx'
+import { Arcade } from './components/Arcade'
+import { sfx } from './game/sfx'
+import { useEffect } from 'react'
 import { BossBattle } from './components/BossBattle'
 import { Story } from './components/Characters'
 import { Intro } from './components/Intro'
@@ -14,6 +17,7 @@ import { Result } from './components/Result'
 type Screen =
   | { name: 'map' }
   | { name: 'transfer' }
+  | { name: 'arcade' }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
   | { name: 'story'; panels: Panel[]; cta?: string; then: Screen }
@@ -41,6 +45,15 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(MAP)
   const [run, setRun] = useState(0) // remounts players on each new attempt
 
+  // A soft click on every answer chip.
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest?.('.chip:not(:disabled)')) sfx.play('tap')
+    }
+    addEventListener('pointerdown', onDown, true)
+    return () => removeEventListener('pointerdown', onDown, true)
+  }, [])
+
   let view: React.ReactNode
   if (!save.seenIntro) {
     view = <Intro onDone={(name) => game.setCallsign(name)} />
@@ -62,8 +75,11 @@ export default function App() {
         }}
         onReset={() => game.reset()}
         onTransfer={() => setScreen({ name: 'transfer' })}
+        onArcade={() => setScreen({ name: 'arcade' })}
       />
     )
+  } else if (screen.name === 'arcade') {
+    view = <Arcade onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'transfer') {
     view = <Transfer onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'lesson') {
@@ -88,6 +104,8 @@ export default function App() {
         onComplete={(r) => {
           const xp = screen.practice ? 5 : 10 + (r.accuracy === 100 ? 5 : 0)
           const res = game.finish({ lessonId: lesson.id, xp, accuracy: r.accuracy })
+          game.track(screen.practice ? 'practice' : 'missions')
+          if (r.accuracy === 100) game.track('perfect')
           if (screen.practice) game.gainHeart()
           setScreen({
             name: 'result',
@@ -120,6 +138,7 @@ export default function App() {
           const first = !save.bossesDefeated.includes(d.id)
           const xp = first ? 50 : 20
           const res = game.finish({ bossId: d.id, xp, accuracy })
+          game.track('bosses')
           setScreen({
             name: 'result',
             title: `${boss.name} defeated`,

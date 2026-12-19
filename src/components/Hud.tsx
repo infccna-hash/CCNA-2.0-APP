@@ -50,7 +50,17 @@ export function Hud() {
           ))}
           {s.hearts < MAX_HEARTS && <span className="ml-1 text-xs text-white/40">+1 in {fmt(msToNextHeart(s))}</span>}
         </div>
-        <div className="text-cyan">{s.xp} XP</div>
+        <div className="flex items-center gap-3">
+          <span className="text-cyan">{s.xp} XP</span>
+          <button
+            onClick={() => game.toggleMute()}
+            className="grid h-8 w-8 place-items-center rounded-full border border-edge text-white/70"
+            aria-label={s.muted ? 'Turn sound on' : 'Turn sound off'}
+            title={s.muted ? 'Sound off' : 'Sound on'}
+          >
+            {s.muted ? '🔇' : '🔊'}
+          </button>
+        </div>
       </div>
       <div className="mt-2 flex items-center gap-2 text-xs">
         <span className="font-display tracking-wider text-pink">{rank.name.toUpperCase()}</span>

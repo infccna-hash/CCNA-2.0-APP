@@ -4,6 +4,7 @@ import type { District } from '../game/types'
 import { useGame } from '../game/store'
 import { Byte, NullFace } from './Characters'
 import { Hud } from './Hud'
+import { Quests } from './Quests'
 
 export type MapAction =
   | { kind: 'lesson'; lessonId: string; practice: boolean }
@@ -16,10 +17,12 @@ export function MapScreen({
   onPlay,
   onReset,
   onTransfer,
+  onArcade,
 }: {
   onPlay: (a: MapAction) => void
   onReset: () => void
   onTransfer: () => void
+  onArcade: () => void
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
@@ -34,10 +37,21 @@ export function MapScreen({
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
-          <button onClick={onTransfer} className="neon-btn mt-4 border-2 border-volt bg-transparent px-5 py-2 text-sm text-volt">
-            ⇅ Move my progress
-          </button>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button
+              onClick={onArcade}
+              disabled={!s.completed['u4-subnet']}
+              title={s.completed['u4-subnet'] ? undefined : 'Clear Subnet Sprint to unlock'}
+              className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt"
+            >
+              ◢ Subnet Arcade{s.completed['u4-subnet'] ? '' : ' (locked)'}
+            </button>
+            <button onClick={onTransfer} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
+              ⇅ Move progress
+            </button>
+          </div>
         </div>
+        <Quests />
         {noHearts && (
           <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ember/50 bg-[#2a0710] p-3 text-sm">
             <Byte size={44} mood="sad" />

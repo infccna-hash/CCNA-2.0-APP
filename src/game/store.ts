@@ -16,6 +16,16 @@ export interface Save {
   completed: Record<string, { best: number; plays: number }>
   bossesDefeated: string[]
   seenIntro: boolean
+  muted: boolean // sound only; vibration follows the device's reduce-motion setting
+  arcadeBest: number
+  daily: Daily
+}
+
+export interface Daily {
+  date: string // YYYY-MM-DD, local time
+  progress: Record<string, number>
+  claimed: string[]
+  picks?: string[] // quest ids chosen for this date
 }
 
 const KEY = 'neon-grid-save-v1'
@@ -30,6 +40,9 @@ const fresh = (): Save => ({
   completed: {},
   bossesDefeated: [],
   seenIntro: false,
+  muted: false,
+  arcadeBest: 0,
+  daily: { date: '', progress: {}, claimed: [] },
 })
 
 function load(): Save {
@@ -146,6 +159,33 @@ export const game = {
   load(next: Save) {
     set(refill({ ...fresh(), ...next }))
   },
+  toggleMute() {
+    set({ ...state, muted: !state.muted })
+  },
+  /** Count progress toward today's quests. kind is a quest metric such as 'correct' or 'missions'. */
+  track(kind: string, amount = 1, mode: 'add' | 'max' = 'add') {
+    const t = today()
+    const d = state.daily.date === t ? state.daily : { date: t, progress: {}, claimed: [] }
+    const cur = d.progress[kind] ?? 0
+    const next = mode === 'max' ? Math.max(cur, amount) : cur + amount
+    if (next === cur && d === state.daily) return
+    set({ ...state, daily: { ...d, progress: { ...d.progress, [kind]: next } } })
+  },
+  setDailyPicks(ids: string[]) {
+    const t = today()
+    const d = state.daily.date === t ? state.daily : { date: t, progress: {}, claimed: [] }
+    if (d.picks?.length) return
+    set({ ...state, daily: { ...d, picks: ids } })
+  },
+  claimQuest(id: string, xp: number) {
+    const t = today()
+    if (state.daily.date !== t || state.daily.claimed.includes(id)) return false
+    set({ ...state, xp: state.xp + xp, daily: { ...state.daily, claimed: [...state.daily.claimed, id] } })
+    return true
+  },
+  setArcadeBest(score: number) {
+    if (score > state.arcadeBest) set({ ...state, arcadeBest: score })
+  },
   reset() {
     set(fresh())
   },
@@ -202,6 +242,9 @@ export function mergeSaves(a: Save, b: Save): Save {
     completed,
     bossesDefeated: [...new Set([...a.bossesDefeated, ...b.bossesDefeated])],
     seenIntro: true,
+    muted: a.muted, // the device you are on keeps its own sound setting
+    arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
+    daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
     lastPlayed: streakSrc.lastPlayed,
     hearts: heartsSrc.hearts,

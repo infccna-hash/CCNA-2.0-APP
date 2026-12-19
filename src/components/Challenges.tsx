@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Challenge } from '../game/types'
 import { matchesCommand, norm } from '../game/cli'
+import { sfx } from '../game/sfx'
 
 export interface ChallengeProps<T extends Challenge = Challenge> {
   c: T
@@ -281,6 +282,7 @@ function Sprint({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type:
       finish(false)
       return
     }
+    if (left <= 5) sfx.play('tick')
     const t = setTimeout(() => setLeft((s) => s - 1), 1000)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps

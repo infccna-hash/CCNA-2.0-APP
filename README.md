@@ -19,6 +19,9 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Act 3, Highway Nexus: 8 missions covering all of CCNA domain 3.0 (reading the routing table, longest match and AD, IPv4/IPv6 static, default, host and floating static routes, single-area OSPFv2 and OSPFv3, DR/BDR, router ID, HSRP and VRRP) and the Loop Serpent boss
 - Act 4, Citadel: 9 missions covering all of CCNA domain 4.0 (local users and SSH, AAA with TACACS+ and RADIUS, SCP/SFTP, NAT/PAT, DNS records, IPsec VPNs, standard/extended/named ACLs, DHCP snooping, DAI, port security, storm control, RA guard) and the Spoofer boss
 - Act 5, AI Core: 6 missions covering all of CCNA domain 5.0 (agentic AI, prompting generative AI with data classification, management approaches from device-based to infrastructure as code, SNMP, Ansible, syslog) and the final NULL boss, which draws questions from the whole city
+- Sound: synthesized WebAudio effects (no audio files), with its own mute button saved in progress
+- Subnet Arcade: 60-second run of generated subnetting questions (hosts, masks, network and broadcast addresses, prefixes, subnet counts), best score saved; unlocks after Subnet Sprint
+- Daily quests: three goals a day with XP rewards, picked from the date and stored on the device
 - Save transfer code: copy your progress from one device and paste it on another. No account or server needed
 
 ## Run it
