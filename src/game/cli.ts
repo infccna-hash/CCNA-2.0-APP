@@ -1,7 +1,7 @@
 export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
 
-// Values such as addresses, masks and numbers must be typed in full.
-const isValue = (t: string) => /^[\d./:]+$/.test(t)
+// Values such as IPv4/IPv6 addresses, masks and numbers must be typed in full.
+const isValue = (t: string) => t.includes(':') || /^[\d./]+$/.test(t)
 
 /**
  * IOS-style matching: like a real Cisco CLI, each keyword may be shortened to a prefix
