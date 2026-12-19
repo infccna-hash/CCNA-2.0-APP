@@ -2,6 +2,8 @@
 
 A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called NULL has taken down the city's network. You are a netrunner taking it back one district at a time, through Duolingo-style missions.
 
+**Play it:** https://infccna-hash.github.io/CCNA-2.0-APP/ (works on phones, and you can install it as an app)
+
 ## What's in this prototype
 
 - Opening story, callsign, and comic-style cutscenes with Mara, Byte the drone, and NULL
