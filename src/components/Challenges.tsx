@@ -212,6 +212,14 @@ function Match({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 
 }
 
 // ---------- Terminal ----------
+/** Title bar that matches the prompt: a Cisco console, a Windows shell or a Linux terminal. */
+function windowTitle(device: string) {
+  if (/router|switch/i.test(device)) return `NEON-GRID-${device.match(/router|switch/i)![0].toUpperCase().slice(0, 1)}1 · console`
+  if (/^[a-z]:\\/i.test(device)) return 'NEON-GRID-PC · Command Prompt'
+  const host = device.match(/@([\w-]+)/)?.[1]
+  return host ? `${host} · terminal` : 'NEON-GRID-PC · terminal'
+}
+
 function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 'terminal' }>>) {
   const [val, setVal] = useState('')
   const ref = useRef<HTMLInputElement>(null)
@@ -225,7 +233,7 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
   return (
     <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label="Enter" />}>
       <div className="rounded-xl border-2 border-acid/40 bg-black p-4 font-mono text-acid shadow-[0_0_24px_#39ff8822]">
-        <div className="mb-2 text-xs text-acid/50">NEON-GRID-R1 · console</div>
+        <div className="mb-2 text-xs text-acid/50">{windowTitle(c.device)}</div>
         <form
           className="flex items-center gap-2"
           onSubmit={(e) => {
