@@ -40,6 +40,8 @@ export interface Boss {
   hp: number
   /** Each miss breaks one shield; the fight is lost when none are left. */
   shields: number
+  /** 'all' draws questions from every district (the final exam); default is this district only. */
+  pool?: 'all'
   seconds: number
   intro: Panel[]
   victory: Panel[]

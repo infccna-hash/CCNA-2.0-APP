@@ -7,7 +7,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 ## What's in this prototype
 
 - Opening story, callsign, and comic-style cutscenes with Mara, Byte the drone, and NULL
-- City map with a Duolingo-style path. Acts 1 to 4 are playable; each district opens after the previous boss falls. Act 5 is locked
+- City map with a Duolingo-style path. All 5 acts are playable; each district opens after the previous boss falls
 - 9 missions covering all 7 objectives of CCNA domain 1.0: OSI and TCP/IP, cables and interfaces, IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
 - 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands, keywords can be shortened like on a real router), Subnet sprint (timed)
 - XP and ranks, Uplink streak, firewall hearts that recharge, practice runs, wrong answers that come back at the end of a mission
@@ -18,6 +18,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Act 2, Market District: 9 missions covering all of CCNA domain 2.0 (VLANs, 802.1Q trunks, edge ports for phones/APs/hypervisors, SVIs and router on a stick, EtherChannel/LACP, CDP/LLDP, show-command troubleshooting, Rapid PVST+, PortFast and STP guards) and the VLAN Hopper boss
 - Act 3, Highway Nexus: 8 missions covering all of CCNA domain 3.0 (reading the routing table, longest match and AD, IPv4/IPv6 static, default, host and floating static routes, single-area OSPFv2 and OSPFv3, DR/BDR, router ID, HSRP and VRRP) and the Loop Serpent boss
 - Act 4, Citadel: 9 missions covering all of CCNA domain 4.0 (local users and SSH, AAA with TACACS+ and RADIUS, SCP/SFTP, NAT/PAT, DNS records, IPsec VPNs, standard/extended/named ACLs, DHCP snooping, DAI, port security, storm control, RA guard) and the Spoofer boss
+- Act 5, AI Core: 6 missions covering all of CCNA domain 5.0 (agentic AI, prompting generative AI with data classification, management approaches from device-based to infrastructure as code, SNMP, Ansible, syslog) and the final NULL boss, which draws questions from the whole city
 - Save transfer code: copy your progress from one device and paste it on another. No account or server needed
 
 ## Run it

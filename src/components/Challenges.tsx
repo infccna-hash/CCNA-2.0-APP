@@ -93,7 +93,7 @@ function Fill({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: '
         />
       }
     >
-      <div className="mb-6 rounded-xl border-2 border-edge bg-black/60 p-4 text-[15px] leading-relaxed break-words">
+      <div className="mb-6 rounded-xl border-2 border-edge bg-black/60 p-4 text-[15px] leading-relaxed break-words whitespace-pre-wrap">
         <span className="text-acid/80">{c.before}</span>{' '}
         <span className={`inline-block min-w-24 border-b-2 border-dashed border-cyan px-1 ${slotState}`}>
           {pick !== null ? c.options[pick] : '\u00a0'}

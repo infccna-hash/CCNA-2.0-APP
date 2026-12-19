@@ -32,7 +32,9 @@ type Screen =
 const MAP: Screen = { name: 'map' }
 
 // Built once, so the boss always gets the same array.
-const bossPools = Object.fromEntries(districts.map((d) => [d.id, d.lessons.flatMap((l) => l.challenges)]))
+const bossPools = Object.fromEntries(
+  districts.map((d) => [d.id, (d.boss?.pool === 'all' ? allLessons : d.lessons).flatMap((l) => l.challenges)]),
+)
 
 export default function App() {
   const save = useGame()
@@ -126,7 +128,7 @@ export default function App() {
             streak: res.streak,
             streakBefore: res.streakBefore,
             rankUp: res.rankUp,
-            extra: `${d.name} restored`,
+            extra: d.boss?.pool === 'all' ? 'Neon Grid restored. Every district is back online.' : `${d.name} restored`,
             then: { name: 'story', panels: boss.victory, cta: 'Back to map', then: MAP },
           })
         }}

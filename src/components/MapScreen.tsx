@@ -250,9 +250,11 @@ function Skyline({ lit }: { lit: number }) {
     <div className="relative -mx-4 h-40 overflow-hidden" aria-hidden>
       <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full opacity-70">
         {towers.map((t, i) => {
-          const on = i < lit * 2 // each restored district lights two towers
-          const fresh = on && i >= seen * 2
-          const freshDelay = 0.4 + (i - seen * 2) * 0.5
+          // The whole skyline is lit when all 5 districts are restored.
+          const litTowers = (n: number) => Math.round((n * towers.length) / 5)
+          const on = i < litTowers(lit)
+          const fresh = on && i >= litTowers(seen)
+          const freshDelay = 0.4 + (i - litTowers(seen)) * 0.5
           return (
             <g key={i}>
               <rect
