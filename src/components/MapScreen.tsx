@@ -15,11 +15,11 @@ const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52]
 export function MapScreen({
   onPlay,
   onReset,
-  onLeague,
+  onTransfer,
 }: {
   onPlay: (a: MapAction) => void
   onReset: () => void
-  onLeague: () => void
+  onTransfer: () => void
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
@@ -32,8 +32,8 @@ export function MapScreen({
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
-          <button onClick={onLeague} className="neon-btn mt-4 border-2 border-volt bg-transparent px-5 py-2 text-sm text-volt">
-            ϟ Weekly league
+          <button onClick={onTransfer} className="neon-btn mt-4 border-2 border-volt bg-transparent px-5 py-2 text-sm text-volt">
+            ⇅ Move my progress
           </button>
         </div>
         {noHearts && (

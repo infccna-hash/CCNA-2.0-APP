@@ -15,17 +15,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Progress saved in the browser. Installable on a phone as a web app (PNG and maskable icons)
 
 - Act 2, Market District: 9 missions covering all of CCNA domain 2.0 (VLANs, 802.1Q trunks, edge ports for phones/APs/hypervisors, SVIs and router on a stick, EtherChannel/LACP, CDP/LLDP, show-command troubleshooting, Rapid PVST+, PortFast and STP guards) and the VLAN Hopper boss
-- Optional accounts (email sign-in link), cloud saves and a weekly XP league, powered by Supabase
-
-## Turn on accounts and the league (optional)
-
-The game runs fully offline without this. To add accounts:
-
-1. Create a free project at supabase.com.
-2. In its SQL Editor, run `supabase/schema.sql`.
-3. In Authentication → URL Configuration, set Site URL to `https://infccna-hash.github.io/CCNA-2.0-APP/` and add it under Redirect URLs.
-4. In this repo, open Settings → Secrets and variables → Actions → Variables and add `VITE_SUPABASE_URL` (Project URL) and `VITE_SUPABASE_ANON_KEY` (the anon public key, from Project Settings → API). Both are public by design; row level security protects the data.
-5. Re-run the Deploy workflow.
+- Save transfer code: copy your progress from one device and paste it on another. No account or server needed
 
 ## Run it
 

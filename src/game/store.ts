@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 // All progress is kept on the device (localStorage) for the prototype.
-// Accounts and cloud saves come in step 3.
+// To move between devices, players copy a transfer code (see encodeSave / decodeSave).
 
 export const MAX_HEARTS = 5
 export const HEART_REFILL_MS = 20 * 60 * 1000 // one heart every 20 minutes
@@ -142,7 +142,7 @@ export const game = {
     set({ ...s, xp: s.xp + opts.xp, streak, lastPlayed: t, completed, bossesDefeated })
     return { streakBefore: before.streak, streak, rankUp: rankFor(s.xp + opts.xp).index > before.rank.index }
   },
-  /** Replace the save, for example with a merged cloud save. */
+  /** Replace the save, for example with one merged from a transfer code. */
   load(next: Save) {
     set(refill({ ...fresh(), ...next }))
   },
@@ -153,4 +153,49 @@ export const game = {
 
 export function useGame() {
   return useSyncExternalStore(game.subscribe, game.get)
+}
+
+// ---------- Transfer codes ----------
+// A code is "NG1-" + base64 of the save JSON + "-" + a short checksum, so typos are caught.
+
+function checksum(text: string) {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return (h >>> 0).toString(36)
+}
+
+export function encodeSave(s: Save) {
+  const json = JSON.stringify({ ...s, heartsAt: undefined })
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(json)))
+  return `NG1-${b64}-${checksum(b64)}`
+}
+
+export function decodeSave(code: string): Save | string {
+  const m = code.replace(/\s+/g, '').match(/^NG1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/)
+  if (!m) return 'That does not look like a Neon Grid code. It should start with NG1-.'
+  if (checksum(m[1]) !== m[2]) return 'The code is damaged. Copy the whole thing and try again.'
+  try {
+    const bytes = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))
+    const s = JSON.parse(new TextDecoder().decode(bytes))
+    if (typeof s.xp !== 'number' || typeof s.completed !== 'object' || !Array.isArray(s.bossesDefeated)) throw 0
+    return { ...fresh(), ...s, heartsAt: Date.now() }
+  } catch {
+    return 'The code could not be read.'
+  }
+}
+
+/** Combine two saves without losing progress from either. */
+export function mergeSaves(a: Save, b: Save): Save {
+  const top = b.xp > a.xp ? b : a
+  const completed = { ...a.completed }
+  for (const [id, v] of Object.entries(b.completed)) {
+    const o = completed[id]
+    completed[id] = o ? { best: Math.max(o.best, v.best), plays: Math.max(o.plays, v.plays) } : v
+  }
+  return {
+    ...top,
+    completed,
+    bossesDefeated: [...new Set([...a.bossesDefeated, ...b.bossesDefeated])],
+    seenIntro: true,
+  }
 }
