@@ -43,11 +43,15 @@ export function pickQuests(s: Save): Quest[] {
   const pool = QUESTS.filter((q) => !q.needs || q.needs(s))
   const picked: Quest[] = []
   let h = hash(today())
-  while (picked.length < 3 && picked.length < pool.length) {
+  let guard = 0
+  while (picked.length < 3 && picked.length < pool.length && guard++ < 64) {
     const q = pool[h % pool.length]
     if (!picked.includes(q)) picked.push(q)
-    h = (h * 1103515245 + 12345) >>> 0
+    // 32-bit LCG step. Math.imul keeps the low bits; a plain multiply overflows doubles and gets stuck.
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0
   }
+  // Never loop forever: top up in pool order if the guard ever trips.
+  for (const q of pool) if (picked.length < Math.min(3, pool.length) && !picked.includes(q)) picked.push(q)
   return picked
 }
 
