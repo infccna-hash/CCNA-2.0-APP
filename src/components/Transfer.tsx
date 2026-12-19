@@ -29,7 +29,7 @@ export function Transfer({ onBack }: { onBack: () => void }) {
     setInput('')
     setMsg({
       ok: true,
-      text: `Loaded. ${merged.callsign || 'Runner'} is a ${rankFor(merged.xp).name} with ${merged.xp} XP. Progress from both devices was kept.`,
+      text: `Loaded. ${merged.callsign || 'Runner'} is a ${rankFor(merged.xp).name} with ${merged.xp} XP. Missions, bosses, hearts and streak: the best of both devices was kept. The runner name comes from the save with more XP.`,
     })
   }
 

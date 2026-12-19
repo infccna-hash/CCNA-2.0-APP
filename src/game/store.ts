@@ -186,7 +186,12 @@ export function decodeSave(code: string): Save | string {
 
 /** Combine two saves without losing progress from either. */
 export function mergeSaves(a: Save, b: Save): Save {
-  const top = b.xp > a.xp ? b : a
+  const top = b.xp > a.xp ? b : a // callsign and XP come from the further-along save
+  // Hearts and streak are judged on their own, so a code can never cost you either.
+  const ra = refill(a)
+  const rb = refill(b)
+  const streakSrc = liveStreak(rb) > liveStreak(ra) ? rb : ra
+  const heartsSrc = rb.hearts !== ra.hearts ? (rb.hearts > ra.hearts ? rb : ra) : rb.heartsAt < ra.heartsAt ? rb : ra
   const completed = { ...a.completed }
   for (const [id, v] of Object.entries(b.completed)) {
     const o = completed[id]
@@ -197,5 +202,9 @@ export function mergeSaves(a: Save, b: Save): Save {
     completed,
     bossesDefeated: [...new Set([...a.bossesDefeated, ...b.bossesDefeated])],
     seenIntro: true,
+    streak: streakSrc.streak,
+    lastPlayed: streakSrc.lastPlayed,
+    hearts: heartsSrc.hearts,
+    heartsAt: heartsSrc.heartsAt,
   }
 }
