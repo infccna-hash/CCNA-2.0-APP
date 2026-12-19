@@ -1,0 +1,141 @@
+import { useState } from 'react'
+import { allLessons, districts } from './content'
+import type { Panel } from './game/types'
+import { game, useGame } from './game/store'
+import { BossBattle } from './components/BossBattle'
+import { Story } from './components/Characters'
+import { Intro } from './components/Intro'
+import { LessonPlayer } from './components/LessonPlayer'
+import { MapScreen } from './components/MapScreen'
+import { Result } from './components/Result'
+
+type Screen =
+  | { name: 'map' }
+  | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
+  | { name: 'boss'; districtId: string; run: number }
+  | { name: 'story'; panels: Panel[]; cta?: string; then: Screen }
+  | {
+      name: 'result'
+      title: string
+      xp: number
+      accuracy: number
+      streak: number
+      streakUp: boolean
+      rankUp: boolean
+      extra?: string
+      then: Screen
+    }
+
+const MAP: Screen = { name: 'map' }
+
+export default function App() {
+  const save = useGame()
+  const [screen, setScreen] = useState<Screen>(MAP)
+  const [run, setRun] = useState(0) // remounts players on each new attempt
+
+  let view: React.ReactNode
+  if (!save.seenIntro) {
+    view = <Intro onDone={(name) => game.setCallsign(name)} />
+  } else if (screen.name === 'map') {
+    view = (
+      <MapScreen
+        onPlay={(a) => {
+          setRun((r) => r + 1)
+          if (a.kind === 'lesson') setScreen({ name: 'lesson', lessonId: a.lessonId, practice: a.practice, run })
+          else {
+            const d = districts.find((x) => x.id === a.districtId)!
+            setScreen({
+              name: 'story',
+              panels: d.boss!.intro,
+              cta: 'Fight',
+              then: { name: 'boss', districtId: d.id, run },
+            })
+          }
+        }}
+        onReset={() => {
+          if (confirm('Erase all progress on this device?')) game.reset()
+        }}
+      />
+    )
+  } else if (screen.name === 'lesson') {
+    const lesson = allLessons.find((l) => l.id === screen.lessonId)!
+    view = (
+      <LessonPlayer
+        key={screen.run}
+        lesson={lesson}
+        practice={screen.practice}
+        onExit={() => setScreen(MAP)}
+        onFail={() =>
+          setScreen({
+            name: 'story',
+            panels: [
+              { speaker: 'null', text: 'FIREWALL BREACHED. RUN HOME, LITTLE RUNNER.' },
+              { speaker: 'byte', text: 'Out of hearts. They recharge over time, or replay a cleared node as practice to repair one.' },
+            ],
+            cta: 'Back to map',
+            then: MAP,
+          })
+        }
+        onComplete={(r) => {
+          const xp = screen.practice ? 5 : 10 + (r.accuracy === 100 ? 5 : 0)
+          const res = game.finish({ lessonId: lesson.id, xp, accuracy: r.accuracy })
+          if (screen.practice) game.gainHeart()
+          setScreen({
+            name: 'result',
+            title: lesson.title,
+            xp,
+            accuracy: r.accuracy,
+            streak: res.streak,
+            streakUp: res.streak > res.streakBefore,
+            rankUp: res.rankUp,
+            extra: screen.practice ? '+1 heart repaired' : r.accuracy === 100 ? 'Perfect run: +5 bonus XP' : undefined,
+            then: screen.practice ? MAP : { name: 'story', panels: lesson.outro, cta: 'Back to map', then: MAP },
+          })
+        }}
+      />
+    )
+  } else if (screen.name === 'boss') {
+    const d = districts.find((x) => x.id === screen.districtId)!
+    const boss = d.boss!
+    view = (
+      <BossBattle
+        key={screen.run}
+        boss={boss}
+        pool={d.lessons.flatMap((l) => l.challenges)}
+        onExit={() => setScreen(MAP)}
+        onLose={() => {
+          game.loseHeart()
+          setScreen({ name: 'story', panels: boss.defeat, cta: 'Back to map', then: MAP })
+        }}
+        onWin={(accuracy) => {
+          const first = !save.bossesDefeated.includes(d.id)
+          const xp = first ? 50 : 20
+          const res = game.finish({ bossId: d.id, xp, accuracy })
+          setScreen({
+            name: 'result',
+            title: `${boss.name} defeated`,
+            xp,
+            accuracy,
+            streak: res.streak,
+            streakUp: res.streak > res.streakBefore,
+            rankUp: res.rankUp,
+            extra: `${d.name} restored`,
+            then: { name: 'story', panels: boss.victory, cta: 'Back to map', then: MAP },
+          })
+        }}
+      />
+    )
+  } else if (screen.name === 'story') {
+    const s = screen
+    view = (
+      <div className="mx-auto min-h-full max-w-lg">
+        <Story key={JSON.stringify(s.panels)} panels={s.panels} cta={s.cta} onDone={() => setScreen(s.then)} />
+      </div>
+    )
+  } else {
+    const s = screen
+    view = <Result {...s} onNext={() => setScreen(s.then)} />
+  }
+
+  return <div className="city-bg scanlines min-h-full">{view}</div>
+}

@@ -1,0 +1,9 @@
+{
+  "name": "CCNA 2.0: Neon Grid",
+  "short_name": "Neon Grid",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07020f",
+  "theme_color": "#07020f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

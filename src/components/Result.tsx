@@ -1,0 +1,56 @@
+import { rankFor, useGame } from '../game/store'
+import { Byte } from './Characters'
+
+export function Result({
+  title,
+  xp,
+  accuracy,
+  streak,
+  streakUp,
+  rankUp,
+  extra,
+  onNext,
+}: {
+  title: string
+  xp: number
+  accuracy: number
+  streak: number
+  streakUp: boolean
+  rankUp: boolean
+  extra?: string
+  onNext: () => void
+}) {
+  const s = useGame()
+  const rank = rankFor(s.xp)
+  return (
+    <div className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-6 p-6 text-center">
+      <Byte size={96} mood="happy" />
+      <div>
+        <div className="text-xs tracking-[0.4em] text-white/40">HACK COMPLETE</div>
+        <h1 className="font-display text-3xl text-acid">{title}</h1>
+      </div>
+      <div className="grid w-full grid-cols-3 gap-3">
+        <Stat label="XP" value={`+${xp}`} color="text-cyan" />
+        <Stat label="ACCURACY" value={`${accuracy}%`} color={accuracy === 100 ? 'text-volt' : 'text-acid'} />
+        <Stat label="UPLINK" value={`${streak}d`} color="text-volt" />
+      </div>
+      {streakUp && <p className="anim-pop text-volt glow-volt">ϟ Uplink extended to {streak} days</p>}
+      {rankUp && (
+        <p className="anim-pop font-display text-pink glow-pink">RANK UP: {rank.name.toUpperCase()}</p>
+      )}
+      {extra && <p className="text-sm text-acid">{extra}</p>}
+      <button className="neon-btn w-full bg-acid text-void" onClick={onNext}>
+        Continue
+      </button>
+    </div>
+  )
+}
+
+function Stat({ label, value, color }: { label: string; value: string; color: string }) {
+  return (
+    <div className="anim-pop rounded-2xl border-2 border-edge bg-panel p-3">
+      <div className="text-[10px] tracking-widest text-white/40">{label}</div>
+      <div className={`font-display text-xl ${color}`}>{value}</div>
+    </div>
+  )
+}
