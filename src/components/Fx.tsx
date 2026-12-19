@@ -7,6 +7,7 @@ type Item =
   | { id: number; kind: 'burst'; x: number; y: number; color: string; count: number }
   | { id: number; kind: 'text'; x: number; y: number; color: string; text: string; big?: boolean }
   | { id: number; kind: 'flash'; color: string }
+  | { id: number; kind: 'bolt'; x: number; y: number; tx: number; ty: number; color: string }
 
 let items: Item[] = []
 let nextId = 1
@@ -35,6 +36,19 @@ function add(item: NoId<Item>, ms: number) {
 }
 
 export const fx = {
+  /** Short vibration on phones that support it. */
+  buzz(pattern: number | number[]) {
+    if (reduced() || typeof navigator === 'undefined' || !navigator.vibrate) return
+    try {
+      navigator.vibrate(pattern)
+    } catch {
+      /* some browsers block it without a user gesture */
+    }
+  },
+  /** A neon bolt flying from the tap point to a target. */
+  bolt(to: { x: number; y: number }, color = '#00f0ff', from = last) {
+    add({ kind: 'bolt', x: from.x, y: from.y, tx: to.x, ty: to.y, color }, 260)
+  },
   get tap() {
     return last
   },
@@ -77,6 +91,23 @@ export function FxLayer() {
   return (
     <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden>
       {items.map((it) => {
+        if (it.kind === 'bolt')
+          return (
+            <span
+              key={it.id}
+              className="fx-bolt absolute h-3 w-3 rounded-full"
+              style={
+                {
+                  left: it.x,
+                  top: it.y,
+                  background: it.color,
+                  boxShadow: `0 0 14px 4px ${it.color}`,
+                  '--tx': `${it.tx - it.x}px`,
+                  '--ty': `${it.ty - it.y}px`,
+                } as React.CSSProperties
+              }
+            />
+          )
         if (it.kind === 'flash') return <div key={it.id} className="fx-flash absolute inset-0" style={{ background: it.color }} />
         if (it.kind === 'text')
           return (

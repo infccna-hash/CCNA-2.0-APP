@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { districts } from '../content'
 import type { District } from '../game/types'
 import { useGame } from '../game/store'
@@ -29,7 +29,8 @@ export function MapScreen({
       <Hud />
       <main className="mx-auto max-w-lg px-4 pb-24">
         <Skyline lit={s.bossesDefeated.length} />
-        <div className="relative -mt-4 text-center">
+        <div className="relative isolate -mt-4 text-center">
+          <div className="pointer-events-none absolute inset-x-6 -top-4 -bottom-2 -z-10 rounded-3xl bg-void/75 blur-md" aria-hidden />
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
@@ -47,7 +48,7 @@ export function MapScreen({
           </div>
         )}
         {districts.map((d, i) => (
-          <DistrictPath key={d.id} d={d} onPlay={onPlay} gate={i > 0 ? districts[i - 1] : undefined} />
+          <DistrictPath key={d.id} d={d} index={i} onPlay={onPlay} gate={i > 0 ? districts[i - 1] : undefined} />
         ))}
         <button
           onClick={() => (armed ? (onReset(), setArmed(false)) : setArmed(true))}
@@ -61,7 +62,17 @@ export function MapScreen({
   )
 }
 
-function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction) => void; gate?: District }) {
+function DistrictPath({
+  d,
+  index,
+  onPlay,
+  gate,
+}: {
+  d: District
+  index: number
+  onPlay: (a: MapAction) => void
+  gate?: District
+}) {
   const s = useGame()
   const restored = s.bossesDefeated.includes(d.id)
   const noHearts = s.hearts <= 0
@@ -72,7 +83,7 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
 
   if (!d.available) {
     return (
-      <section className="mt-10 rounded-2xl border-2 border-dashed border-edge p-5 text-center opacity-70">
+      <section className="district mt-10 rounded-2xl border-2 border-dashed border-edge p-5 text-center opacity-70">
         <div className="flex items-center justify-center gap-3">
           <NullFace size={40} />
           <div className="text-left">
@@ -91,7 +102,7 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
   }
 
   return (
-    <section className="mt-8">
+    <section className="district mt-8">
       <div
         className={`rounded-2xl border-2 p-4 ${restored ? 'anim-sweep' : ''}`}
         style={{
@@ -140,7 +151,7 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
                 </div>
               )}
               <div className="flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
-              <div className={`relative ${locked ? '' : 'anim-bob'}`} style={{ animationDelay: `${(i % 4) * 0.4}s` }}>
+              <div className={`relative ${locked ? '' : 'anim-bob'}`} style={{ animationDelay: `${((i + index * 3) * 0.37) % 3}s` }}>
               {current && !noHearts && (
                 <span
                   className="anim-orbit pointer-events-none absolute -inset-2 rounded-full border-2 border-dashed"
@@ -207,7 +218,24 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
 }
 
 /** Neon skyline: one tower lights up for each district restored. */
+const SEEN_KEY = 'neon-grid-skyline-seen'
+
 function Skyline({ lit }: { lit: number }) {
+  // Towers lit since the last visit switch on in front of the player, one by one.
+  const [seen] = useState(() => {
+    try {
+      return Number(localStorage.getItem(SEEN_KEY) ?? lit)
+    } catch {
+      return lit
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem(SEEN_KEY, String(lit))
+    } catch {
+      /* ignore */
+    }
+  }, [lit])
   const towers = [
     { x: 4, w: 34, h: 70, c: '#00f0ff' },
     { x: 44, w: 26, h: 110, c: '#ff2bd6' },
@@ -220,12 +248,24 @@ function Skyline({ lit }: { lit: number }) {
   ]
   return (
     <div className="relative -mx-4 h-40 overflow-hidden" aria-hidden>
-      <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+      <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full opacity-70">
         {towers.map((t, i) => {
           const on = i < lit * 2 // each restored district lights two towers
+          const fresh = on && i >= seen * 2
+          const freshDelay = 0.4 + (i - seen * 2) * 0.5
           return (
             <g key={i}>
-              <rect x={t.x} y={140 - t.h} width={t.w} height={t.h} fill="#0d0620" stroke={on ? t.c : '#2a1650'} strokeWidth="1.5" />
+              <rect
+                x={t.x}
+                y={140 - t.h}
+                width={t.w}
+                height={t.h}
+                fill="#0d0620"
+                stroke={on ? t.c : '#2a1650'}
+                strokeWidth="1.5"
+                className={fresh ? 'win-on' : ''}
+                style={fresh ? { animationDelay: `${freshDelay}s` } : undefined}
+              />
               {Array.from({ length: Math.floor(t.h / 14) }, (_, r) =>
                 Array.from({ length: Math.floor(t.w / 10) }, (_, c) => (
                   <rect
@@ -235,8 +275,12 @@ function Skyline({ lit }: { lit: number }) {
                     width="4"
                     height="5"
                     fill={on ? t.c : '#3b1d70'}
-                    className={on ? 'win' : ''}
-                    style={{ animationDelay: `${((r * 7 + c * 3 + i) % 10) * 0.27}s` }}
+                    className={fresh ? 'win-on' : on ? 'win' : ''}
+                    style={{
+                      animationDelay: fresh
+                        ? `${freshDelay + (r * 0.05 + c * 0.03)}s`
+                        : `${((r * 7 + c * 3 + i) % 10) * 0.27}s`,
+                    }}
                   />
                 )),
               )}

@@ -47,9 +47,12 @@ export function LessonPlayer({
       const n = combo + 1
       setCombo(n)
       fx.burst('#39ff88')
+      fx.buzz(10)
       if (n >= 3) fx.text(`COMBO x${n}`, '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
     } else {
+      if (combo >= 2) fx.text('COMBO LOST', '#8c7fb0', { x: innerWidth - 70, y: 110 })
       setCombo(0)
+      fx.buzz([20, 40, 20])
       fx.shake()
       fx.flash('#ff4b5c')
       setMissed((m) => new Set(m).add(idx))

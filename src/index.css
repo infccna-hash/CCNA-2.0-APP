@@ -212,3 +212,22 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Boss punch: knocked back on hit */
+@keyframes punch { 0% { transform: none; } 25% { transform: translateX(10px) scale(0.88) rotate(6deg); filter: brightness(3); } 60% { transform: translateX(-3px) scale(1.04); } 100% { transform: none; } }
+.anim-punch { animation: punch 0.32s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+/* Bolt from answer to boss */
+@keyframes bolt { from { transform: translate(-50%, -50%) scale(0.6); opacity: 1; } to { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.4); opacity: 0.9; } }
+.fx-bolt { animation: bolt 0.24s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
+
+/* Timer in the last 15 seconds */
+@keyframes urgent { 50% { transform: scale(1.25); text-shadow: 0 0 12px #ff4b5c; } }
+.anim-urgent { display: inline-block; animation: urgent 1s ease-in-out infinite; }
+
+/* Towers lighting up after a district is restored */
+@keyframes light-on { 0% { opacity: 0.1; fill: #3b1d70; } 40% { opacity: 1; } 55% { opacity: 0.3; } 100% { opacity: 1; } }
+.win-on { animation: light-on 0.6s ease-out both; }
+
+/* Skip rendering (and animating) districts that are off screen */
+.district { content-visibility: auto; contain-intrinsic-size: auto 900px; }

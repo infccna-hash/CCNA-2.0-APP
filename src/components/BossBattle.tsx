@@ -61,17 +61,23 @@ export function BossBattle({
     const at = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined
     if (ok) {
       const finishing = hits + 1 >= boss.hp
-      setHits((h) => h + 1)
-      setHurt(true)
-      setTimeout(() => setHurt(false), 500)
-      fx.burst('#ff4b5c', at, finishing ? 40 : 18)
-      fx.text(finishing ? 'K.O.' : 'HIT!', '#f5ff00', at, finishing)
+      // Bolt flies from the answer to the boss, then the boss takes the punch.
+      if (at) fx.bolt(at, finishing ? '#f5ff00' : '#00f0ff')
+      setHits((h) => h + 1) // game state updates now; only the visuals wait for the bolt
+      setTimeout(() => {
+        setHurt(true)
+        setTimeout(() => setHurt(false), 500)
+        fx.burst('#ff4b5c', at, finishing ? 40 : 18)
+        fx.text(finishing ? 'K.O.' : 'HIT!', '#f5ff00', at, finishing)
+        fx.buzz(finishing ? [10, 30, 10, 30, 60] : 10)
+      }, 240)
       if (finishing) {
         fx.flash('#ffffff')
         fx.confetti()
       }
     } else {
       setShields((s) => s - 1)
+      fx.buzz([20, 40, 20])
       fx.shake()
       fx.flash('#ff4b5c')
       fx.text('SHIELD DOWN', '#ff2bd6', { x: innerWidth / 2, y: innerHeight * 0.35 })
@@ -89,11 +95,15 @@ export function BossBattle({
   return (
     <Shell
       onExit={onExit}
-      right={<span className={`text-sm ${left < 60 ? 'text-ember' : 'text-volt'}`}>{fmt(left * 1000)}</span>}
+      right={
+        <span className={`text-sm ${left <= 15 ? 'anim-urgent text-ember' : left < 60 ? 'text-ember' : 'text-volt'}`}>
+          {fmt(left * 1000)}
+        </span>
+      }
     >
       <div ref={card} className={`mb-4 rounded-2xl border-2 border-ember/50 bg-[#16020a] p-3 ${hurt ? 'anim-boss-hit' : ''}`}>
         <div className="flex items-center gap-3">
-          <div ref={face} className="anim-boss-idle">
+          <div ref={face} className={hurt ? 'anim-punch' : 'anim-boss-idle'}>
             <NullFace size={56} hurt={hurt} />
           </div>
           <div className="flex-1">
