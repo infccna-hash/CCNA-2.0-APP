@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { allLessons, districts } from './content'
 import type { Panel } from './game/types'
 import { game, useGame } from './game/store'
+import { cloud } from './game/cloud'
+import { League } from './components/League'
 import { BossBattle } from './components/BossBattle'
 import { Story } from './components/Characters'
 import { Intro } from './components/Intro'
@@ -11,6 +13,7 @@ import { Result } from './components/Result'
 
 type Screen =
   | { name: 'map' }
+  | { name: 'league' }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
   | { name: 'story'; panels: Panel[]; cta?: string; then: Screen }
@@ -56,8 +59,11 @@ export default function App() {
           }
         }}
         onReset={() => game.reset()}
+        onLeague={() => setScreen({ name: 'league' })}
       />
     )
+  } else if (screen.name === 'league') {
+    view = <League onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'lesson') {
     const lesson = allLessons.find((l) => l.id === screen.lessonId)!
     view = (
@@ -80,6 +86,7 @@ export default function App() {
         onComplete={(r) => {
           const xp = screen.practice ? 5 : 10 + (r.accuracy === 100 ? 5 : 0)
           const res = game.finish({ lessonId: lesson.id, xp, accuracy: r.accuracy })
+          cloud.addXp(xp)
           if (screen.practice) game.gainHeart()
           setScreen({
             name: 'result',
@@ -112,6 +119,7 @@ export default function App() {
           const first = !save.bossesDefeated.includes(d.id)
           const xp = first ? 50 : 20
           const res = game.finish({ bossId: d.id, xp, accuracy })
+          cloud.addXp(xp)
           setScreen({
             name: 'result',
             title: `${boss.name} defeated`,

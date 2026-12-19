@@ -107,7 +107,7 @@ export function LessonPlayer({
             ))}
           </ul>
           {t.example && (
-            <div className="rounded-xl border-2 border-acid/40 bg-black p-3 text-sm text-acid">{t.example}</div>
+            <div className="rounded-xl border-2 border-acid/40 bg-black p-3 text-sm whitespace-pre-wrap text-acid">{t.example}</div>
           )}
         </div>
         <button className="neon-btn mt-4 bg-cyan text-void" onClick={() => setPhase('play')}>

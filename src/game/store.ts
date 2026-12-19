@@ -142,6 +142,10 @@ export const game = {
     set({ ...s, xp: s.xp + opts.xp, streak, lastPlayed: t, completed, bossesDefeated })
     return { streakBefore: before.streak, streak, rankUp: rankFor(s.xp + opts.xp).index > before.rank.index }
   },
+  /** Replace the save, for example with a merged cloud save. */
+  load(next: Save) {
+    set(refill({ ...fresh(), ...next }))
+  },
   reset() {
     set(fresh())
   },

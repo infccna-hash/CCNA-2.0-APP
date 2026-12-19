@@ -12,7 +12,15 @@ export type MapAction =
 // Zig-zag offsets for the Duolingo-style path.
 const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52]
 
-export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void; onReset: () => void }) {
+export function MapScreen({
+  onPlay,
+  onReset,
+  onLeague,
+}: {
+  onPlay: (a: MapAction) => void
+  onReset: () => void
+  onLeague: () => void
+}) {
   const s = useGame()
   const noHearts = s.hearts <= 0
   const [armed, setArmed] = useState(false) // reset needs a second tap
@@ -24,6 +32,9 @@ export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void;
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
+          <button onClick={onLeague} className="neon-btn mt-4 border-2 border-volt bg-transparent px-5 py-2 text-sm text-volt">
+            ϟ Weekly league
+          </button>
         </div>
         {noHearts && (
           <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ember/50 bg-[#2a0710] p-3 text-sm">
@@ -34,8 +45,8 @@ export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void;
             </p>
           </div>
         )}
-        {districts.map((d) => (
-          <DistrictPath key={d.id} d={d} onPlay={onPlay} />
+        {districts.map((d, i) => (
+          <DistrictPath key={d.id} d={d} onPlay={onPlay} gate={i > 0 ? districts[i - 1] : undefined} />
         ))}
         <button
           onClick={() => (armed ? (onReset(), setArmed(false)) : setArmed(true))}
@@ -49,11 +60,13 @@ export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void;
   )
 }
 
-function DistrictPath({ d, onPlay }: { d: District; onPlay: (a: MapAction) => void }) {
+function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction) => void; gate?: District }) {
   const s = useGame()
   const restored = s.bossesDefeated.includes(d.id)
   const noHearts = s.hearts <= 0
-  const firstOpen = d.lessons.findIndex((l) => !s.completed[l.id])
+  // A district opens once the previous district's boss is beaten.
+  const gated = !!gate?.boss && !s.bossesDefeated.includes(gate.id)
+  const firstOpen = gated ? -2 : d.lessons.findIndex((l) => !s.completed[l.id])
   const allDone = d.lessons.length > 0 && firstOpen === -1
 
   if (!d.available) {
@@ -89,6 +102,7 @@ function DistrictPath({ d, onPlay }: { d: District; onPlay: (a: MapAction) => vo
         <p className="text-sm text-white/60">
           {d.domain} · {d.weight} of the exam
         </p>
+        {gated && gate?.boss && <p className="mt-1 text-xs text-ember">Defeat the {gate.boss.name} to enter.</p>}
       </div>
 
       <div className="relative mt-6 flex flex-col items-center gap-5">
