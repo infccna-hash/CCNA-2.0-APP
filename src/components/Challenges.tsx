@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Challenge } from '../game/types'
+import { matchesCommand, norm } from '../game/cli'
 
 export interface ChallengeProps<T extends Challenge = Challenge> {
   c: T
@@ -24,7 +25,7 @@ function scramble<T>(arr: T[]): T[] {
   return a
 }
 
-export const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
+export { norm }
 
 export const TYPE_LABEL: Record<Challenge['type'], string> = {
   mcq: 'Decrypt',
@@ -217,7 +218,9 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
   useEffect(() => ref.current?.focus(), [])
   const submit = () => {
     if (!val.trim() || locked) return
-    onDone(c.accept.some((a) => norm(a) === norm(val)))
+    // Only Cisco IOS takes shortened keywords; PC shells need the full command.
+    const ios = /router|switch/i.test(c.device)
+    onDone(c.accept.some((a) => (ios ? matchesCommand(val, a) : norm(a) === norm(val))))
   }
   return (
     <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label="Enter" />}>
@@ -245,7 +248,9 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
           />
         </form>
       </div>
-      <p className="mt-3 text-sm text-white/40">Short forms like "sh" or "conf t" work too.</p>
+      {/router|switch/i.test(c.device) && (
+        <p className="mt-3 text-sm text-white/40">Shorten keywords like a real router: "sh ip int b" and "conf t" work.</p>
+      )}
     </Body>
   )
 }
@@ -298,7 +303,10 @@ function Sprint({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type:
           ref={ref}
           value={val}
           disabled={locked}
-          inputMode="decimal"
+          inputMode={/^\d+$/.test(c.accept[0]) ? 'numeric' : 'text'}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
           onChange={(e) => setVal(e.target.value)}
           autoComplete="off"
           placeholder="Your answer"

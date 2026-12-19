@@ -6,7 +6,7 @@ export function Result({
   xp,
   accuracy,
   streak,
-  streakUp,
+  streakBefore,
   rankUp,
   extra,
   onNext,
@@ -15,7 +15,7 @@ export function Result({
   xp: number
   accuracy: number
   streak: number
-  streakUp: boolean
+  streakBefore: number
   rankUp: boolean
   extra?: string
   onNext: () => void
@@ -34,7 +34,11 @@ export function Result({
         <Stat label="ACCURACY" value={`${accuracy}%`} color={accuracy === 100 ? 'text-volt' : 'text-acid'} />
         <Stat label="UPLINK" value={`${streak}d`} color="text-volt" />
       </div>
-      {streakUp && <p className="anim-pop text-volt glow-volt">ϟ Uplink extended to {streak} days</p>}
+      {streak > streakBefore && (
+        <p className="anim-pop text-volt glow-volt">
+          ϟ {streakBefore === 0 ? 'Uplink started. Come back tomorrow to keep it alive.' : `Uplink extended to ${streak} ${streak === 1 ? 'day' : 'days'}`}
+        </p>
+      )}
       {rankUp && (
         <p className="anim-pop font-display text-pink glow-pink">RANK UP: {rank.name.toUpperCase()}</p>
       )}

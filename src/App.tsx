@@ -20,13 +20,16 @@ type Screen =
       xp: number
       accuracy: number
       streak: number
-      streakUp: boolean
+      streakBefore: number
       rankUp: boolean
       extra?: string
       then: Screen
     }
 
 const MAP: Screen = { name: 'map' }
+
+// Built once, so the boss always gets the same array.
+const bossPools = Object.fromEntries(districts.map((d) => [d.id, d.lessons.flatMap((l) => l.challenges)]))
 
 export default function App() {
   const save = useGame()
@@ -84,7 +87,7 @@ export default function App() {
             xp,
             accuracy: r.accuracy,
             streak: res.streak,
-            streakUp: res.streak > res.streakBefore,
+            streakBefore: res.streakBefore,
             rankUp: res.rankUp,
             extra: screen.practice ? '+1 heart repaired' : r.accuracy === 100 ? 'Perfect run: +5 bonus XP' : undefined,
             then: screen.practice ? MAP : { name: 'story', panels: lesson.outro, cta: 'Back to map', then: MAP },
@@ -99,7 +102,7 @@ export default function App() {
       <BossBattle
         key={screen.run}
         boss={boss}
-        pool={d.lessons.flatMap((l) => l.challenges)}
+        pool={bossPools[d.id]}
         onExit={() => setScreen(MAP)}
         onLose={() => {
           game.loseHeart()
@@ -115,7 +118,7 @@ export default function App() {
             xp,
             accuracy,
             streak: res.streak,
-            streakUp: res.streak > res.streakBefore,
+            streakBefore: res.streakBefore,
             rankUp: res.rankUp,
             extra: `${d.name} restored`,
             then: { name: 'story', panels: boss.victory, cta: 'Back to map', then: MAP },

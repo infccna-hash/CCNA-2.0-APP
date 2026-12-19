@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Boss, Challenge } from '../game/types'
 import { RIGHT, WRONG, pick } from '../game/quips'
 import { ChallengeView, TYPE_LABEL, answerText } from './Challenges'
@@ -29,8 +29,11 @@ export function BossBattle({
   onWin: (accuracy: number) => void
   onLose: () => void
 }) {
+  // Rules that always agree: win with `hp` hits, lose when every shield is gone.
+  // The most misses you can survive is shields - 1, so hp + shields - 1 questions is exactly enough.
   // Match puzzles are slow under a timer, so the boss uses the other challenge types.
-  const questions = useMemo(() => sample(pool.filter((c) => c.type !== 'match'), boss.questions), [pool, boss])
+  // Sampled once per fight (useState initializer), so a re-render never reshuffles.
+  const [questions] = useState(() => sample(pool.filter((c) => c.type !== 'match'), boss.hp + boss.shields - 1))
   const [step, setStep] = useState(0)
   const [hits, setHits] = useState(0)
   const [shields, setShields] = useState(boss.shields)
@@ -61,7 +64,7 @@ export function BossBattle({
   const next = () => {
     setFb(null)
     if (hits >= boss.hp) return onWin(Math.round((hits / (step + 1)) * 100))
-    if (shields < 0 || step + 1 >= questions.length) return onLose()
+    if (shields <= 0 || step + 1 >= questions.length) return onLose()
     setStep((s) => s + 1)
   }
 
@@ -86,7 +89,7 @@ export function BossBattle({
               <span className="flex items-center gap-0.5">
                 shields{' '}
                 {Array.from({ length: boss.shields }, (_, i) => (
-                  <Heart key={i} full={i < Math.max(0, shields)} />
+                  <Heart key={i} full={i < shields} />
                 ))}
               </span>
             </div>
@@ -103,11 +106,11 @@ export function BossBattle({
       {fb && (
         <Feedback
           ok={fb.ok}
-          quip={fb.ok ? 'Direct hit!' : shields < 0 ? 'Firewall down.' : fb.quip}
+          quip={fb.ok ? 'Direct hit!' : shields <= 0 ? 'Firewall down.' : fb.quip}
           answer={fb.ok ? undefined : answerText(c)}
           explain={c.explain}
           onNext={next}
-          nextLabel={fb.ok && hits >= boss.hp ? 'Finish it' : 'Continue'}
+          nextLabel={fb.ok && hits >= boss.hp ? 'Finish it' : !fb.ok && shields <= 0 ? 'Retreat' : 'Continue'}
         />
       )}
     </Shell>

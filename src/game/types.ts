@@ -38,8 +38,8 @@ export interface Boss {
   name: string
   title: string
   hp: number
+  /** Each miss breaks one shield; the fight is lost when none are left. */
   shields: number
-  questions: number
   seconds: number
   intro: Panel[]
   victory: Panel[]

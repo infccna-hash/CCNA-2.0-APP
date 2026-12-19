@@ -6,11 +6,11 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 
 - Opening story, callsign, and comic-style cutscenes with Mara, Byte the drone, and NULL
 - City map with a Duolingo-style path. Act 1 (Undercity) is playable, Acts 2 to 5 are locked
-- 6 missions covering CCNA domain 1.0: OSI and TCP/IP, cables and interfaces, IPv4, subnetting, IPv6, DHCP
-- 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands), Subnet sprint (timed)
+- 9 missions covering all 7 objectives of CCNA domain 1.0: OSI and TCP/IP, cables and interfaces, IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
+- 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands, keywords can be shortened like on a real router), Subnet sprint (timed)
 - XP and ranks, Uplink streak, firewall hearts that recharge, practice runs, wrong answers that come back at the end of a mission
-- Boss battle against the Blackout Bot
-- Progress saved in the browser. Installable on a phone as a web app
+- Boss battle against the Blackout Bot: 14 questions, 12 hits to win, 3 shields (the third miss ends the fight)
+- Progress saved in the browser. Installable on a phone as a web app (PNG and maskable icons)
 
 ## Run it
 
