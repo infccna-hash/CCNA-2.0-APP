@@ -52,9 +52,7 @@ export default function App() {
             })
           }
         }}
-        onReset={() => {
-          if (confirm('Erase all progress on this device?')) game.reset()
-        }}
+        onReset={() => game.reset()}
       />
     )
   } else if (screen.name === 'lesson') {

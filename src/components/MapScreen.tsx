@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { districts } from '../content'
 import type { District } from '../game/types'
 import { useGame } from '../game/store'
@@ -14,6 +15,7 @@ const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52]
 export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void; onReset: () => void }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
+  const [armed, setArmed] = useState(false) // reset needs a second tap
   return (
     <div className="min-h-full">
       <Hud />
@@ -35,8 +37,12 @@ export function MapScreen({ onPlay, onReset }: { onPlay: (a: MapAction) => void;
         {districts.map((d) => (
           <DistrictPath key={d.id} d={d} onPlay={onPlay} />
         ))}
-        <button onClick={onReset} className="mx-auto mt-16 block text-xs text-white/25 underline hover:text-white/60">
-          Reset progress
+        <button
+          onClick={() => (armed ? (onReset(), setArmed(false)) : setArmed(true))}
+          onBlur={() => setArmed(false)}
+          className={`mx-auto mt-16 block text-xs underline ${armed ? 'text-ember' : 'text-white/25 hover:text-white/60'}`}
+        >
+          {armed ? 'Tap again to erase all progress on this device' : 'Reset progress'}
         </button>
       </main>
     </div>
