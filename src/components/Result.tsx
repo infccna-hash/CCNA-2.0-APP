@@ -1,5 +1,7 @@
 import { rankFor, useGame } from '../game/store'
+import { useEffect } from 'react'
 import { Byte } from './Characters'
+import { fx, useCountUp } from './Fx'
 
 export function Result({
   title,
@@ -22,16 +24,24 @@ export function Result({
 }) {
   const s = useGame()
   const rank = rankFor(s.xp)
+  const xpShown = useCountUp(xp)
+  const accShown = useCountUp(accuracy)
+  useEffect(() => {
+    fx.confetti()
+    if (rankUp) setTimeout(() => fx.confetti(['#ff2bd6', '#f5ff00']), 700)
+  }, [rankUp])
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-6 p-6 text-center">
-      <Byte size={96} mood="happy" />
+      <span className="anim-hop">
+        <Byte size={96} mood="happy" />
+      </span>
       <div>
         <div className="text-xs tracking-[0.4em] text-white/40">HACK COMPLETE</div>
         <h1 className="font-display text-3xl text-acid">{title}</h1>
       </div>
       <div className="grid w-full grid-cols-3 gap-3">
-        <Stat label="XP" value={`+${xp}`} color="text-cyan" />
-        <Stat label="ACCURACY" value={`${accuracy}%`} color={accuracy === 100 ? 'text-volt' : 'text-acid'} />
+        <Stat label="XP" value={`+${xpShown}`} color="text-cyan" />
+        <Stat label="ACCURACY" value={`${accShown}%`} color={accuracy === 100 ? 'text-volt glow-volt' : 'text-acid'} />
         <Stat label="UPLINK" value={`${streak}d`} color="text-volt" />
       </div>
       {streak > streakBefore && (
@@ -40,7 +50,7 @@ export function Result({
         </p>
       )}
       {rankUp && (
-        <p className="anim-pop font-display text-pink glow-pink">RANK UP: {rank.name.toUpperCase()}</p>
+        <p className="anim-combo font-display text-xl text-pink glow-pink">RANK UP: {rank.name.toUpperCase()}</p>
       )}
       {extra && <p className="text-sm text-acid">{extra}</p>}
       <button className="neon-btn w-full bg-acid text-void" onClick={onNext}>

@@ -109,3 +109,106 @@ body {
 .anim-rise { animation: rise 0.22s ease-out both; }
 .anim-pulse { animation: pulse-ring 1.4s infinite; }
 .glitch { animation: shake 0.2s infinite, flicker 1s infinite; }
+
+/* ---------- Effects ---------- */
+@keyframes spark {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 30px)) scale(0.2) rotate(180deg); opacity: 0; }
+}
+.fx-spark { animation: spark 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+
+@keyframes float-up {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  15% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -220%) scale(1); opacity: 0; }
+}
+.fx-float { animation: float-up 1.05s ease-out forwards; white-space: nowrap; }
+
+@keyframes flash { from { opacity: 0.35; } to { opacity: 0; } }
+.fx-flash { animation: flash 0.45s ease-out forwards; mix-blend-mode: screen; }
+
+@keyframes hard-shake {
+  10%, 90% { transform: translate(-2px, 1px); }
+  20%, 80% { transform: translate(4px, -2px); }
+  30%, 50%, 70% { transform: translate(-6px, 2px); }
+  40%, 60% { transform: translate(6px, -1px); }
+}
+.fx-shake { animation: hard-shake 0.42s both; }
+
+/* Screen enter: quick glitch-in */
+@keyframes screen-in {
+  0% { opacity: 0; transform: translateY(14px) skewX(-2deg); filter: hue-rotate(60deg) blur(2px); }
+  40% { opacity: 1; filter: hue-rotate(0) blur(0); }
+  55% { transform: translateX(-3px) skewX(1deg); }
+  70% { transform: translateX(2px); }
+  100% { transform: none; }
+}
+.anim-screen { animation: screen-in 0.38s ease-out both; }
+
+/* Challenge enter */
+@keyframes slide-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+.anim-slide { animation: slide-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+/* Correct chip pulse */
+.chip.good { animation: good-pop 0.35s ease-out; }
+@keyframes good-pop { 50% { transform: scale(1.06); box-shadow: 0 0 22px #39ff8899; } }
+
+/* Combo badge */
+@keyframes combo { 0% { transform: scale(0.3) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.25) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-3deg); } }
+.anim-combo { animation: combo 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+/* Progress bar shine */
+@keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.bar-shine { position: relative; overflow: hidden; }
+.bar-shine::after { content: ''; position: absolute; inset: 0; width: 30%; background: linear-gradient(90deg, transparent, #ffffffaa, transparent); animation: shine 2.2s ease-in-out infinite; }
+
+/* Boss hit */
+@keyframes boss-hit { 0% { transform: none; filter: none; } 20% { transform: translateX(-8px) rotate(-3deg); filter: brightness(2.5) hue-rotate(40deg); } 50% { transform: translateX(6px) rotate(2deg); } 100% { transform: none; filter: none; } }
+.anim-boss-hit { animation: boss-hit 0.45s ease-out; }
+@keyframes boss-idle { 50% { transform: translateY(-3px) scale(1.03); } }
+.anim-boss-idle { animation: boss-idle 1.8s ease-in-out infinite; }
+
+/* Map: nodes bob, packets flow along the path */
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.anim-bob { animation: bob 3s ease-in-out infinite; }
+@keyframes packet { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.2); } }
+.packet-dot { animation: packet 1.2s ease-in-out infinite; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.anim-orbit { animation: orbit 3s linear infinite; }
+
+/* Restored district header sweep */
+@keyframes sweep { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.anim-sweep { background-image: linear-gradient(110deg, transparent 40%, #ffffff22 50%, transparent 60%); background-size: 200% 100%; animation: sweep 3s linear infinite; }
+
+/* Skyline windows */
+@keyframes window { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.win { animation: window 2.6s ease-in-out infinite; }
+
+/* Moving grid floor */
+@keyframes grid-move { from { background-position: 0 0, 0 0; } to { background-position: 0 32px, 0 0; } }
+.grid-floor {
+  background:
+    linear-gradient(transparent 0 calc(100% - 1px), #ff2bd655 0) 0 0 / 100% 32px,
+    linear-gradient(90deg, transparent 0 calc(100% - 1px), #ff2bd655 0) 0 0 / 40px 100%;
+  transform: perspective(240px) rotateX(55deg);
+  transform-origin: top;
+  animation: grid-move 1.6s linear infinite;
+}
+
+/* RGB-split glitch text */
+.glitch-text { position: relative; }
+.glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+.glitch-text::before { color: #ff2bd6; animation: glitch-a 2.8s infinite steps(1); clip-path: inset(0 0 55% 0); }
+.glitch-text::after { color: #00f0ff; animation: glitch-b 2.3s infinite steps(1); clip-path: inset(55% 0 0 0); }
+@keyframes glitch-a { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(-4px, -1px); opacity: 0.9; } 93% { transform: translate(3px, 1px); opacity: 0.9; } 96% { opacity: 0; } }
+@keyframes glitch-b { 0%, 82%, 100% { transform: none; opacity: 0; } 83% { transform: translate(4px, 1px); opacity: 0.9; } 87% { transform: translate(-3px, 0); opacity: 0.9; } 90% { opacity: 0; } }
+
+/* Byte reactions */
+@keyframes hop { 30% { transform: translateY(-12px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
+.anim-hop { animation: hop 0.55s ease-out 2; }
+@keyframes droop { 30% { transform: translateY(6px) rotate(8deg); } 70% { transform: translateY(3px) rotate(-4deg); } }
+.anim-droop { animation: droop 0.7s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

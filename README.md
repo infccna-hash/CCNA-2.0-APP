@@ -12,6 +12,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands, keywords can be shortened like on a real router), Subnet sprint (timed)
 - XP and ranks, Uplink streak, firewall hearts that recharge, practice runs, wrong answers that come back at the end of a mission
 - Boss battle against the Blackout Bot: 14 questions, 12 hits to win, 3 shields (the third miss ends the fight)
+- Animated: neon skyline that lights up per district, flowing map paths, sparks and combos on right answers, screen shake on misses, boss hit effects, confetti and count-ups on results (off when the device asks for reduced motion)
 - Progress saved in the browser. Installable on a phone as a web app (PNG and maskable icons)
 
 - Act 2, Market District: 9 missions covering all of CCNA domain 2.0 (VLANs, 802.1Q trunks, edge ports for phones/APs/hypervisors, SVIs and router on a stick, EtherChannel/LACP, CDP/LLDP, show-command troubleshooting, Rapid PVST+, PortFast and STP guards) and the VLAN Hopper boss

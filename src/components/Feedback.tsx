@@ -28,7 +28,9 @@ export function Feedback({
     >
       <div className="mx-auto max-w-lg">
         <div className="flex items-start gap-3">
-          <Byte size={48} mood={ok ? 'happy' : 'sad'} />
+          <span className={ok ? 'anim-hop' : 'anim-droop'}>
+            <Byte size={48} mood={ok ? 'happy' : 'sad'} />
+          </span>
           <div className="min-w-0">
             <div className={`font-display text-lg ${ok ? 'text-acid' : 'text-ember'}`}>{ok ? 'Correct' : 'Wrong'}</div>
             <div className="text-sm text-white/70">“{quip}”</div>

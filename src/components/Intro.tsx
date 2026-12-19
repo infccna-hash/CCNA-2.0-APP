@@ -18,10 +18,13 @@ export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
     return (
       <div className="flex min-h-full flex-col items-center justify-center gap-6 p-6 text-center">
         <div className="text-xs tracking-[0.5em] text-white/40">THE PACKET COLLECTIVE PRESENTS</div>
-        <h1 className="font-display text-5xl leading-tight font-extrabold text-cyan glow-cyan anim-flicker">
-          NEON
-          <br />
-          <span className="text-pink glow-pink">GRID</span>
+        <h1 className="font-display text-5xl leading-tight font-extrabold">
+          <span className="glitch-text block text-cyan glow-cyan" data-text="NEON">
+            NEON
+          </span>
+          <span className="glitch-text block text-pink glow-pink" data-text="GRID">
+            GRID
+          </span>
         </h1>
         <p className="max-w-xs text-white/60">Take back a city from a rogue AI. Learn the CCNA without noticing.</p>
         <Byte size={96} />

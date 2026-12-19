@@ -28,7 +28,8 @@ export function MapScreen({
     <div className="min-h-full">
       <Hud />
       <main className="mx-auto max-w-lg px-4 pb-24">
-        <div className="mt-6 text-center">
+        <Skyline lit={s.bossesDefeated.length} />
+        <div className="relative -mt-4 text-center">
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
@@ -92,8 +93,13 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
   return (
     <section className="mt-8">
       <div
-        className="rounded-2xl border-2 p-4"
-        style={{ borderColor: d.color, background: `linear-gradient(135deg, ${d.color}22, transparent)` }}
+        className={`rounded-2xl border-2 p-4 ${restored ? 'anim-sweep' : ''}`}
+        style={{
+          borderColor: d.color,
+          backgroundColor: 'transparent',
+          boxShadow: restored ? `0 0 24px ${d.color}55, inset 0 0 24px ${d.color}22` : undefined,
+          ...(restored ? {} : { background: `linear-gradient(135deg, ${d.color}22, transparent)` }),
+        }}
       >
         <div className="text-xs tracking-[0.3em] text-white/50">ACT {d.act} · {restored ? 'RESTORED' : 'DARK'}</div>
         <div className="font-display text-xl" style={{ color: d.color, textShadow: `0 0 12px ${d.color}` }}>
@@ -111,8 +117,37 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
           const current = i === firstOpen
           const locked = !done && !current
           const disabled = locked || (current && noHearts)
+          const x = OFFSETS[i % OFFSETS.length]
+          const prevX = i > 0 ? OFFSETS[(i - 1) % OFFSETS.length] : x
+          const lit = done || current
           return (
-            <div key={l.id} className="flex flex-col items-center" style={{ transform: `translateX(${OFFSETS[i % OFFSETS.length]}px)` }}>
+            <div key={l.id} className="flex flex-col items-center">
+              {i > 0 && (
+                // Data packets flowing along the path from the previous node
+                <div className="-mt-3 mb-2 flex h-6 flex-col justify-between" aria-hidden>
+                  {[0.25, 0.5, 0.75].map((k, j) => (
+                    <span
+                      key={k}
+                      className={`block h-1.5 w-1.5 rounded-full ${lit ? 'packet-dot' : ''}`}
+                      style={{
+                        transform: `translateX(${prevX + (x - prevX) * k}px)`,
+                        background: lit ? d.color : '#2a1650',
+                        boxShadow: lit ? `0 0 6px ${d.color}` : undefined,
+                        animationDelay: `${j * 0.2}s`,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-col items-center" style={{ transform: `translateX(${x}px)` }}>
+              <div className={`relative ${locked ? '' : 'anim-bob'}`} style={{ animationDelay: `${(i % 4) * 0.4}s` }}>
+              {current && !noHearts && (
+                <span
+                  className="anim-orbit pointer-events-none absolute -inset-2 rounded-full border-2 border-dashed"
+                  style={{ borderColor: d.color, opacity: 0.6 }}
+                  aria-hidden
+                />
+              )}
               <button
                 disabled={disabled}
                 onClick={() => onPlay({ kind: 'lesson', lessonId: l.id, practice: done })}
@@ -132,10 +167,12 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
                   <span className="absolute -top-1 -right-1 text-sm text-volt glow-volt">★</span>
                 )}
               </button>
+              </div>
               <span className={`mt-1 text-xs ${locked ? 'text-white/30' : 'text-white/80'}`}>
                 {current && !noHearts ? '▶ ' : ''}
                 {l.title}
               </span>
+              </div>
             </div>
           )
         })}
@@ -166,5 +203,51 @@ function DistrictPath({ d, onPlay, gate }: { d: District; onPlay: (a: MapAction)
         )}
       </div>
     </section>
+  )
+}
+
+/** Neon skyline: one tower lights up for each district restored. */
+function Skyline({ lit }: { lit: number }) {
+  const towers = [
+    { x: 4, w: 34, h: 70, c: '#00f0ff' },
+    { x: 44, w: 26, h: 110, c: '#ff2bd6' },
+    { x: 76, w: 40, h: 85, c: '#f5ff00' },
+    { x: 122, w: 30, h: 130, c: '#39ff88' },
+    { x: 158, w: 44, h: 95, c: '#ff6b2b' },
+    { x: 208, w: 28, h: 120, c: '#00f0ff' },
+    { x: 242, w: 38, h: 75, c: '#ff2bd6' },
+    { x: 286, w: 30, h: 105, c: '#f5ff00' },
+  ]
+  return (
+    <div className="relative -mx-4 h-40 overflow-hidden" aria-hidden>
+      <svg viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+        {towers.map((t, i) => {
+          const on = i < lit * 2 // each restored district lights two towers
+          return (
+            <g key={i}>
+              <rect x={t.x} y={140 - t.h} width={t.w} height={t.h} fill="#0d0620" stroke={on ? t.c : '#2a1650'} strokeWidth="1.5" />
+              {Array.from({ length: Math.floor(t.h / 14) }, (_, r) =>
+                Array.from({ length: Math.floor(t.w / 10) }, (_, c) => (
+                  <rect
+                    key={`${r}-${c}`}
+                    x={t.x + 4 + c * 10}
+                    y={140 - t.h + 6 + r * 14}
+                    width="4"
+                    height="5"
+                    fill={on ? t.c : '#3b1d70'}
+                    className={on ? 'win' : ''}
+                    style={{ animationDelay: `${((r * 7 + c * 3 + i) % 10) * 0.27}s` }}
+                  />
+                )),
+              )}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="absolute inset-x-0 bottom-0 h-10 overflow-hidden">
+        <div className="grid-floor absolute inset-x-[-50%] top-0 h-40" />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-void to-transparent" />
+    </div>
   )
 }

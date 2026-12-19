@@ -3,6 +3,7 @@ import { allLessons, districts } from './content'
 import type { Panel } from './game/types'
 import { game, useGame } from './game/store'
 import { Transfer } from './components/Transfer'
+import { FxLayer } from './components/Fx'
 import { BossBattle } from './components/BossBattle'
 import { Story } from './components/Characters'
 import { Intro } from './components/Intro'
@@ -143,5 +144,22 @@ export default function App() {
     view = <Result {...s} onNext={() => setScreen(s.then)} />
   }
 
-  return <div className="city-bg scanlines min-h-full">{view}</div>
+  // Each new screen glitches in.
+  const screenKey = !save.seenIntro
+    ? 'intro'
+    : screen.name === 'lesson'
+      ? `lesson-${screen.lessonId}-${screen.run}`
+      : screen.name === 'boss'
+        ? `boss-${screen.run}`
+        : screen.name === 'story'
+          ? `story-${screen.panels[0]?.text}`
+          : screen.name
+  return (
+    <div className="city-bg scanlines min-h-full">
+      <div key={screenKey} className="anim-screen min-h-full">
+        {view}
+      </div>
+      <FxLayer />
+    </div>
+  )
 }

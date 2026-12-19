@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Boss, Challenge } from '../game/types'
 import { RIGHT, WRONG, pick } from '../game/quips'
 import { ChallengeView, TYPE_LABEL, answerText } from './Challenges'
@@ -6,6 +6,7 @@ import { NullFace } from './Characters'
 import { Feedback } from './Feedback'
 import { Heart, fmt } from './Hud'
 import { Shell } from './LessonPlayer'
+import { fx } from './Fx'
 
 function sample<T>(arr: T[], n: number): T[] {
   const a = [...arr]
@@ -40,6 +41,8 @@ export function BossBattle({
   const [left, setLeft] = useState(boss.seconds)
   const [fb, setFb] = useState<{ ok: boolean; quip: string } | null>(null)
   const [hurt, setHurt] = useState(false)
+  const face = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (left <= 0) {
@@ -54,11 +57,25 @@ export function BossBattle({
   const c = questions[step]
   const answer = (ok: boolean) => {
     if (fb) return
+    const r = face.current?.getBoundingClientRect()
+    const at = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined
     if (ok) {
+      const finishing = hits + 1 >= boss.hp
       setHits((h) => h + 1)
       setHurt(true)
       setTimeout(() => setHurt(false), 500)
-    } else setShields((s) => s - 1)
+      fx.burst('#ff4b5c', at, finishing ? 40 : 18)
+      fx.text(finishing ? 'K.O.' : 'HIT!', '#f5ff00', at, finishing)
+      if (finishing) {
+        fx.flash('#ffffff')
+        fx.confetti()
+      }
+    } else {
+      setShields((s) => s - 1)
+      fx.shake()
+      fx.flash('#ff4b5c')
+      fx.text('SHIELD DOWN', '#ff2bd6', { x: innerWidth / 2, y: innerHeight * 0.35 })
+    }
     setFb({ ok, quip: pick(ok ? RIGHT : WRONG) })
   }
   const next = () => {
@@ -74,9 +91,11 @@ export function BossBattle({
       onExit={onExit}
       right={<span className={`text-sm ${left < 60 ? 'text-ember' : 'text-volt'}`}>{fmt(left * 1000)}</span>}
     >
-      <div className="mb-4 rounded-2xl border-2 border-ember/50 bg-[#16020a] p-3">
+      <div ref={card} className={`mb-4 rounded-2xl border-2 border-ember/50 bg-[#16020a] p-3 ${hurt ? 'anim-boss-hit' : ''}`}>
         <div className="flex items-center gap-3">
-          <NullFace size={56} hurt={hurt} />
+          <div ref={face} className="anim-boss-idle">
+            <NullFace size={56} hurt={hurt} />
+          </div>
           <div className="flex-1">
             <div className="font-display text-sm tracking-widest text-ember">{boss.name.toUpperCase()}</div>
             <div className="mt-1 h-3 overflow-hidden rounded-full bg-black">
@@ -89,7 +108,9 @@ export function BossBattle({
               <span className="flex items-center gap-0.5">
                 shields{' '}
                 {Array.from({ length: boss.shields }, (_, i) => (
-                  <Heart key={i} full={i < shields} />
+                  <span key={i} className={i === shields ? 'anim-pop' : ''}>
+                    <Heart full={i < shields} />
+                  </span>
                 ))}
               </span>
             </div>
@@ -101,7 +122,9 @@ export function BossBattle({
           {TYPE_LABEL[c.type].toUpperCase()} · {step + 1}/{questions.length}
         </div>
         <h2 className="mb-5 text-xl leading-snug">{c.prompt}</h2>
-        <ChallengeView key={step} c={c} locked={!!fb} onDone={answer} />
+        <div key={step} className="anim-slide flex flex-1 flex-col">
+          <ChallengeView c={c} locked={!!fb} onDone={answer} />
+        </div>
       </div>
       {fb && (
         <Feedback

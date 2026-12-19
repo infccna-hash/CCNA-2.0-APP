@@ -6,6 +6,7 @@ import { ChallengeView, TYPE_LABEL, answerText } from './Challenges'
 import { Byte, Portrait } from './Characters'
 import { Feedback } from './Feedback'
 import { Heart } from './Hud'
+import { fx } from './Fx'
 
 export interface LessonResult {
   total: number
@@ -33,6 +34,7 @@ export function LessonPlayer({
   const [missed, setMissed] = useState<Set<number>>(new Set())
   const [cleared, setCleared] = useState(0)
   const [fb, setFb] = useState<{ ok: boolean; quip: string } | null>(null)
+  const [combo, setCombo] = useState(0)
 
   const total = lesson.challenges.length
   const idx = queue[step]
@@ -42,7 +44,14 @@ export function LessonPlayer({
     if (fb) return
     if (ok) {
       setCleared((n) => n + 1)
+      const n = combo + 1
+      setCombo(n)
+      fx.burst('#39ff88')
+      if (n >= 3) fx.text(`COMBO x${n}`, '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
     } else {
+      setCombo(0)
+      fx.shake()
+      fx.flash('#ff4b5c')
       setMissed((m) => new Set(m).add(idx))
       setQueue((q) => [...q, idx]) // corrupted node: comes back at the end
       if (!practice) game.loseHeart()
@@ -125,19 +134,26 @@ export function LessonPlayer({
         practice ? (
           <span className="text-xs text-acid">PRACTICE</span>
         ) : (
-          <span className="flex items-center gap-1 text-pink">
+          <span key={save.hearts} className="anim-pop flex items-center gap-1 text-pink">
             <Heart full /> {save.hearts}
           </span>
         )
       }
     >
       <div className={`flex flex-1 flex-col ${fb ? 'pb-72' : ''}`}>
-        <div className="mb-1 text-xs tracking-[0.25em] text-pink">
-          {TYPE_LABEL[c.type].toUpperCase()}
-          {missed.has(idx) && step >= total && <span className="ml-2 text-ember">· CORRUPTED NODE</span>}
+        <div key={step} className="anim-slide flex flex-1 flex-col">
+          <div className="mb-1 flex items-center text-xs tracking-[0.25em] text-pink">
+            {TYPE_LABEL[c.type].toUpperCase()}
+            {missed.has(idx) && step >= total && <span className="ml-2 text-ember glitch">· CORRUPTED NODE</span>}
+            {combo >= 2 && (
+              <span key={combo} className="anim-combo ml-auto rounded-full bg-volt px-2 py-0.5 font-display text-[10px] tracking-normal text-void">
+                ϟ x{combo}
+              </span>
+            )}
+          </div>
+          <h2 className="mb-5 text-xl leading-snug">{c.prompt}</h2>
+          <ChallengeView c={c} locked={!!fb} onDone={answer} />
         </div>
-        <h2 className="mb-5 text-xl leading-snug">{c.prompt}</h2>
-        <ChallengeView key={step} c={c} locked={!!fb} onDone={answer} />
       </div>
       {fb && (
         <Feedback ok={fb.ok} quip={fb.quip} answer={fb.ok ? undefined : answerText(c)} explain={c.explain} onNext={next} />
@@ -166,7 +182,7 @@ export function Shell({
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-edge">
           {progress !== undefined && (
             <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan to-acid shadow-[0_0_12px_#00f0ff] transition-all duration-500"
+              className="bar-shine h-full rounded-full bg-gradient-to-r from-cyan to-acid shadow-[0_0_12px_#00f0ff] transition-all duration-500"
               style={{ width: `${Math.max(4, progress * 100)}%` }}
             />
           )}
