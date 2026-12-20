@@ -24,6 +24,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Daily quests: three goals a day with XP rewards, picked from the date and stored on the device
 - The Codex: every CCNA 200-301 v2.0 topic as an expandable tree (7 branches, 54 topics including AI & operations). Tap one to open it: what it does, ports and numbers, an animated message-flow diagram, the IOS commands and the mission that trains it. Searchable; the counter only counts real topics.
 - Field Labs: 29 troubleshooting simulations covering all 5 exam domains (cabling and duplex, IPv6 RAs, DHCP relay and pools, wireless AP trunks, VLANs, voice VLAN, trunks and native VLAN, router-on-a-stick, SVIs, EtherChannel, STP root, static/default/floating routes, OSPF, HSRP, SSH, DNS, NAT, ACLs, DHCP snooping, port security, SNMP, syslog). Clickable topology, a live IOS-style console on each device (modes, shortened keywords, interface ranges, real show output), an end-to-end test that animates the packet, 3 hints and XP. Each lab unlocks with its mission.
+- Decision labs (blueprint 5.1 and 5.2): Agent on a Leash and Prompt Forge, 6 scenarios each. A proposal or situation in a terminal box, four choices, and why each one is right or bites. XP drops with each wrong call.
 - Save transfer code: copy your progress from one device and paste it on another. No account or server needed
 
 ## Run it

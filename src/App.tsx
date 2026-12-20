@@ -6,8 +6,8 @@ import { Transfer } from './components/Transfer'
 import { FxLayer } from './components/Fx'
 import { Arcade } from './components/Arcade'
 import { Codex } from './components/Codex'
-import { LabList, LabPlayer, labXp } from './components/Labs'
-import { labs } from './content/allLabs'
+import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
+import { isDecision, labEntries } from './content/allLabs'
 import { sfx } from './game/sfx'
 import { useEffect } from 'react'
 import { BossBattle } from './components/BossBattle'
@@ -37,6 +37,7 @@ type Screen =
       rankUp: boolean
       extra?: string
       hints?: number
+      hintLabel?: string
       then: Screen
     }
 
@@ -100,33 +101,33 @@ export default function App() {
       />
     )
   } else if (screen.name === 'lab') {
-    const lab = labs.find((l) => l.id === screen.labId)!
+    const lab = labEntries.find((l) => l.id === screen.labId)!
     const LABS: Screen = { name: 'labs' }
-    view = (
-      <LabPlayer
-        key={screen.run}
-        lab={lab}
-        onExit={() => setScreen(LABS)}
-        onWin={(hints) => {
-          const first = !save.labs.includes(lab.id)
-          const xp = labXp(first, hints)
-          game.clearLab(lab.id)
-          const res = game.finish({ xp, accuracy: 0 })
-          game.track('labs')
-          setScreen({
-            name: 'result',
-            title: `${lab.title} fixed`,
-            xp,
-            accuracy: 100,
-            hints,
-            streak: res.streak,
-            streakBefore: res.streakBefore,
-            rankUp: res.rankUp,
-            extra: first ? (hints ? `Lab cleared with ${hints} hint${hints > 1 ? 's' : ''}` : 'Lab cleared with no hints: full XP') : 'Replay: +5 XP',
-            then: LABS,
-          })
-        }}
-      />
+    const win = (hints: number) => {
+      const first = !save.labs.includes(lab.id)
+      const xp = labXp(first, hints)
+      game.clearLab(lab.id)
+      const res = game.finish({ xp, accuracy: 0 })
+      game.track('labs')
+      const what = isDecision(lab) ? 'wrong call' : 'hint'
+      setScreen({
+        name: 'result',
+        title: `${lab.title} ${isDecision(lab) ? 'cleared' : 'fixed'}`,
+        xp,
+        accuracy: 100,
+        hints,
+        hintLabel: isDecision(lab) ? 'WRONG CALLS' : 'HINTS',
+        streak: res.streak,
+        streakBefore: res.streakBefore,
+        rankUp: res.rankUp,
+        extra: first ? (hints ? `Lab cleared with ${hints} ${what}${hints > 1 ? 's' : ''}` : `Lab cleared with no ${what}s: full XP`) : 'Replay: +5 XP',
+        then: LABS,
+      })
+    }
+    view = isDecision(lab) ? (
+      <DecisionPlayer key={screen.run} lab={lab} onExit={() => setScreen(LABS)} onWin={win} />
+    ) : (
+      <LabPlayer key={screen.run} lab={lab} onExit={() => setScreen(LABS)} onWin={win} />
     )
   } else if (screen.name === 'arcade') {
     view = <Arcade onBack={() => setScreen(MAP)} />

@@ -19,7 +19,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /** Shuffle, but never leave the list in its original (answer) order when it has 2+ items. */
-function scramble<T>(arr: T[]): T[] {
+export function scramble<T>(arr: T[]): T[] {
   if (arr.length < 2) return arr
   let a = shuffle(arr)
   for (let tries = 0; tries < 5 && a.every((x, i) => x === arr[i]); tries++) a = shuffle(arr)

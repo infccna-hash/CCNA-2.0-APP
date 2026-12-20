@@ -122,3 +122,23 @@ export interface Lab {
   hints: [string, string, string]
   debrief: string
 }
+
+// ---------- Decision labs (AI & operations: no topology, a verdict) ----------
+export interface DecisionScenario {
+  title: string
+  box: string // what the agent proposes, or the prompt situation, shown in a terminal box
+  question: string
+  options: { text: string; ok?: true; why: string }[] // exactly one ok
+}
+
+export interface DecisionLab {
+  id: string
+  kind: 'decision'
+  title: string
+  requires: string
+  district: string
+  briefing: Panel[]
+  symptom: string
+  scenarios: DecisionScenario[]
+  debrief: string
+}

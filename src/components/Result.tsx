@@ -13,6 +13,7 @@ export function Result({
   rankUp,
   extra,
   hints,
+  hintLabel = 'HINTS',
   onNext,
 }: {
   title: string
@@ -23,6 +24,7 @@ export function Result({
   rankUp: boolean
   extra?: string
   hints?: number // labs: show hints used instead of accuracy
+  hintLabel?: string
   onNext: () => void
 }) {
   const s = useGame()
@@ -48,7 +50,7 @@ export function Result({
         {hints === undefined ? (
           <Stat label="ACCURACY" value={`${accShown}%`} color={accuracy === 100 ? 'text-volt glow-volt' : 'text-acid'} />
         ) : (
-          <Stat label="HINTS" value={`${hints}/3`} color={hints === 0 ? 'text-volt glow-volt' : 'text-acid'} />
+          <Stat label={hintLabel} value={hintLabel === 'HINTS' ? `${hints}/3` : String(hints)} color={hints === 0 ? 'text-volt glow-volt' : 'text-acid'} />
         )}
         <Stat label="UPLINK" value={`${streak}d`} color="text-volt" />
       </div>

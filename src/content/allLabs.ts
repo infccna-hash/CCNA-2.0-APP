@@ -1,9 +1,17 @@
 import { allLessons } from '.'
 import { baseLabs } from './labs'
 import { moreLabs } from './labs-more'
-import type { Lab } from '../game/types'
+import { decisionLabs } from './labs-decision'
+import type { DecisionLab, Lab } from '../game/types'
 
-const order = (l: Lab) => allLessons.findIndex((x) => x.id === l.requires)
+const order = (l: { requires: string }) => allLessons.findIndex((x) => x.id === l.requires)
 
-/** Every lab, in the order their missions unlock them. */
+/** Every network lab (topology + consoles), in the order their missions unlock them. */
 export const labs: Lab[] = [...baseLabs, ...moreLabs].sort((a, b) => order(a) - order(b))
+
+export { decisionLabs }
+
+/** Network labs and decision labs together, for the list and the counter. */
+export const labEntries: (Lab | DecisionLab)[] = [...labs, ...decisionLabs].sort((a, b) => order(a) - order(b))
+
+export const isDecision = (l: Lab | DecisionLab): l is DecisionLab => 'kind' in l && l.kind === 'decision'

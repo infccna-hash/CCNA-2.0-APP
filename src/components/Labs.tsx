@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { allLessons, districts } from '../content'
-import { labs } from '../content/allLabs'
+import { isDecision, labEntries } from '../content/allLabs'
 import { type ConsoleState, type FixState, isIos, promptFor, runLine } from '../game/labsim'
-import type { Lab, LabDevice } from '../game/types'
+import type { DecisionLab, Lab, LabDevice } from '../game/types'
+import { scramble } from './Challenges'
 import { useGame } from '../game/store'
 import { sfx } from '../game/sfx'
 import { Byte, Story } from './Characters'
@@ -16,9 +17,9 @@ export const labXp = (first: boolean, hints: number) => (first ? Math.max(10, 25
 /** The list of troubleshooting labs, grouped by district. */
 export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: string) => void }) {
   const s = useGame()
-  const done = labs.filter((l) => s.labs.includes(l.id)).length
+  const done = labEntries.filter((l) => s.labs.includes(l.id)).length
   return (
-    <Shell onExit={onBack} progress={done / labs.length} right={<span className="text-xs text-white/50">{done}/{labs.length}</span>}>
+    <Shell onExit={onBack} progress={done / labEntries.length} right={<span className="text-xs text-white/50">{done}/{labEntries.length}</span>}>
       <div className="mb-5 flex items-center gap-3">
         <span className="anim-bob">
           <Byte size={52} />
@@ -32,14 +33,14 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
       </div>
       <div className="grid gap-5 pb-10">
         {districts
-          .filter((d) => labs.some((l) => l.district === d.id))
+          .filter((d) => labEntries.some((l) => l.district === d.id))
           .map((d) => (
             <section key={d.id}>
               <div className="mb-2 font-display text-xs tracking-[0.3em]" style={{ color: d.color }}>
                 ACT {d.act} · {d.name.toUpperCase()}
               </div>
               <div className="grid gap-2">
-                {labs
+                {labEntries
                   .filter((l) => l.district === d.id)
                   .map((l) => {
                     const open = !!s.completed[l.requires]
@@ -55,9 +56,12 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-display text-sm" style={{ color: open ? d.color : undefined }}>
-                            {open ? '⌁' : '🔒'} {l.title}
+                            {open ? (isDecision(l) ? '◆' : '⌁') : '🔒'} {l.title}
                           </span>
-                          {cleared && <span className="text-xs text-acid">✓ fixed</span>}
+                          <span className="flex shrink-0 items-center gap-2">
+                            {isDecision(l) && <span className="rounded border border-white/20 px-1.5 text-[10px] tracking-widest text-white/60">DECISION</span>}
+                            {cleared && <span className="text-xs text-acid">✓ {isDecision(l) ? 'done' : 'fixed'}</span>}
+                          </span>
                         </div>
                         <div className="mt-1 text-xs text-white/60">{open ? l.symptom : `Clear the mission "${req?.title}" to unlock.`}</div>
                       </button>
@@ -461,5 +465,122 @@ function Console({ lab, device, term, onSend }: { lab: Lab; device: LabDevice; t
         </div>
       )}
     </div>
+  )
+}
+
+// ---------- Decision labs ----------
+/** A verdict lab: a proposal in a terminal box, four choices, and why each one is right or bites. */
+export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExit: () => void; onWin: (mistakes: number) => void }) {
+  const [phase, setPhase] = useState<'brief' | 'play' | 'debrief'>('brief')
+  const [i, setI] = useState(0)
+  const [picked, setPicked] = useState<number[]>([])
+  const [mistakes, setMistakes] = useState(0)
+  const sc = lab.scenarios[i]
+  const order = useMemo(() => scramble(sc.options.map((_, k) => k)), [sc])
+  const color = colorOf(lab.district)
+  const solved = picked.some((k) => sc.options[k].ok)
+  const last = picked[picked.length - 1]
+
+  if (phase === 'brief')
+    return (
+      <div className="mx-auto min-h-full max-w-lg">
+        <Story panels={[...lab.briefing, { speaker: 'narrator', text: lab.symptom }]} cta="Start" onDone={() => setPhase('play')} />
+      </div>
+    )
+
+  if (phase === 'debrief')
+    return (
+      <Shell onExit={onExit} progress={1}>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <span className="anim-hop">
+            <Byte size={84} mood="happy" />
+          </span>
+          <h2 className="font-display text-2xl" style={{ color }}>
+            JUDGEMENT SOUND
+          </h2>
+          <p className="max-w-sm text-white/80">{lab.debrief}</p>
+          <p className="text-sm text-white/50">
+            {mistakes === 0 ? 'No wrong calls. Flawless.' : `${mistakes} wrong call${mistakes > 1 ? 's' : ''} on the way.`}
+          </p>
+        </div>
+        <button className="neon-btn text-void" style={{ background: color }} onClick={() => onWin(mistakes)}>
+          Claim XP
+        </button>
+      </Shell>
+    )
+
+  return (
+    <Shell onExit={onExit} progress={(i + (solved ? 1 : 0)) / lab.scenarios.length} right={<span className="text-xs text-white/50">{i + 1}/{lab.scenarios.length}</span>}>
+      <div className="mb-1 text-[11px] tracking-[0.3em] text-white/40">◆ DECISION · {lab.title.toUpperCase()}</div>
+      <h2 className="mb-3 font-display text-lg" style={{ color }}>
+        {sc.title}
+      </h2>
+      <pre
+        key={i}
+        className="anim-rise mb-3 whitespace-pre-wrap break-words rounded-xl border-2 bg-black p-3 font-mono text-[12px]"
+        style={{ borderColor: `${color}88`, color, boxShadow: `0 0 20px ${color}22` }}
+      >
+        {sc.box}
+      </pre>
+      <p className="mb-3 text-white/85">{sc.question}</p>
+      <div className="grid gap-2">
+        {order.map((k) => {
+          const o = sc.options[k]
+          const was = picked.includes(k)
+          const state = was ? (o.ok ? 'good' : 'bad') : ''
+          return (
+            <button
+              key={k}
+              disabled={solved || was}
+              className={`chip text-left text-sm ${state}`}
+              onClick={() => {
+                setPicked((p) => [...p, k])
+                if (o.ok) {
+                  sfx.play('correct')
+                  fx.buzz(20)
+                } else {
+                  sfx.play('wrong')
+                  fx.buzz(60)
+                  setMistakes((m) => m + 1)
+                }
+              }}
+            >
+              {o.text}
+            </button>
+          )
+        })}
+      </div>
+      {last !== undefined && (
+        <div
+          key={last}
+          className={`anim-rise mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${
+            sc.options[last].ok ? 'border-acid/50 bg-acid/10' : 'border-ember/50 bg-[#2a0710]'
+          }`}
+        >
+          <Byte size={34} mood={sc.options[last].ok ? 'happy' : 'sad'} />
+          <p className={sc.options[last].ok ? 'text-acid' : 'text-ember'}>{sc.options[last].why}</p>
+        </div>
+      )}
+      <div className="flex-1" />
+      {solved && (
+        <button
+          className="neon-btn mt-4 text-void"
+          style={{ background: color }}
+          onClick={() => {
+            sfx.play('tap')
+            if (i + 1 >= lab.scenarios.length) {
+              sfx.play('win')
+              fx.confetti()
+              setPhase('debrief')
+            } else {
+              setI(i + 1)
+              setPicked([])
+            }
+          }}
+        >
+          {i + 1 >= lab.scenarios.length ? 'Finish' : 'Next'}
+        </button>
+      )}
+    </Shell>
   )
 }
