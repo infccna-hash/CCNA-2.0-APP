@@ -14,6 +14,7 @@ const BRANCH_COLOR: Record<string, string> = {
   services: '#39ff88',
   mgmt: '#ff9f1c',
   security: '#ff4b5c',
+  aiops: '#a78bfa',
 }
 
 const SEEN_KEY = 'neon-grid-codex-seen'
