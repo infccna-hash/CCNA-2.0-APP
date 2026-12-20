@@ -188,16 +188,6 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
           Hint {hints}/3
         </button>
       </div>
-      {test?.result === 'fail' && (
-        <pre className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-[#2a0710] p-2 font-mono text-xs text-ember">
-          {lab.pingCmd}
-          {'\n'}
-          {lab.failText}
-        </pre>
-      )}
-      {test?.result === 'ok' && (
-        <div className="anim-pop mb-2 rounded-lg border border-acid/60 bg-acid/10 p-2 text-center font-display text-sm text-acid">✓ TEST PASSED</div>
-      )}
       {hints > 0 && (
         <div className="anim-rise mb-2 flex items-start gap-2 rounded-xl border border-volt/40 bg-volt/5 p-2 text-sm">
           <Byte size={34} />
@@ -209,6 +199,16 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
             ))}
           </div>
         </div>
+      )}
+      {test?.result === 'fail' && (
+        <pre className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-[#2a0710] p-2 font-mono text-xs text-ember">
+          {lab.pingCmd}
+          {'\n'}
+          {lab.failText}
+        </pre>
+      )}
+      {test?.result === 'ok' && (
+        <div className="anim-pop mb-2 rounded-lg border border-acid/60 bg-acid/10 p-2 text-center font-display text-sm text-acid">✓ TEST PASSED</div>
       )}
       <Console lab={lab} device={device} term={terms[sel]} onSend={send} />
     </Shell>

@@ -18,7 +18,9 @@ const BRANCH_COLOR: Record<string, string> = {
 
 const SEEN_KEY = 'neon-grid-codex-seen'
 const ALL = flatCodex()
-const total = ALL.length
+// Only real protocols count as explored, not the layer and group rows.
+const LEAVES = ALL.filter((x) => !x.node.children?.length)
+const total = LEAVES.length
 
 function loadSeen(): Set<string> {
   try {
@@ -35,7 +37,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
   const [query, setQuery] = useState('')
 
   const markSeen = (id: string) => {
-    if (seen.has(id)) return
+    if (seen.has(id) || !LEAVES.some((x) => x.node.id === id)) return
     const s = new Set(seen).add(id)
     setSeen(s)
     try {
@@ -73,7 +75,7 @@ export function Codex({ onBack }: { onBack: () => void }) {
     ).slice(0, 12)
   }, [query])
 
-  const explored = ALL.filter((x) => seen.has(x.node.id)).length
+  const explored = LEAVES.filter((x) => seen.has(x.node.id)).length
 
   return (
     <Shell onExit={onBack} progress={explored / total} right={<span className="text-xs text-white/50">{explored}/{total}</span>}>
@@ -162,7 +164,7 @@ function Branch({
           {!isOpen && <span className="mt-0.5 block truncate text-xs text-white/45">{node.summary}</span>}
         </span>
         {kids.length > 0 && <span className="shrink-0 text-[11px] text-white/40">{kids.length} ▾</span>}
-        {!seen.has(node.id) && <span className="h-2 w-2 shrink-0 rounded-full anim-pulse" style={{ background: color }} title="Not explored yet" />}
+        {!kids.length && !seen.has(node.id) && <span className="h-2 w-2 shrink-0 rounded-full anim-pulse" style={{ background: color }} title="Not explored yet" />}
       </button>
       {isOpen && (
         <div className="anim-grow">

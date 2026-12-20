@@ -36,6 +36,7 @@ type Screen =
       streakBefore: number
       rankUp: boolean
       extra?: string
+      hints?: number
       then: Screen
     }
 
@@ -116,7 +117,8 @@ export default function App() {
             name: 'result',
             title: `${lab.title} fixed`,
             xp,
-            accuracy: Math.max(0, 100 - hints * 25),
+            accuracy: 100,
+            hints,
             streak: res.streak,
             streakBefore: res.streakBefore,
             rankUp: res.rankUp,

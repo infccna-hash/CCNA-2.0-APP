@@ -12,6 +12,7 @@ export function Result({
   streakBefore,
   rankUp,
   extra,
+  hints,
   onNext,
 }: {
   title: string
@@ -21,6 +22,7 @@ export function Result({
   streakBefore: number
   rankUp: boolean
   extra?: string
+  hints?: number // labs: show hints used instead of accuracy
   onNext: () => void
 }) {
   const s = useGame()
@@ -43,7 +45,11 @@ export function Result({
       </div>
       <div className="grid w-full grid-cols-3 gap-3">
         <Stat label="XP" value={`+${xpShown}`} color="text-cyan" />
-        <Stat label="ACCURACY" value={`${accShown}%`} color={accuracy === 100 ? 'text-volt glow-volt' : 'text-acid'} />
+        {hints === undefined ? (
+          <Stat label="ACCURACY" value={`${accShown}%`} color={accuracy === 100 ? 'text-volt glow-volt' : 'text-acid'} />
+        ) : (
+          <Stat label="HINTS" value={`${hints}/3`} color={hints === 0 ? 'text-volt glow-volt' : 'text-acid'} />
+        )}
         <Stat label="UPLINK" value={`${streak}d`} color="text-volt" />
       </div>
       {streak > streakBefore && (
