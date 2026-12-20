@@ -237,6 +237,8 @@ export const codex: CodexNode[] = [
           'Join: probe, authenticate, associate, then the security handshake.',
           'Security: WPA2 uses AES-CCMP. WPA3 adds SAE (replaces the PSK handshake) and requires protected management frames.',
           'Personal mode = one passphrase. Enterprise mode = 802.1X with a RADIUS server.',
+          'RF: higher frequency = more speed, less range and worse through walls. Signal is measured in dBm (-67 dBm is good for voice); SNR = signal minus noise.',
+          'Interference: overlapping channels, microwaves and Bluetooth (2.4 GHz), radar (DFS channels in 5 GHz), walls, metal and water.',
         ],
         actors: ['Laptop', 'AP'],
         steps: [
@@ -846,6 +848,315 @@ export const codex: CodexNode[] = [
     ],
   },
 ]
+
+// ---------- Blueprint gap fill: every CCNA 200-301 v2.0 objective has a node ----------
+
+const more: Record<string, CodexNode[]> = {
+  link: [
+    {
+      id: 'cabling',
+      name: 'Cabling & interface errors',
+      tag: '1.1',
+      lesson: 'u2-cables',
+      summary: 'Copper and fiber, and how a bad cable, wrong pinout or duplex mismatch shows up in the interface counters.',
+      facts: [
+        'UTP copper (Cat5e, Cat6, Cat6a): 100 m maximum. Straight-through for unlike devices, crossover for like devices; auto-MDIX fixes either.',
+        'Multimode fiber (MMF): LED/VCSEL lasers, cheaper, hundreds of metres. Single-mode fiber (SMF): laser, narrow core, many kilometres.',
+        'Duplex mismatch: the half-duplex side logs late collisions; the full-duplex side logs CRC and runts. Fix: both ends auto, or both hard-set the same.',
+        'CRC errors with no collisions point at the cable, the connector or interference (too long, too close to power lines).',
+        'input errors, CRC, runts (< 64 bytes), giants (> 1518), collisions, late collisions: all in show interfaces.',
+        'down/down = Layer 1 (cable, far end off, speed mismatch). up/down = Layer 2 (encapsulation, keepalives). administratively down = shutdown.',
+      ],
+      commands: ['show interfaces g0/1', 'show interfaces status', 'show interfaces counters errors', 'duplex auto', 'speed auto'],
+    },
+    {
+      id: 'edge-ports',
+      name: 'Edge ports & PoE',
+      tag: '2.2',
+      lesson: 'm3-edge',
+      summary: 'How to set up the port for each kind of thing you plug in: desktops, printers, IoT, IP phones, access points, virtual hosts and appliances.',
+      facts: [
+        'Desktop, printer, IoT: access port, one data VLAN, PortFast, BPDU Guard, often port security.',
+        'IP phone: access port with a data VLAN plus switchport voice vlan; the PC plugs into the phone. CDP/LLDP-MED tells the phone its voice VLAN.',
+        'Access point: local-mode (controller) AP = access port; FlexConnect or standalone AP serving many SSIDs = trunk.',
+        'Virtualized host (hypervisor): a trunk carrying the VMs\u2019 VLANs, often bundled with LACP.',
+        'Network appliances (firewalls, load balancers): trunks or routed links, often an EtherChannel.',
+        'PoE: 802.3af = 15.4 W, 802.3at (PoE+) = 30 W, 802.3bt = 60 W (type 3) and 90-100 W (type 4) at the switch port.',
+      ],
+      commands: ['switchport access vlan 10', 'switchport voice vlan 150', 'spanning-tree portfast', 'power inline auto', 'show power inline'],
+    },
+    {
+      id: 'virtual',
+      name: 'Virtualization',
+      tag: '1.2',
+      lesson: 'u8-virtual',
+      summary: 'Running many servers on one box. A hypervisor shares the hardware between virtual machines; containers share one OS kernel and are much lighter.',
+      facts: [
+        'Type 1 (bare-metal) hypervisor runs on the hardware: ESXi, Hyper-V, KVM. Type 2 runs on a normal OS: VirtualBox, VMware Workstation.',
+        'A VM has its own full OS. A container (Docker, run by Kubernetes) packs just the app and its libraries.',
+        'A virtual switch (vSwitch) inside the host connects VMs to each other and to the physical NIC, usually tagging VLANs on a trunk.',
+        'VRF: virtual routing tables on one router, so overlapping networks stay apart.',
+      ],
+    },
+  ],
+  ipv4: [
+    {
+      id: 'subnetting',
+      name: 'Subnetting',
+      tag: '1.3',
+      lesson: 'u4-subnet',
+      summary: 'Borrowing host bits to cut a network into smaller ones. Know the block size and everything else falls out.',
+      facts: [
+        'Block size = 256 minus the interesting mask octet. /26 = 255.255.255.192, block 64: networks .0 .64 .128 .192.',
+        'Hosts = 2^(host bits) - 2. Subnets = 2^(borrowed bits).',
+        '/30 = 2 hosts (classic point-to-point). /31 = 2 addresses, no network or broadcast, also fine on point-to-point links. /32 = a host route.',
+        'Broadcast = next network minus 1. First host = network + 1. Last host = broadcast - 1.',
+      ],
+      commands: ['show ip interface brief', 'ipconfig'],
+    },
+  ],
+  internet: [
+    {
+      id: 'routing-table',
+      name: 'Routing table',
+      tag: '3.1',
+      lesson: 'h1-table',
+      summary: 'How a router picks the next hop: the longest matching prefix wins. Administrative distance and metric only break ties for the same prefix.',
+      facts: [
+        'Codes: C connected, L local (/32 of the router\u2019s own IP), S static, O OSPF, D EIGRP, * candidate default.',
+        '[110/20] = [administrative distance / metric].',
+        'AD: connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, iBGP 200, unusable 255.',
+        'Longest prefix match: 10.1.1.0/24 beats 10.1.0.0/16 beats 0.0.0.0/0 for a packet to 10.1.1.5.',
+        'Gateway of last resort = the default route in use.',
+      ],
+      actors: ['Packet to 10.1.1.5', 'Routing table'],
+      steps: [
+        { from: 0, to: 1, label: 'Check every route that contains 10.1.1.5' },
+        { from: 1, to: 1, label: '0.0.0.0/0, 10.1.0.0/16, 10.1.1.0/24 all match' },
+        { from: 1, to: 0, label: '/24 is longest: use its next hop' },
+      ],
+      commands: ['show ip route', 'show ip route 10.1.1.5', 'show ipv6 route'],
+    },
+    {
+      id: 'static',
+      name: 'Static routes',
+      tag: '3.2',
+      lesson: 'h3-static',
+      summary: 'Routes typed in by hand. Simple, predictable, and they do not adapt unless you build a backup.',
+      facts: [
+        'Network route: ip route 10.2.0.0 255.255.0.0 10.0.12.2.',
+        'Default route: ip route 0.0.0.0 0.0.0.0 <next hop>. IPv6: ipv6 route ::/0 <next hop>.',
+        'Host route: a /32 (IPv4) or /128 (IPv6) to one single address.',
+        'Floating static: a backup with a higher AD than the main route (e.g. 200 behind OSPF 110). It appears only when the main route disappears.',
+        'Next hop can be an IP, an exit interface, or both (fully specified). IPv6 link-local next hops need the exit interface too.',
+      ],
+      commands: ['ip route 0.0.0.0 0.0.0.0 203.0.113.1', 'ip route 0.0.0.0 0.0.0.0 198.51.100.1 200', 'ipv6 route ::/0 2001:db8:f::1', 'ip route 10.9.9.9 255.255.255.255 10.0.12.2'],
+    },
+    {
+      id: 'svi',
+      name: 'SVIs & inter-VLAN routing',
+      tag: '2.1',
+      lesson: 'm4-intervlan',
+      summary: 'Hosts in different VLANs need a router between them. Do it with a router subinterface per VLAN, or with SVIs on a Layer 3 switch.',
+      facts: [
+        'Router on a stick: one trunk link; interface g0/0.10 with encapsulation dot1q 10 and the VLAN 10 gateway IP.',
+        'Layer 3 switch: interface vlan 10 (an SVI) with an IP, plus ip routing turned on globally.',
+        'An SVI is up only if its VLAN exists and at least one port in that VLAN is up (or a trunk carries it).',
+        'Routed port: no switchport on a switch interface, then give it an IP like a router port.',
+      ],
+      actors: ['PC VLAN 10', 'L3 switch', 'PC VLAN 20'],
+      steps: [
+        { from: 0, to: 1, label: 'To gateway (SVI vlan 10)' },
+        { from: 1, to: 1, label: 'ip routing: look up 10.20.0.0/24' },
+        { from: 1, to: 2, label: 'Out SVI vlan 20' },
+      ],
+      commands: ['ip routing', 'interface vlan 10', 'interface g0/0.10', 'encapsulation dot1q 10', 'no switchport', 'show ip interface brief'],
+    },
+  ],
+  mgmt: [
+    {
+      id: 'local-auth',
+      name: 'Local users & passwords',
+      tag: '4.1',
+      lesson: 'c1-access',
+      summary: 'Before any AAA server, a device protects itself with local accounts and strong, hashed secrets.',
+      facts: [
+        'enable secret is hashed; enable password is not. Use secret.',
+        'username admin privilege 15 secret ... creates a local account; login local on the line uses it.',
+        'service password-encryption only hides old type 7 passwords (weak). Use secret everywhere.',
+        'aaa new-model, then aaa authentication login default group tacacs+ local: try the server, fall back to the local user.',
+        'Strong access: MFA, certificates, and password policies (length, complexity, expiry, lockout).',
+      ],
+      commands: ['enable secret Neon!2089', 'username admin privilege 15 secret Neon!2089', 'line con 0', 'login local', 'aaa new-model', 'aaa authentication login default group tacacs+ local'],
+    },
+    {
+      id: 'tools',
+      name: 'Troubleshooting tools',
+      tag: '1.6 · 2.4',
+      lesson: 'u9-clients',
+      summary: 'The commands that tell you where a connection breaks, on the router and on the PC, whatever its OS.',
+      facts: [
+        'Windows: ipconfig /all, ping, tracert, nslookup, arp -a, netstat -an.',
+        'macOS: ifconfig or networksetup, ping, traceroute, nslookup/dig. Linux: ip addr, ip route, ping, traceroute, dig, ss.',
+        'Extended ping on IOS: type ping alone to choose the source interface, size, count and DF bit.',
+        'traceroute shows the hop where packets stop. * * * = that hop did not answer in time.',
+        'Packet capture: Wireshark on a PC, or SPAN (monitor session) on a switch to copy traffic to a capture port.',
+      ],
+      commands: ['ping', 'ping 10.0.2.10 source g0/0', 'traceroute 10.0.2.10', 'monitor session 1 source interface g0/1', 'monitor session 1 destination interface g0/24'],
+    },
+  ],
+  security: [
+    {
+      id: 'acl',
+      name: 'ACLs',
+      tag: '4.6',
+      lesson: 'c7-acl',
+      summary: 'Lists of permit and deny lines that filter packets on an interface. Read top down; the first match wins; there is an invisible deny at the end.',
+      facts: [
+        'Standard (1-99, 1300-1999): match source only. Place close to the destination.',
+        'Extended (100-199, 2000-2699): source, destination, protocol and ports. Place close to the source.',
+        'Named ACLs (ip access-list standard|extended NAME) allow sequence numbers, so you can insert and delete single lines.',
+        'Wildcard mask = inverted subnet mask: 0.0.0.255 matches a /24. host X = X 0.0.0.0. any = 0.0.0.0 255.255.255.255.',
+        'One ACL per interface, per direction, per protocol. ip access-group NAME in|out applies it.',
+      ],
+      actors: ['Packet', 'ACL 110'],
+      steps: [
+        { from: 0, to: 1, label: 'Line 10: no match' },
+        { from: 0, to: 1, label: 'Line 20: match: permit' },
+        { from: 1, to: 1, label: 'Stops checking: first match wins' },
+      ],
+      commands: ['access-list 10 permit 10.1.1.0 0.0.0.255', 'ip access-list extended WEB', '10 permit tcp any host 10.2.2.10 eq 443', 'ip access-group WEB in', 'show access-lists'],
+    },
+  ],
+  l2guards: [
+    {
+      id: 'storm',
+      name: 'Storm control',
+      tag: '4.7.c',
+      lesson: 'c9-portsec',
+      summary: 'Caps how much broadcast, multicast or unknown unicast a port may carry, so one looping or broken device cannot flood the network.',
+      facts: ['Thresholds in percent of bandwidth, bits per second or packets per second.', 'Action: drop the excess (default), or shutdown / send a trap.'],
+      commands: ['storm-control broadcast level 5.00', 'storm-control action trap', 'show storm-control'],
+    },
+    {
+      id: 'raguard',
+      name: 'RA guard',
+      tag: '4.7.d',
+      lesson: 'c8-snooping',
+      summary: 'Blocks IPv6 Router Advertisements on ports where no router should be, stopping a rogue device from becoming everyone\u2019s gateway.',
+      facts: ['Host ports: RA guard policy with device-role host drops RAs. Router ports: device-role router.', 'The IPv6 cousin of DHCP snooping.'],
+      commands: ['ipv6 nd raguard policy HOSTS', 'device-role host', 'ipv6 nd raguard attach-policy HOSTS'],
+    },
+  ],
+  ipsec: [
+    {
+      id: 'remote-vpn',
+      name: 'Remote-access VPN',
+      tag: '4.5',
+      lesson: 'c6-vpn',
+      summary: 'One user\u2019s laptop builds an encrypted tunnel to the company, usually with a VPN client using TLS or IPsec.',
+      facts: ['Site-to-site: two routers/firewalls, always on, users notice nothing.', 'Remote access: on demand, per user, client software (e.g. Cisco Secure Client) or browser-based TLS.'],
+    },
+  ],
+}
+
+const aiOps: CodexNode = {
+  id: 'aiops',
+  name: 'AI & operations',
+  tag: '5.0',
+  summary: 'How networks are run today: controllers, code, monitoring, and AI that can help or even act.',
+  children: [
+    {
+      id: 'agentic',
+      name: 'Agentic AI',
+      tag: '5.1',
+      lesson: 'a1-agents',
+      summary: 'An AI agent gets a goal, plans steps, calls tools (show commands, APIs, tickets) and checks the results in a loop, instead of only answering one question.',
+      facts: [
+        'Loop: observe, reason, act through a tool, look at the result, repeat until the goal is met.',
+        'Use cases: triage alerts, gather show output across devices, suggest or apply config, write the incident summary.',
+        'Guardrails: least-privilege credentials, read-only by default, a human approves changes, full logging.',
+        'Generative AI makes content; predictive AI forecasts (e.g. link failures, capacity) from telemetry.',
+      ],
+      actors: ['Engineer', 'AI agent', 'Network'],
+      steps: [
+        { from: 0, to: 1, label: 'Goal: why is branch 7 slow?' },
+        { from: 1, to: 2, label: 'Tool call: show interfaces, show ip route' },
+        { from: 2, to: 1, label: 'Output: CRC errors on Gi0/1' },
+        { from: 1, to: 0, label: 'Finding + proposed fix, waits for approval' },
+      ],
+    },
+    {
+      id: 'prompts',
+      name: 'Prompting',
+      tag: '5.2',
+      lesson: 'a2-prompts',
+      summary: 'A good prompt to a generative AI says who it should be, what to do, what format to answer in, and never leaks data it should not see.',
+      facts: [
+        'Persona: "You are a senior network engineer."',
+        'Instructions: the task, the limits, what not to do.',
+        'Output format: e.g. "Answer as a table" or "only IOS commands" or JSON.',
+        'Data classification: public, internal, confidential, restricted. Never paste secrets, passwords or customer data into a tool that is not approved for it. Mask IPs and keys if needed.',
+      ],
+    },
+    {
+      id: 'mgmt-approaches',
+      name: 'Management approaches',
+      tag: '5.3',
+      lesson: 'a3-management',
+      summary: 'Ways to run a network, from typing into each box to describing the whole thing as code.',
+      facts: [
+        'Device-based: CLI or GUI on each device, one at a time.',
+        'Controller-based (SDN): a controller such as Catalyst Center talks southbound to devices (NETCONF, RESTCONF, SSH, SNMP) and northbound to apps (REST APIs).',
+        'Control plane = decides (routing protocols, STP). Data plane = forwards. Management plane = how you configure it. SDN centralizes control.',
+        'Underlay = the physical network. Overlay = virtual tunnels on top (e.g. VXLAN). Fabric = both together.',
+        'Cloud-managed: devices are configured from a cloud dashboard (e.g. Meraki).',
+        'Automation and infrastructure as code (IaC): the desired state lives in files in Git; tools like Ansible or Terraform apply it.',
+      ],
+    },
+    {
+      id: 'ansible',
+      name: 'Ansible',
+      tag: '5.5',
+      lesson: 'a5-ansible',
+      summary: 'An agentless automation tool. Write a YAML playbook, list your devices in an inventory, and Ansible pushes it over SSH.',
+      facts: [
+        'Agentless: nothing installed on routers. Push model over SSH.',
+        'Inventory = the device list and groups. Playbook = YAML list of plays and tasks. Modules do the work (e.g. cisco.ios.ios_command, ios_config).',
+        'Idempotent: run it twice and the second run changes nothing.',
+        'Others: Terraform (declarative IaC), Puppet and Chef (agent-based, pull).',
+      ],
+      commands: ['ansible-playbook -i inventory.yml backup.yml', '- name: Show version', '  cisco.ios.ios_command:', '    commands: show version'],
+    },
+    {
+      id: 'json',
+      name: 'JSON',
+      tag: 'data',
+      lesson: 'a3-management',
+      summary: 'The text format APIs speak: objects in { }, lists in [ ], "key": value pairs.',
+      facts: ['Values: string "x", number 5, true/false, null, object, array.', 'Keys are always in double quotes. No trailing commas.', 'YAML (Ansible) and XML (NETCONF) carry the same kind of data.'],
+      commands: ['{ "hostname": "R1", "interfaces": [ { "name": "Gi0/0", "up": true } ] }'],
+    },
+  ],
+}
+
+function findNode(nodes: CodexNode[], id: string): CodexNode | undefined {
+  for (const n of nodes) {
+    if (n.id === id) return n
+    const hit = findNode(n.children ?? [], id)
+    if (hit) return hit
+  }
+}
+
+for (const [parent, nodes] of Object.entries(more)) {
+  const p = findNode(codex, parent)!
+  p.children = [...(p.children ?? []), ...nodes]
+}
+// SNMP and syslog belong with operations in the v2.0 blueprint.
+const services = findNode(codex, 'services')!
+aiOps.children!.push(...services.children!.filter((n) => n.id === 'snmp' || n.id === 'syslog'))
+services.children = services.children!.filter((n) => n.id !== 'snmp' && n.id !== 'syslog')
+codex.push(aiOps)
 
 /** Every node, flattened, for search and counts. */
 export function flatCodex(nodes: CodexNode[] = codex, path: string[] = []): { node: CodexNode; path: string[] }[] {

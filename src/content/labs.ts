@@ -3,10 +3,10 @@ import type { Lab } from '../game/types'
 // Troubleshooting labs: a broken network, live consoles, one fault to find and fix.
 // Output is trimmed real IOS output, so it reads like the exam and the job.
 
-const pad = (s: string, n: number) => s.padEnd(n)
+export const pad = (s: string, n: number) => s.padEnd(n)
 
 /** show ip interface brief */
-function ipib(rows: [string, string, string, string][]) {
+export function ipib(rows: [string, string, string, string][]) {
   return [
     'Interface              IP-Address      OK? Method Status                Protocol',
     ...rows.map(([i, ip, st, pr]) => `${pad(i, 23)}${pad(ip, 16)}YES ${pad(ip === 'unassigned' ? 'unset' : 'manual', 7)}${pad(st, 22)}${pr}`),
@@ -15,21 +15,21 @@ function ipib(rows: [string, string, string, string][]) {
 
 const CODES = 'Codes: L - local, C - connected, S - static, O - OSPF\n       * - candidate default\n'
 
-function routes(lines: string[], gw = 'Gateway of last resort is not set') {
+export function routes(lines: string[], gw = 'Gateway of last resort is not set') {
   return `${CODES}\n${gw}\n\n${lines.join('\n')}`
 }
 
-const pcIp = (ip: string, mask: string, gw: string) =>
+export const pcIp = (ip: string, mask: string, gw: string) =>
   `Ethernet adapter Ethernet:\n\n   IPv4 Address. . . . . . . . . . . : ${ip}\n   Subnet Mask . . . . . . . . . . . : ${mask}\n   Default Gateway . . . . . . . . . : ${gw}`
 
-const timeout = (n = 4) => Array(n).fill('Request timed out.').join('\n')
+export const timeout = (n = 4) => Array(n).fill('Request timed out.').join('\n')
 
-const SHUT_LOGS = (ifc: string) => [
+export const SHUT_LOGS = (ifc: string) => [
   `%LINK-3-UPDOWN: Interface ${ifc}, changed state to up`,
   `%LINEPROTO-5-UPDOWN: Line protocol on Interface ${ifc}, changed state to up`,
 ]
 
-export const labs: Lab[] = [
+export const baseLabs: Lab[] = [
   // ---------------- Undercity ----------------
   {
     id: 'lab-dark-port',

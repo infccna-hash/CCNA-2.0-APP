@@ -53,6 +53,8 @@ export interface ConsoleState {
 }
 
 const SUB_MODES: { cmd: RegExp; tag: string }[] = [
+  { cmd: /^interface range .+$/, tag: 'config-if-range' },
+  { cmd: /^interface \S+\.\d+$/, tag: 'config-subif' },
   { cmd: /^interface \S+$/, tag: 'config-if' },
   { cmd: /^ip access-list extended \S+$/, tag: 'config-ext-nacl' },
   { cmd: /^ip access-list standard \S+$/, tag: 'config-std-nacl' },
@@ -63,6 +65,8 @@ const SUB_MODES: { cmd: RegExp; tag: string }[] = [
 
 /** Expand shortened keywords of a sub-mode command, e.g. "int g0/1" -> "interface gigabitethernet0/1". */
 function asSubMode(input: string): string | null {
+  const range = norm(input).match(/^(int|inte|inter|interf|interfa|interfac|interface) (r|ra|ran|rang|range) (.+)$/)
+  if (range) return `interface range ${canonIfaces(range[3].replace(/\s*-\s*/g, ' - '))}`
   const c = canonIfaces(input)
   const forms = ['interface', 'ip access-list extended', 'ip access-list standard', 'router ospf', 'ip dhcp pool']
   for (const kw of forms) {

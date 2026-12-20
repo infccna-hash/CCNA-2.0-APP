@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { allLessons, districts } from '../content'
-import { labs } from '../content/labs'
+import { labs } from '../content/allLabs'
 import { type ConsoleState, type FixState, isIos, promptFor, runLine } from '../game/labsim'
 import type { Lab, LabDevice } from '../game/types'
 import { useGame } from '../game/store'
@@ -175,7 +175,7 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
       <Topology lab={lab} sel={sel} onSelect={(id) => (sfx.play('tap'), setSel(id))} test={test} color={color} />
       <div className="my-2 flex items-center gap-2">
         <button className="neon-btn flex-1 bg-acid py-2 text-sm text-void" disabled={testing} onClick={runTest}>
-          ▶ Test: {lab.pingCmd.replace(/^C:\\> /, '')}
+          ▶ Test: {lab.pingCmd.replace(/^\S*[#>$] /, '')}
         </button>
         <button
           className="neon-btn border-2 border-volt bg-transparent px-3 py-2 text-sm text-volt"
