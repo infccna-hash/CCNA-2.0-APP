@@ -5,6 +5,7 @@ import { useGame } from '../game/store'
 import { Byte, NullFace } from './Characters'
 import { Hud } from './Hud'
 import { Quests } from './Quests'
+import { deckSize, dueCards } from '../game/review'
 
 export type MapAction =
   | { kind: 'lesson'; lessonId: string; practice: boolean }
@@ -20,6 +21,7 @@ export function MapScreen({
   onArcade,
   onCodex,
   onLabs,
+  onReview,
 }: {
   onPlay: (a: MapAction) => void
   onReset: () => void
@@ -27,6 +29,7 @@ export function MapScreen({
   onArcade: () => void
   onCodex: () => void
   onLabs: () => void
+  onReview: () => void
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
@@ -42,6 +45,19 @@ export function MapScreen({
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button
+              onClick={onReview}
+              disabled={deckSize(s) === 0}
+              title={deckSize(s) === 0 ? 'Missed questions land here' : undefined}
+              className="neon-btn relative border-2 border-pink bg-pink/10 px-4 py-2 text-xs text-pink"
+            >
+              ⟲ Weak spots
+              {dueCards(s).length > 0 && (
+                <span className="anim-pop absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 font-display text-[10px] text-void">
+                  {dueCards(s).length}
+                </span>
+              )}
+            </button>
             <button onClick={onCodex} className="neon-btn border-2 border-cyan bg-cyan/10 px-4 py-2 text-xs text-cyan">
               ◈ Codex
             </button>

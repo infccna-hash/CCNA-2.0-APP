@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Lesson } from '../game/types'
+import { keyOf } from '../game/review'
 import { game, useGame } from '../game/store'
 import { RIGHT, WRONG, pick } from '../game/quips'
 import { ChallengeView, TYPE_LABEL, answerText } from './Challenges'
@@ -43,6 +44,10 @@ export function LessonPlayer({
 
   const answer = (ok: boolean) => {
     if (fb) return
+    if (!ok) {
+      const key = keyOf(c)
+      if (key) game.markMiss(key) // into the weak-spot review deck
+    }
     if (ok) {
       setCleared((n) => n + 1)
       const n = combo + 1

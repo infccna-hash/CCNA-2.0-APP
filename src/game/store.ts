@@ -20,6 +20,22 @@ export interface Save {
   arcadeBest: number
   daily: Daily
   labs: string[] // troubleshooting labs cleared
+  review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
+}
+
+/** A missed question in the review deck (Leitner box + next due date). */
+export interface Card {
+  box: number // 0 = just missed; each correct review moves it up one box
+  due: string // YYYY-MM-DD, local time
+  misses: number
+}
+
+/** Days until the next review after a correct answer, per box reached. Past the last box the card graduates. */
+export const REVIEW_DAYS = [1, 3, 7, 16, 35]
+
+export function addDays(date: string, n: number) {
+  const [y, m, d] = date.split('-').map(Number)
+  return today(new Date(y, m - 1, d + n))
 }
 
 export interface Daily {
@@ -45,6 +61,7 @@ const fresh = (): Save => ({
   arcadeBest: 0,
   daily: { date: '', progress: {}, claimed: [] },
   labs: [],
+  review: {},
 })
 
 function load(): Save {
@@ -185,6 +202,25 @@ export const game = {
     set({ ...state, xp: state.xp + xp, daily: { ...state.daily, claimed: [...state.daily.claimed, id] } })
     return true
   },
+  /** A question was missed in a mission or boss fight: it goes (back) to the bottom box, due today. */
+  markMiss(key: string) {
+    const prev = state.review[key]
+    set({ ...state, review: { ...state.review, [key]: { box: 0, due: today(), misses: (prev?.misses ?? 0) + 1 } } })
+  },
+  /** Answer a card in the review deck. Right: up a box, due later (or graduates). Wrong: back to box 0, due tomorrow. */
+  reviewAnswer(key: string, ok: boolean) {
+    const prev = state.review[key]
+    if (!prev) return
+    const review = { ...state.review }
+    if (ok) {
+      const box = prev.box + 1
+      if (box > REVIEW_DAYS.length) delete review[key]
+      else review[key] = { ...prev, box, due: addDays(today(), REVIEW_DAYS[box - 1]) }
+    } else {
+      review[key] = { box: 0, due: addDays(today(), 1), misses: prev.misses + 1 }
+    }
+    set({ ...state, review })
+  },
   clearLab(id: string) {
     if (!state.labs.includes(id)) set({ ...state, labs: [...state.labs, id] })
   },
@@ -250,10 +286,21 @@ export function mergeSaves(a: Save, b: Save): Save {
     muted: a.muted, // the device you are on keeps its own sound setting
     arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
+    review: mergeReview(a.review ?? {}, b.review ?? {}),
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
     lastPlayed: streakSrc.lastPlayed,
     hearts: heartsSrc.hearts,
     heartsAt: heartsSrc.heartsAt,
   }
+}
+
+/** Weak spots from both saves. A card on both keeps the weaker box, the earlier due date and the higher miss count. */
+function mergeReview(a: Record<string, Card>, b: Record<string, Card>) {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) {
+    const o = out[k]
+    out[k] = o ? { box: Math.min(o.box, v.box), due: o.due < v.due ? o.due : v.due, misses: Math.max(o.misses, v.misses) } : v
+  }
+  return out
 }

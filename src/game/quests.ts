@@ -1,6 +1,7 @@
 import { districts } from '../content'
 import type { Save } from './store'
 import { today } from './store'
+import { dueCards } from './review'
 
 // Daily quests: three goals a day, picked from the date so every device shows the same ones.
 export interface Quest {
@@ -22,6 +23,7 @@ export const QUESTS: Quest[] = [
   { id: 'perfect1', text: 'Finish a mission at 100%', kind: 'perfect', goal: 1, xp: 15 },
   { id: 'practice1', text: 'Finish a practice run', kind: 'practice', goal: 1, xp: 10, needs: (s) => Object.keys(s.completed).length > 0 },
   { id: 'arcade8', text: 'Score 8 in the Subnet Arcade', kind: 'arcade', goal: 8, xp: 15, needs: (s) => !!s.completed['u4-subnet'] },
+  { id: 'review8', text: 'Review 8 weak spots', kind: 'review', goal: 8, xp: 15, needs: (s) => dueCards(s).length >= 8 },
   { id: 'lab1', text: 'Fix a network in the Labs', kind: 'labs', goal: 1, xp: 20, needs: (s) => !!s.completed['u2-cables'] },
   { id: 'bosshits5', text: 'Land 5 boss hits', kind: 'bossHits', goal: 5, xp: 15, needs: hasBossUnlocked },
 ]

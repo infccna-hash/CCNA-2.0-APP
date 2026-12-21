@@ -6,6 +6,7 @@ import { Transfer } from './components/Transfer'
 import { FxLayer } from './components/Fx'
 import { Arcade } from './components/Arcade'
 import { Codex } from './components/Codex'
+import { Review } from './components/Review'
 import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
 import { isDecision, labEntries } from './content/allLabs'
 import { sfx } from './game/sfx'
@@ -22,6 +23,7 @@ type Screen =
   | { name: 'transfer' }
   | { name: 'arcade' }
   | { name: 'codex' }
+  | { name: 'review'; run: number }
   | { name: 'labs' }
   | { name: 'lab'; labId: string; run: number }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
@@ -85,7 +87,34 @@ export default function App() {
         onTransfer={() => setScreen({ name: 'transfer' })}
         onArcade={() => setScreen({ name: 'arcade' })}
         onCodex={() => setScreen({ name: 'codex' })}
+        onReview={() => {
+          setRun((r) => r + 1)
+          setScreen({ name: 'review', run })
+        }}
         onLabs={() => setScreen({ name: 'labs' })}
+      />
+    )
+  } else if (screen.name === 'review') {
+    view = (
+      <Review
+        key={screen.run}
+        onBack={() => setScreen(MAP)}
+        onFinish={({ right, total }) => {
+          const xp = Math.min(30, right * 2)
+          const res = game.finish({ xp, accuracy: 0 })
+          game.track('review', total)
+          setScreen({
+            name: 'result',
+            title: 'Weak spots reviewed',
+            xp,
+            accuracy: Math.round((right / total) * 100),
+            streak: res.streak,
+            streakBefore: res.streakBefore,
+            rankUp: res.rankUp,
+            extra: `${right} of ${total} remembered first try`,
+            then: MAP,
+          })
+        }}
       />
     )
   } else if (screen.name === 'codex') {
@@ -223,7 +252,9 @@ export default function App() {
       ? `lesson-${screen.lessonId}-${screen.run}`
       : screen.name === 'boss'
         ? `boss-${screen.run}`
-        : screen.name === 'lab'
+        : screen.name === 'review'
+          ? `review-${screen.run}`
+          : screen.name === 'lab'
           ? `lab-${screen.run}`
           : screen.name === 'story'
           ? `story-${screen.panels[0]?.text}`

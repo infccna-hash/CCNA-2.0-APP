@@ -8,6 +8,7 @@ import { Heart, fmt } from './Hud'
 import { Shell } from './LessonPlayer'
 import { fx } from './Fx'
 import { sfx } from '../game/sfx'
+import { keyOf } from '../game/review'
 import { game } from '../game/store'
 
 function sample<T>(arr: T[], n: number): T[] {
@@ -59,6 +60,10 @@ export function BossBattle({
   const c = questions[step]
   const answer = (ok: boolean) => {
     if (fb) return
+    if (!ok) {
+      const key = keyOf(c)
+      if (key) game.markMiss(key) // into the weak-spot review deck
+    }
     const r = face.current?.getBoundingClientRect()
     const at = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined
     if (ok) {
