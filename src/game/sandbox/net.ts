@@ -80,6 +80,11 @@ export function l2Reach(sb: Sandbox, devId: string, iface: string): Ep[] {
     }
     if (tag === null) {
       if (ifc.ip && ifc.encap === undefined) out.push({ dev: pd.id, iface: end.port, ip: ifc.ip, path: here })
+      // A subinterface set with "encapsulation dot1q N native" sends and receives its VLAN untagged.
+      if (pd.kind === 'router')
+        for (const [name, sub] of Object.entries(pd.ifaces))
+          if (name.startsWith(`${end.port}.`) && sub.encapNative && sub.encap !== undefined && !sub.shutdown && sub.ip)
+            out.push({ dev: pd.id, iface: name, ip: sub.ip, path: here })
       return
     }
     if (pd.kind === 'router') {
@@ -93,7 +98,7 @@ export function l2Reach(sb: Sandbox, devId: string, iface: string): Ep[] {
   else {
     const ifc = d.ifaces[iface]
     const peer = peerOf(sb, d.id, parentPort(iface))
-    if (peer) arrive(peer, iface.includes('.') ? (ifc.encap ?? null) : null, [d.id])
+    if (peer) arrive(peer, iface.includes('.') && !ifc.encapNative ? (ifc.encap ?? null) : null, [d.id])
   }
   return out.filter((e) => !(e.dev === devId && e.iface === iface))
 }
@@ -330,7 +335,7 @@ export function walk(sb: Sandbox, fromId: string, dst: number, ospf = computeOsp
     lastIn = ep.ip.addr
     hops.push({ dev: cur.id, ip: ep.ip.addr })
   }
-  return { ok: false, fail: 'loop', at: cur.id, path, hops }
+  return { ok: false, fail: 'loop', at: cur.id, atIp: lastIn, path, hops } // TTL ran out: the last router to receive it reports it
 }
 
 const firstIp = (d: Device) => Object.values(d.ifaces).find((i) => i.ip)?.ip?.addr

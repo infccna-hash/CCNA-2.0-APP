@@ -233,6 +233,8 @@ const CMDS: Cmd[] = [
     run: (c, [net, mask, nh, ad]) => {
       if (netOf(net as number, mask as number) !== net) return say(c, '%Inconsistent address and mask', 'err')
       if (ad !== undefined && ((ad as number) < 1 || (ad as number) > 255)) return say(c, '% Invalid input: distance must be 1-255', 'err')
+      if (nh === 0) return say(c, '%Invalid next hop address', 'err')
+      if (Object.values(c.d.ifaces).some((i) => i.ip?.addr === nh)) return say(c, "%Invalid next hop address (it's this router)", 'err')
       c.d.routes = c.d.routes.filter((r) => !(r.net === net && r.mask === mask && r.nh === nh))
       c.d.routes.push({
         net: net as number,
@@ -292,12 +294,27 @@ const CMDS: Cmd[] = [
     kinds: S,
     run: (c, [g]) => void (c.d.gateway = g as number),
   },
+  {
+    pat: 'no ip default-gateway [<ip>]',
+    modes: ['config'],
+    kinds: S,
+    run: (c) => void delete c.d.gateway,
+  },
   // vlan mode
   {
     pat: 'name <word>',
     modes: ['vlan'],
     kinds: S,
     run: (c, [n]) => void (c.d.vlans[(c.mode as { id: number }).id] = String(n).toUpperCase().slice(0, 32)),
+  },
+  {
+    pat: 'no name',
+    modes: ['vlan'],
+    kinds: S,
+    run: (c) => {
+      const id = (c.mode as { id: number }).id
+      c.d.vlans[id] = id === 1 ? 'default' : `VLAN${String(id).padStart(4, '0')}`
+    },
   },
   // interface mode
   { pat: 'shutdown', modes: ['if'], kinds: RS, run: (c) => ifState(c, true) },
@@ -388,6 +405,37 @@ const CMDS: Cmd[] = [
     kinds: S,
     run: (c, [v]) => l2(c, (i) => (i.native = v as number)),
   },
+  // "no" forms put the port setting back to its default
+  {
+    pat: 'no switchport mode access',
+    modes: ['if'],
+    kinds: S,
+    run: (c) => l2(c, (i) => (i.mode = 'access')),
+  },
+  {
+    pat: 'no switchport mode trunk',
+    modes: ['if'],
+    kinds: S,
+    run: (c) => l2(c, (i) => (i.mode = 'access')),
+  },
+  {
+    pat: 'no switchport access vlan [<n>]',
+    modes: ['if'],
+    kinds: S,
+    run: (c) => l2(c, (i) => (i.accessVlan = 1)),
+  },
+  {
+    pat: 'no switchport trunk allowed vlan [<list>]',
+    modes: ['if'],
+    kinds: S,
+    run: (c) => l2(c, (i) => (i.allowed = 'all')),
+  },
+  {
+    pat: 'no switchport trunk native vlan [<n>]',
+    modes: ['if'],
+    kinds: S,
+    run: (c) => l2(c, (i) => (i.native = 1)),
+  },
   {
     pat: 'encapsulation dot1q <n>',
     modes: ['if'],
@@ -397,7 +445,37 @@ const CMDS: Cmd[] = [
       if (!name.includes('.'))
         return say(c, '% Configuring encapsulation on a main interface is not supported here. Use a subinterface, e.g. interface g0/0.10', 'err')
       iface(c).encap = v as number
+      delete iface(c).encapNative
     },
+  },
+  {
+    pat: 'encapsulation dot1q <n> native',
+    modes: ['if'],
+    kinds: R,
+    run: (c, [v]) => {
+      const name = (c.mode as { name: string }).name
+      if (!name.includes('.'))
+        return say(c, '% Configuring encapsulation on a main interface is not supported here. Use a subinterface, e.g. interface g0/0.10', 'err')
+      const other = Object.entries(c.d.ifaces).find(([n, i]) => n !== name && n.startsWith(`${parentPort(name)}.`) && i.encapNative)
+      if (other) return say(c, `% Native VLAN is already set on ${prettyIf(other[0])}`, 'err')
+      iface(c).encap = v as number
+      iface(c).encapNative = true
+    },
+  },
+  {
+    pat: 'no encapsulation dot1q [<n>]',
+    modes: ['if'],
+    kinds: R,
+    run: (c) => {
+      delete iface(c).encap
+      delete iface(c).encapNative
+    },
+  },
+  {
+    pat: 'no encapsulation dot1q <n> native',
+    modes: ['if'],
+    kinds: R,
+    run: (c) => void delete iface(c).encapNative,
   },
   {
     pat: 'ip ospf <n> area <n>',
@@ -407,6 +485,12 @@ const CMDS: Cmd[] = [
       if (!c.d.ospf) c.d.ospf = { pid: pid as number, networks: [], passive: [] }
       iface(c).ospf = { pid: pid as number, area: area as number }
     },
+  },
+  {
+    pat: 'no ip ospf <n> area [<n>]',
+    modes: ['if'],
+    kinds: R,
+    run: (c) => void delete iface(c).ospf,
   },
   // router ospf mode
   {
@@ -643,7 +727,7 @@ export function runningConfig(d: Device) {
         L.push(' switchport mode access')
       }
     }
-    if (i.encap !== undefined) L.push(` encapsulation dot1Q ${i.encap}`)
+    if (i.encap !== undefined) L.push(` encapsulation dot1Q ${i.encap}${i.encapNative ? ' native' : ''}`)
     L.push(i.ip ? ` ip address ${ipStr(i.ip.addr)} ${ipStr(i.ip.mask)}` : d.kind === 'router' || n.startsWith('vlan') ? ' no ip address' : '')
     if (i.ospf) L.push(` ip ospf ${i.ospf.pid} area ${i.ospf.area}`)
     if (i.shutdown) L.push(' shutdown')
@@ -668,7 +752,7 @@ export function runningConfig(d: Device) {
 function iosPing(c: Ctx, ip: number) {
   const r = ping(c.sb, c.d.id, ip)
   c.anim = { path: r.path, ok: r.ok }
-  const marks = r.ok ? '!!!!!' : r.fail === 'unreachable' ? 'U.U.U' : '.....'
+  const marks = r.ok ? '!!!!!' : r.fail === 'unreachable' ? 'U.U.U' : r.fail === 'loop' ? '&&&&&' : '.....'
   say(c, `Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to ${ipStr(ip)}, timeout is 2 seconds:`)
   say(c, marks, r.ok ? 'ok' : 'err')
   say(c, r.ok ? 'Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms' : 'Success rate is 0 percent (0/5)')
@@ -678,8 +762,8 @@ function iosTrace(c: Ctx, ip: number) {
   const w = walk(c.sb, c.d.id, ip)
   c.anim = { path: w.path, ok: w.ok }
   say(c, `Type escape sequence to abort.\nTracing the route to ${ipStr(ip)}`)
-  w.hops.forEach((h, k) => say(c, `  ${k + 1} ${ipStr(h.ip)} 1 msec 1 msec 0 msec`))
-  if (!w.ok) {
+  w.hops.slice(0, 30).forEach((h, k) => say(c, `  ${k + 1} ${ipStr(h.ip)} 1 msec 1 msec 0 msec`))
+  if (!w.ok && w.fail !== 'loop') {
     const k = w.hops.length + 1
     say(c, w.fail === 'unreachable' ? `  ${k} ${ipStr(w.atIp ?? 0)} !H  !H  !H` : `  ${k}  *  *  *`, 'err')
   }
@@ -698,23 +782,27 @@ function pcPing(c: Ctx, ip: number) {
         ? `Reply from ${ipStr(ip)}: bytes=32 time<1ms TTL=${ttl}`
         : r.fail === 'unreachable'
           ? `Reply from ${ipStr(r.atIp ?? 0)}: Destination host unreachable.`
-          : r.fail === 'nogw' || r.fail === 'noip'
-            ? 'PING: transmit failed. General failure.'
-            : 'Request timed out.',
+          : r.fail === 'loop'
+            ? `Reply from ${ipStr(r.atIp ?? 0)}: TTL expired in transit.`
+            : r.fail === 'nogw' || r.fail === 'noip'
+              ? 'PING: transmit failed. General failure.'
+              : 'Request timed out.',
     )
   say(c, lines.join('\n'), r.ok ? 'ok' : 'err')
-  const got = r.ok || r.fail === 'unreachable' ? 4 : 0
+  const got = r.ok || r.fail === 'unreachable' || r.fail === 'loop' ? 4 : 0
   say(c, `\nPing statistics for ${ipStr(ip)}:\n    Packets: Sent = 4, Received = ${got}, Lost = ${4 - got} (${(4 - got) * 25}% loss)`)
   if (r.fail === 'nogw') say(c, '(Byte: that address is outside this PC\u2019s subnet and it has no default gateway in its subnet.)', 'dim')
   if (r.fail === 'noip') say(c, '(Byte: this PC has no IP address yet. Try: ip 192.168.1.10 255.255.255.0 192.168.1.1)', 'dim')
+  if (r.fail === 'loop')
+    say(c, '(Byte: routing loop. Two routers keep handing this packet to each other until its TTL runs out. Try tracert.)', 'dim')
 }
 
 function pcTrace(c: Ctx, ip: number) {
   const w = walk(c.sb, c.d.id, ip)
   c.anim = { path: w.path, ok: w.ok }
   const L = [`Tracing route to ${ipStr(ip)} over a maximum of 30 hops`, '']
-  w.hops.forEach((h, k) => L.push(`  ${String(k + 1).padStart(2)}    <1 ms    <1 ms    <1 ms  ${ipStr(h.ip)}`))
-  if (!w.ok) {
+  w.hops.slice(0, 30).forEach((h, k) => L.push(`  ${String(k + 1).padStart(2)}    <1 ms    <1 ms    <1 ms  ${ipStr(h.ip)}`))
+  if (!w.ok && w.fail !== 'loop') {
     const k = w.hops.length + 1
     L.push(
       w.fail === 'unreachable'
@@ -783,6 +871,74 @@ function runPc(c: Ctx, raw: string) {
   say(c, `'${raw.trim()}' is not recognized. Type ? for the PC commands.`, 'err')
 }
 
+// ---------- Output filters: show ... | include / exclude / begin / section ----------
+const FILTERS = ['include', 'exclude', 'begin', 'section'] as const
+
+/** IOS matches the filter as a regular expression, case-sensitive; fall back to plain text if it is not a valid one. */
+function matcher(text: string) {
+  try {
+    const re = new RegExp(text)
+    return (l: string) => re.test(l)
+  } catch {
+    return (l: string) => l.includes(text)
+  }
+}
+
+function piped(sb0: Sandbox, devId: string, mode0: Mode, input: string): CliResult {
+  const bad = (msg = "% Invalid input detected at '^' marker."): CliResult => ({ sb: sb0, mode: mode0, out: [{ text: msg, tone: 'err' }] })
+  const at = input.indexOf('|')
+  const cmd = input.slice(0, at).trim()
+  const m = input
+    .slice(at + 1)
+    .trim()
+    .match(/^(\S+)(?:\s+(.+))?$/)
+  const kw = m && FILTERS.filter((f) => f.startsWith(m[1].toLowerCase()))
+  if (!m || !kw || kw.length !== 1) return bad()
+  if (!m[2]) return bad('% Incomplete command.')
+  const first = norm(cmd).split(' ')
+  const verb = first[0] === 'do' && mode0.m !== 'exec' ? first[1] : first[0]
+  if (!verb || verb.length < 2 || !'show'.startsWith(verb))
+    return bad('% Output filters (| include, | exclude, | begin, | section) work on show commands.')
+  const r = run(sb0, devId, mode0, cmd)
+  if (r.out.some((l) => l.tone === 'err')) return r
+  const hit = matcher(m[2].trim())
+  const lines = r.out.flatMap((l) => l.text.split('\n').map((text) => ({ text, tone: l.tone })))
+  let keep: typeof lines
+  switch (kw[0]) {
+    case 'include':
+      keep = lines.filter((l) => hit(l.text))
+      break
+    case 'exclude':
+      keep = lines.filter((l) => !hit(l.text))
+      break
+    case 'begin': {
+      const k = lines.findIndex((l) => hit(l.text))
+      keep = k < 0 ? [] : lines.slice(k)
+      break
+    }
+    case 'section': {
+      // A matching top-level line brings its indented lines with it; a matching indented line comes with its parent.
+      keep = []
+      let parent = -1
+      let taking = false
+      lines.forEach((l, k) => {
+        const indented = l.text.startsWith(' ')
+        if (!indented) {
+          parent = k
+          taking = hit(l.text)
+          if (taking) keep.push(l)
+        } else if (taking) keep.push(l)
+        else if (hit(l.text)) {
+          if (parent >= 0 && !keep.includes(lines[parent])) keep.push(lines[parent])
+          keep.push(l)
+        }
+      })
+      break
+    }
+  }
+  return { ...r, out: keep }
+}
+
 // ---------- Entry point ----------
 export function run(sb0: Sandbox, devId: string, mode0: Mode, raw: string): CliResult {
   const sb: Sandbox = structuredClone(sb0)
@@ -790,6 +946,7 @@ export function run(sb0: Sandbox, devId: string, mode0: Mode, raw: string): CliR
   const c: Ctx = { sb, d, mode: mode0, out: [] }
   const input = raw.trim()
   if (!input) return { sb: sb0, mode: mode0, out: [] }
+  if (d.kind !== 'pc' && input.includes('|')) return piped(sb0, devId, mode0, input)
   if (d.kind === 'pc') {
     runPc(c, input)
     return { sb, mode: mode0, out: c.out, anim: c.anim }

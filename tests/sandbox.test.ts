@@ -286,3 +286,104 @@ test('cleared build goals survive a save merge', () => {
   const b = { ...fresh(), builds: ['b-ospf', 'b-lan'] }
   assert.deepEqual(mergeSaves(a, b).builds, ['b-lan', 'b-ospf'])
 })
+
+// ---------- Fixes from the first playtest (e29ce25) ----------
+
+test('output filters: | include, exclude, begin and section on show commands', () => {
+  const b = line()
+  b.cli('R1', 'conf t', 'router ospf 1', 'network 10.0.0.0 0.255.255.255 area 0', 'passive-interface g0/0', 'end')
+  b.cli('R2', 'conf t', 'router ospf 1', 'network 10.0.0.0 0.255.255.255 area 0', 'end')
+  assert.equal(b.cli('R1', 'sh run | i ospf'), 'router ospf 1\n')
+  assert.equal(
+    b.cli('R1', 'show running-config | section router ospf'),
+    'router ospf 1\n passive-interface GigabitEthernet0/0\n network 10.0.0.0 0.255.255.255 area 0\n',
+  )
+  assert.equal(b.cli('R1', 'show running-config | sec passive'), 'router ospf 1\n passive-interface GigabitEthernet0/0\n')
+  assert.equal(b.cli('R1', 'sh ip route | include ^O'), 'O        10.23.0.0/30 [110/2] via 10.12.0.2, 00:00:12, GigabitEthernet0/1\n')
+  assert.equal(b.cli('R1', 'sh run | begin router').split('\n')[0], 'router ospf 1')
+  assert.doesNotMatch(b.cli('R1', 'sh ip int brief | exclude down'), /down/)
+  assert.equal(b.cli('R1', 'conf t', 'do show run | i ^hostname'), 'Enter configuration commands, one per line.  End with CNTL/Z.\nhostname R1\n')
+  b.cli('R1', 'end')
+  assert.equal(b.cli('R1', 'ping 10.1.1.10 | i !'), '% Output filters (| include, | exclude, | begin, | section) work on show commands.\n')
+  assert.equal(b.cli('R1', 'sh run | grep ospf'), "% Invalid input detected at '^' marker.\n")
+  assert.equal(b.cli('R1', 'sh run | include'), '% Incomplete command.\n')
+})
+
+test('no forms put switch ports, subinterfaces, OSPF and the gateway back to default', () => {
+  const b = bench(
+    [
+      ['R1', 'router'],
+      ['SW1', 'switch'],
+      ['PC1', 'pc'],
+      ['PC2', 'pc'],
+    ],
+    [
+      ['PC1', 'SW1'],
+      ['PC2', 'SW1'],
+      ['SW1', 'R1'],
+    ],
+  )
+  b.cli('PC1', 'ip 192.168.10.10 255.255.255.0 192.168.10.1')
+  b.cli('PC2', 'ip 192.168.20.10 255.255.255.0 192.168.20.1')
+  b.cli('SW1', 'conf t', 'int fa0/1', 'sw acc vlan 10', 'int fa0/2', 'sw acc vlan 20', 'int fa0/3', 'sw mode trunk', 'sw trunk allowed vlan 10')
+  b.cli('R1', 'conf t', 'int g0/0', 'no shut', 'int g0/0.10', 'enc dot 10', 'ip add 192.168.10.1 255.255.255.0')
+  b.cli('R1', 'int g0/0.20', 'enc dot 20', 'ip add 192.168.20.1 255.255.255.0')
+  assert.equal(b.ping('PC1', '192.168.20.10'), false) // VLAN 20 not allowed on the trunk
+  b.cli('SW1', 'no switchport trunk allowed vlan')
+  assert.equal(b.ping('PC1', '192.168.20.10'), true)
+  b.cli('SW1', 'no switchport mode trunk')
+  assert.equal(b.ping('PC1', '192.168.10.1'), false)
+  assert.doesNotMatch(b.cli('SW1', 'do sh run | sec FastEthernet0/3'), /trunk/)
+  b.cli('SW1', 'switchport mode trunk', 'int fa0/2', 'no switchport access vlan')
+  assert.match(b.cli('SW1', 'do sh vlan brief | i default'), /Fa0\/2/)
+  b.cli('SW1', 'sw acc vlan 20')
+  assert.equal(b.ping('PC1', '192.168.20.10'), true)
+  b.cli('R1', 'no encapsulation dot1q')
+  assert.equal(b.ping('PC1', '192.168.20.10'), false)
+  assert.doesNotMatch(b.cli('R1', 'do sh run | sec 0/0.20'), /encapsulation/)
+  assert.equal(b.cli('R1', 'no ip ospf 1 area 0'), '\n') // accepted even when nothing to remove
+})
+
+test('native VLAN: encapsulation dot1q N native routes the untagged VLAN', () => {
+  const b = bench(
+    [
+      ['R1', 'router'],
+      ['SW1', 'switch'],
+      ['PC1', 'pc'],
+    ],
+    [
+      ['PC1', 'SW1'],
+      ['SW1', 'R1'],
+    ],
+  )
+  b.cli('PC1', 'ip 192.168.20.10 255.255.255.0 192.168.20.1')
+  b.cli('SW1', 'conf t', 'int fa0/1', 'sw acc vlan 20', 'int fa0/2', 'sw mode trunk', 'sw trunk native vlan 20')
+  b.cli('R1', 'conf t', 'int g0/0', 'no shut', 'int g0/0.20', 'enc dot 20', 'ip add 192.168.20.1 255.255.255.0')
+  assert.equal(b.ping('PC1', '192.168.20.1'), false) // switch sends VLAN 20 untagged, router expects a tag
+  b.cli('R1', 'encapsulation dot1q 20 native')
+  assert.equal(b.ping('PC1', '192.168.20.1'), true)
+  assert.match(b.cli('R1', 'do sh run | sec 0/0.20'), /^ encapsulation dot1Q 20 native$/m)
+  assert.equal(b.cli('R1', 'int g0/0.30', 'enc dot 30 native').trim(), '% Native VLAN is already set on GigabitEthernet0/0.20')
+  b.cli('SW1', 'no switchport trunk native vlan')
+  assert.equal(b.ping('PC1', '192.168.20.1'), false) // now VLAN 20 is tagged again and the router wants it untagged
+})
+
+test('a routing loop reports TTL expired in transit', () => {
+  const b = line()
+  b.cli('R1', 'conf t', 'ip route 8.8.8.0 255.255.255.0 10.12.0.2', 'end')
+  b.cli('R2', 'conf t', 'ip route 8.8.8.0 255.255.255.0 10.12.0.1', 'ip route 10.1.1.0 255.255.255.0 10.12.0.1', 'end')
+  const out = b.cli('PC1', 'ping 8.8.8.8')
+  assert.match(out, /Reply from 10\.12\.0\.[12]: TTL expired in transit\./)
+  assert.match(out, /Received = 4, Lost = 0/)
+  assert.match(b.cli('R1', 'ping 8.8.8.8'), /&&&&&/)
+  assert.equal(b.cli('PC1', 'tracert 8.8.8.8').match(/<1 ms  10\.12\.0\.[12]/g)!.length, 29) // 30 hops: R1, then R2/R1 bouncing
+})
+
+test('static routes refuse a next hop of 0.0.0.0 or the router itself', () => {
+  const b = line()
+  b.cli('R1', 'conf t')
+  assert.equal(b.cli('R1', 'ip route 10.9.9.0 255.255.255.0 0.0.0.0').trim(), '%Invalid next hop address')
+  assert.equal(b.cli('R1', 'ip route 10.9.9.0 255.255.255.0 10.12.0.1').trim(), "%Invalid next hop address (it's this router)")
+  assert.equal(b.cli('R1', 'ip route 10.9.9.0 255.255.255.0 172.16.0.1').trim(), '') // recursive next hops are legal, like IOS
+  assert.deepEqual(b.sb.devices.find((d) => d.name === 'R1')!.routes.length, 1)
+})

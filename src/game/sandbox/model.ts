@@ -17,6 +17,7 @@ export interface Iface {
   native?: number
   // Router subinterfaces: the 802.1Q tag they answer to
   encap?: number
+  encapNative?: boolean // "encapsulation dot1q N native": this VLAN is the trunk's untagged one
   ospf?: { pid: number; area: number } // "ip ospf <pid> area <a>" on the interface
 }
 
