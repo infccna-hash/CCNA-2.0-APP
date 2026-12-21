@@ -1,7 +1,7 @@
 import './setup'
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
-import { decodeSave, encodeSave, game, mergeSaves, today, type Save } from '../src/game/store'
+import { decodeSave, encodeSave, game, HEART_REFILL_MS, MAX_HEARTS, mergeSaves, msToNextHeart, refill, today, type Save } from '../src/game/store'
 import { pickQuests } from '../src/game/quests'
 import { matchesCommand } from '../src/game/cli'
 import { nextQuestion } from '../src/game/subnet'
@@ -68,4 +68,32 @@ test('subnet arcade questions always carry an answer that is accepted', () => {
     assert.ok(q.prompt && q.answer, 'empty question')
     assert.ok(q.accept.includes(q.answer), `answer not accepted: ${q.prompt}`)
   }
+})
+
+test('hearts: 5 max, one heart every 20 minutes, no early or over refill', () => {
+  // Literal numbers, not the exported constants alone: drifting to 10 minutes must fail here.
+  assert.equal(MAX_HEARTS, 5)
+  assert.equal(HEART_REFILL_MS, 20 * 60 * 1000)
+
+  const base = { ...game.get(), hearts: 5, heartsAt: 1_000 }
+  // At full hearts nothing refills, and the clock is re-anchored to now.
+  assert.deepEqual(refill(base, 2_000), { ...base, heartsAt: 2_000 })
+
+  const empty = { ...base, hearts: 0 }
+  assert.equal(refill(empty, 1_000 + 19 * 60 * 1000 + 59_999).hearts, 0, '19:59 is not a heart')
+  assert.equal(refill(empty, 1_000 + 20 * 60 * 1000).hearts, 1, 'one heart at 20:00')
+
+  // A partial interval is kept, not rounded up: 30 minutes from empty is still one heart,
+  // and the clock stays anchored to the heart that arrived.
+  const part = refill(empty, 1_000 + 30 * 60 * 1000)
+  assert.equal(part.hearts, 1)
+  assert.equal(part.heartsAt, 1_000 + 20 * 60 * 1000)
+
+  // Two full intervals from 3 hearts reaches the cap and re-anchors the clock.
+  const capped = refill({ ...base, hearts: 3 }, 1_000 + 2 * HEART_REFILL_MS)
+  assert.deepEqual(capped, { ...base, hearts: 5, heartsAt: 1_000 + 2 * HEART_REFILL_MS })
+
+  // msToNextHeart: 0 at full, the remaining slice otherwise.
+  assert.equal(msToNextHeart(base, 5_000), 0)
+  assert.equal(msToNextHeart({ ...base, hearts: 4 }, 1_000 + 5 * 60 * 1000), 15 * 60 * 1000)
 })

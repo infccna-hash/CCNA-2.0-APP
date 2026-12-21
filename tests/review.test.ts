@@ -42,7 +42,10 @@ test('each correct review climbs one box on the 1/3/7/16/35 schedule, then gradu
   game.reset()
   const k = keyAt(0, 1)
   game.markMiss(k)
-  REVIEW_DAYS.forEach((days, i) => {
+  // The literal schedule, not the module's constant: a regression test has to fail when REVIEW_DAYS drifts.
+  const SCHEDULE = [1, 3, 7, 16, 35]
+  assert.deepEqual(REVIEW_DAYS, SCHEDULE)
+  SCHEDULE.forEach((days, i) => {
     game.reviewAnswer(k, true)
     assert.deepEqual(game.get().review[k], { box: i + 1, due: addDays(today(), days), misses: 1 })
     assert.ok(!dueCards(game.get()).includes(k), 'not due again the same day')

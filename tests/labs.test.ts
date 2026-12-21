@@ -93,3 +93,29 @@ test('decision labs: four options, exactly one right, every option explained', (
   const ids = labEntries.map((l) => l.id)
   assert.equal(new Set(ids).size, ids.length)
 })
+
+test('lab-floating: floating static traps AD 1-110 and only AD 111-255 is accepted', () => {
+  const lab = labs.find((l) => l.id === 'lab-floating')!
+  assert.ok(lab, 'lab-floating exists')
+  const d = lab.devices.find((x) => x.id === lab.fix.device)!
+  assert.ok(d, 'fix device exists')
+  const route = (ad: string) => `ip route 0.0.0.0 0.0.0.0 198.51.100.1 ${ad}`
+  const TRAP = '% An AD of 110 or less still ties or beats OSPF (110). The backup must have a HIGHER AD, like 200.'
+
+  // OSPF's AD is 110: a static at 110 ties it and below 110 beats it, so the fix must not install.
+  for (let ad = 1; ad <= 110; ad++) {
+    const r = play(lab, d, ['conf t', ...lab.fix.context, route(String(ad))])
+    assert.equal(r.fix.progress, 0, `AD ${ad} must not count as the fix`)
+    assert.equal(r.fix.fixed, false, `AD ${ad} must not fix the lab`)
+    assert.equal(r.out[0]?.text, TRAP, `AD ${ad} gets the threshold explanation`)
+  }
+  // 111 is the first distance that floats behind OSPF (110); 255 is the IOS maximum.
+  for (let ad = 111; ad <= 255; ad++) {
+    const r = play(lab, d, ['conf t', ...lab.fix.context, route(String(ad))])
+    assert.equal(r.fix.progress, 1, `AD ${ad} is accepted as the fix`)
+  }
+  // No AD at all is AD 1 — a trap, not a silent default.
+  const bare = play(lab, d, ['conf t', ...lab.fix.context, 'ip route 0.0.0.0 0.0.0.0 198.51.100.1'])
+  assert.equal(bare.fix.progress, 0)
+  assert.match(bare.out[0]?.text ?? '', /AD 1/)
+})
