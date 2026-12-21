@@ -40,3 +40,7 @@ npm run build:single  # one self-contained HTML file in dist-single/
 ## Add content
 
 Missions are plain data in `src/content/`. Each district follows one domain of the CCNA exam topics. Copy `undercity.ts` to start a new district, then add it to `src/content/index.ts`.
+
+## Tests
+
+`npm test` runs the Node test runner over `tests/` (via jiti, with an in-memory localStorage): the spaced-repetition schedule and merge, transfer codes and save merging, IOS command matching, daily quest picking across 3 years of dates, content and Codex integrity, and every lab (show commands, the fix in full and abbreviated form, alternatives and traps). CI runs it before every deploy.
