@@ -21,6 +21,7 @@ export interface Save {
   daily: Daily
   labs: string[] // troubleshooting labs cleared
   review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
+  builds: string[] // free-build sandbox goals cleared
 }
 
 /** A missed question in the review deck (Leitner box + next due date). */
@@ -47,7 +48,7 @@ export interface Daily {
 
 const KEY = 'neon-grid-save-v1'
 
-const fresh = (): Save => ({
+export const fresh = (): Save => ({
   callsign: '',
   xp: 0,
   hearts: MAX_HEARTS,
@@ -62,6 +63,7 @@ const fresh = (): Save => ({
   daily: { date: '', progress: {}, claimed: [] },
   labs: [],
   review: {},
+  builds: [],
 })
 
 function load(): Save {
@@ -221,6 +223,12 @@ export const game = {
     }
     set({ ...state, review })
   },
+  /** A sandbox build goal was met. Returns true the first time only (the XP is then given by finish). */
+  clearBuild(id: string) {
+    if (state.builds.includes(id)) return false
+    set({ ...state, builds: [...state.builds, id] })
+    return true
+  },
   clearLab(id: string) {
     if (!state.labs.includes(id)) set({ ...state, labs: [...state.labs, id] })
   },
@@ -286,6 +294,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     muted: a.muted, // the device you are on keeps its own sound setting
     arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
+    builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
     review: mergeReview(a.review ?? {}, b.review ?? {}),
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,

@@ -16,6 +16,7 @@ import { Story } from './components/Characters'
 import { Intro } from './components/Intro'
 import { LessonPlayer } from './components/LessonPlayer'
 import { MapScreen } from './components/MapScreen'
+import { Sandbox } from './components/Sandbox'
 import { Result } from './components/Result'
 
 type Screen =
@@ -25,6 +26,7 @@ type Screen =
   | { name: 'codex' }
   | { name: 'review'; run: number }
   | { name: 'labs' }
+  | { name: 'sandbox' }
   | { name: 'lab'; labId: string; run: number }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
@@ -92,6 +94,7 @@ export default function App() {
           setScreen({ name: 'review', run })
         }}
         onLabs={() => setScreen({ name: 'labs' })}
+        onSandbox={() => setScreen({ name: 'sandbox' })}
       />
     )
   } else if (screen.name === 'review') {
@@ -158,6 +161,8 @@ export default function App() {
     ) : (
       <LabPlayer key={screen.run} lab={lab} onExit={() => setScreen(LABS)} onWin={win} />
     )
+  } else if (screen.name === 'sandbox') {
+    view = <Sandbox onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'arcade') {
     view = <Arcade onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'transfer') {

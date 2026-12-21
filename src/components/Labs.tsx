@@ -307,40 +307,7 @@ function DeviceIcon({
   onSelect: (id: string) => void
 }) {
   const stroke = selected ? '#fff' : color
-  const shape = (() => {
-    switch (d.kind) {
-      case 'router':
-        return (
-          <>
-            <circle r="4.2" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
-            <path d="M-2.4 0H2.4M0 -2.4V2.4M1.4 -1L2.4 0L1.4 1M-1.4 -1L-2.4 0L-1.4 1" stroke={stroke} strokeWidth="0.5" fill="none" />
-          </>
-        )
-      case 'switch':
-        return (
-          <>
-            <rect x="-5" y="-3" width="10" height="6" rx="1" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
-            <path d="M-3 -1H3M1.8 -2L3 -1L1.8 0M3 1H-3M-1.8 0L-3 1L-1.8 2" stroke={stroke} strokeWidth="0.45" fill="none" />
-          </>
-        )
-      case 'pc':
-        return (
-          <>
-            <rect x="-4" y="-3.4" width="8" height="5.4" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
-            <path d="M-2 3.4H2M0 2V3.4" stroke={stroke} strokeWidth="0.6" />
-          </>
-        )
-      case 'server':
-        return (
-          <>
-            <rect x="-3" y="-4.4" width="6" height="8.8" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
-            <path d="M-1.8 -2H1.8M-1.8 0H1.8M-1.8 2H1.8" stroke={stroke} strokeWidth="0.45" />
-          </>
-        )
-      default:
-        return <path d="M-5 2.5a2.6 2.6 0 0 1 .5-5a3.5 3.5 0 0 1 6.5-.6a2.8 2.8 0 0 1 3 5.6z" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
-    }
-  })()
+  const shape = <DeviceShape kind={d.kind} stroke={stroke} />
   return (
     <g
       transform={`translate(${d.x} ${d.y})`}
@@ -363,6 +330,42 @@ function DeviceIcon({
       )}
     </g>
   )
+}
+
+/** The drawing for one device kind, centred on 0,0 (about 10 units wide). */
+export function DeviceShape({ kind, stroke }: { kind: LabDevice['kind']; stroke: string }) {
+  switch (kind) {
+    case 'router':
+      return (
+        <>
+          <circle r="4.2" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <path d="M-2.4 0H2.4M0 -2.4V2.4M1.4 -1L2.4 0L1.4 1M-1.4 -1L-2.4 0L-1.4 1" stroke={stroke} strokeWidth="0.5" fill="none" />
+        </>
+      )
+    case 'switch':
+      return (
+        <>
+          <rect x="-5" y="-3" width="10" height="6" rx="1" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <path d="M-3 -1H3M1.8 -2L3 -1L1.8 0M3 1H-3M-1.8 0L-3 1L-1.8 2" stroke={stroke} strokeWidth="0.45" fill="none" />
+        </>
+      )
+    case 'pc':
+      return (
+        <>
+          <rect x="-4" y="-3.4" width="8" height="5.4" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <path d="M-2 3.4H2M0 2V3.4" stroke={stroke} strokeWidth="0.6" />
+        </>
+      )
+    case 'server':
+      return (
+        <>
+          <rect x="-3" y="-4.4" width="6" height="8.8" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <path d="M-1.8 -2H1.8M-1.8 0H1.8M-1.8 2H1.8" stroke={stroke} strokeWidth="0.45" />
+        </>
+      )
+    default:
+      return <path d="M-5 2.5a2.6 2.6 0 0 1 .5-5a3.5 3.5 0 0 1 6.5-.6a2.8 2.8 0 0 1 3 5.6z" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+  }
 }
 
 // ---------- Console ----------

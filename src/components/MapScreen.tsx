@@ -21,6 +21,7 @@ export function MapScreen({
   onArcade,
   onCodex,
   onLabs,
+  onSandbox,
   onReview,
 }: {
   onPlay: (a: MapAction) => void
@@ -29,6 +30,7 @@ export function MapScreen({
   onArcade: () => void
   onCodex: () => void
   onLabs: () => void
+  onSandbox: () => void
   onReview: () => void
 }) {
   const s = useGame()
@@ -68,6 +70,9 @@ export function MapScreen({
               className="neon-btn border-2 border-acid bg-acid/10 px-4 py-2 text-xs text-acid"
             >
               ⌁ Labs{s.completed['u2-cables'] ? '' : ' (locked)'}
+            </button>
+            <button onClick={onSandbox} className="neon-btn border-2 border-acid bg-transparent px-4 py-2 text-xs text-acid">
+              ✥ Free Build
             </button>
             <button
               onClick={onArcade}
