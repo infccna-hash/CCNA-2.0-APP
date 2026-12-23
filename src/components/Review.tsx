@@ -64,7 +64,7 @@ export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r:
                 <span className="text-[10px] text-white/60">{n}</span>
                 <div
                   className="w-full rounded-t transition-all duration-500"
-                  style={{ height: `${(n / max) * 48 + 2}px`, background: `color-mix(in srgb, #ff2bd6 ${100 - b * 16}%, #39ff88)` }}
+                  style={{ height: `${(n / max) * 48 + 2}px`, background: `color-mix(in srgb, var(--color-pink) ${100 - b * 16}%, var(--color-acid))` }}
                 />
               </div>
             ))}
@@ -142,7 +142,7 @@ function Session({ keys, onExit, onFinish }: { keys: string[]; onExit: () => voi
     if (ok) {
       if (!isRetry) setRight((n) => n + 1)
       sfx.play('correct')
-      fx.burst('#39ff88')
+      fx.burst('var(--color-acid)')
       fx.buzz(10)
       game.track('correct')
     } else {

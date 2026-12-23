@@ -53,19 +53,19 @@ export function LessonPlayer({
       setCleared((n) => n + 1)
       const n = combo + 1
       setCombo(n)
-      fx.burst('#39ff88')
+      fx.burst('var(--color-acid)')
       fx.buzz(10)
       sfx.play(n >= 3 ? 'combo' : 'correct')
       game.track('correct')
       game.track('combo', n, 'max')
-      if (n >= 3) fx.text(t('COMBO x{n}', { n }), '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
+      if (n >= 3) fx.text(t('COMBO x{n}', { n }), 'var(--color-volt)', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
     } else {
-      if (combo >= 2) fx.text(t('COMBO LOST'), '#8c7fb0', { x: innerWidth - 70, y: 110 })
+      if (combo >= 2) fx.text(t('COMBO LOST'), 'var(--color-muted)', { x: innerWidth - 70, y: 110 })
       setCombo(0)
       fx.buzz([20, 40, 20])
       sfx.play('wrong')
       fx.shake()
-      fx.flash('#ff4b5c')
+      fx.flash('var(--color-ember)')
       setMissed((m) => new Set(m).add(idx))
       setQueue((q) => [...q, idx]) // corrupted node: comes back at the end
       if (!practice) game.loseHeart()
@@ -198,7 +198,7 @@ export function Shell({
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-edge">
           {progress !== undefined && (
             <div
-              className="bar-shine h-full rounded-full bg-gradient-to-r from-cyan to-acid shadow-[0_0_12px_#00f0ff] transition-all duration-500"
+              className="bar-shine h-full rounded-full bg-gradient-to-r from-cyan to-acid shadow-[0_0_12px_var(--color-cyan)] transition-all duration-500"
               style={{ width: `${Math.max(4, progress * 100)}%` }}
             />
           )}

@@ -46,7 +46,7 @@ export const fx = {
     }
   },
   /** A neon bolt flying from the tap point to a target. */
-  bolt(to: { x: number; y: number }, color = '#00f0ff', from = last) {
+  bolt(to: { x: number; y: number }, color = 'var(--color-cyan)', from = last) {
     add({ kind: 'bolt', x: from.x, y: from.y, tx: to.x, ty: to.y, color }, 260)
   },
   get tap() {
@@ -69,7 +69,7 @@ export const fx = {
     setTimeout(() => el.classList.remove('fx-shake'), 450)
   },
   /** Neon confetti from several points across the top of the screen. */
-  confetti(colors = ['#00f0ff', '#ff2bd6', '#f5ff00', '#39ff88']) {
+  confetti(colors = ['var(--color-cyan)', 'var(--color-pink)', 'var(--color-volt)', 'var(--color-acid)']) {
     for (let i = 0; i < 5; i++) {
       setTimeout(
         () => fx.burst(colors[i % colors.length], { x: (innerWidth * (i + 0.5)) / 5, y: innerHeight * 0.25 }, 18),

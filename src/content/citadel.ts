@@ -9,7 +9,7 @@ export const citadel: District = {
   name: 'Citadel',
   domain: 'Network Services and Security',
   weight: '20%',
-  color: '#39ff88',
+  color: 'var(--color-acid)',
   available: true,
   lessons: [
     securityLesson,

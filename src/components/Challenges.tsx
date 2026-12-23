@@ -236,7 +236,7 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
   }
   return (
     <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label={t('Enter')} />}>
-      <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black p-4 font-mono text-acid shadow-[0_0_24px_#39ff8822]">
+      <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black p-4 font-mono text-acid shadow-[0_0_24px_var(--glow-acid)]">
         <div className="mb-2 text-xs text-acid/50">{windowTitle(c.device)}</div>
         <form
           className="flex items-center gap-2"

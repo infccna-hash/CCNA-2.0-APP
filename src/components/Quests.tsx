@@ -42,8 +42,8 @@ export function Quests() {
                   onClick={() => {
                     if (game.claimQuest(q.id, q.xp)) {
                       sfx.play('quest')
-                      fx.burst('#39ff88', undefined, 20)
-                      fx.text(`+${q.xp} XP`, '#39ff88')
+                      fx.burst('var(--color-acid)', undefined, 20)
+                      fx.text(`+${q.xp} XP`, 'var(--color-acid)')
                       fx.buzz([10, 30, 10])
                     }
                   }}

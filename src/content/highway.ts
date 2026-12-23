@@ -9,7 +9,7 @@ export const highway: District = {
   name: 'Highway Nexus',
   domain: 'IP Routing',
   weight: '20%',
-  color: '#f5ff00',
+  color: 'var(--color-volt)',
   available: true,
   lessons: [
     {

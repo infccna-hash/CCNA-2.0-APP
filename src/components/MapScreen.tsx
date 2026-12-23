@@ -8,6 +8,7 @@ import { Byte, NullFace } from './Characters'
 import { Hud } from './Hud'
 import { Quests } from './Quests'
 import { deckSize, dueCards } from '../game/review'
+import { fade, ink, theme, useTheme } from '../game/theme'
 
 export type MapAction =
   | { kind: 'lesson'; lessonId: string; practice: boolean }
@@ -43,6 +44,7 @@ export function MapScreen({
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
+  const light = useTheme() === 'light'
   const [armed, setArmed] = useState(false) // reset needs a second tap
   return (
     <div className="min-h-full">
@@ -99,12 +101,15 @@ export function MapScreen({
             <button onClick={onTransfer} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
               ⇅ {t('Move progress')}
             </button>
+            <button onClick={() => theme.toggle()} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
+              {light ? `☾ ${t('Dark mode')}` : `☀ ${t('Light mode')}`}
+            </button>
           </div>
         </div>
         <LanguagePicker className="mt-4" />
         <Quests />
         {noHearts && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ember/50 bg-[#2a0710] p-3 text-sm">
+          <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ember/50 bg-ember-deep p-3 text-sm">
             <Byte size={44} mood="sad" />
             <p>
               {t('Firewall breached. Wait for hearts to recharge, or replay a cleared node as a practice run to repair one.')}
@@ -172,8 +177,8 @@ function DistrictPath({
         style={{
           borderColor: d.color,
           backgroundColor: 'transparent',
-          boxShadow: restored ? `0 0 24px ${d.color}55, inset 0 0 24px ${d.color}22` : undefined,
-          ...(restored ? {} : { background: `linear-gradient(135deg, ${d.color}22, transparent)` }),
+          boxShadow: restored ? `0 0 24px ${fade(d.color, 33)}, inset 0 0 24px ${fade(d.color, 13)}` : undefined,
+          ...(restored ? {} : { background: `linear-gradient(135deg, ${fade(d.color, 13)}, transparent)` }),
         }}
       >
         <div className="text-xs tracking-[0.3em] text-white/50">{t('ACT {n}', { n: d.act })} · {restored ? t('RESTORED') : t('DARK')}</div>
@@ -206,7 +211,7 @@ function DistrictPath({
                       className={`block h-1.5 w-1.5 rounded-full ${lit ? 'packet-dot' : ''}`}
                       style={{
                         transform: `translateX(${prevX + (x - prevX) * k}px)`,
-                        background: lit ? d.color : '#2a1650',
+                        background: lit ? d.color : 'var(--color-edge)',
                         boxShadow: lit ? `0 0 6px ${d.color}` : undefined,
                         animationDelay: `${j * 0.2}s`,
                       }}
@@ -230,10 +235,10 @@ function DistrictPath({
                   current ? 'anim-pulse' : ''
                 }`}
                 style={{
-                  borderColor: locked ? '#2a1650' : d.color,
-                  background: done ? d.color : locked ? '#120726' : '#07020f',
-                  color: done ? '#07020f' : locked ? '#ffffff33' : d.color,
-                  boxShadow: locked ? '0 5px 0 #0008' : `0 5px 0 #0008, 0 0 18px ${d.color}88`,
+                  borderColor: locked ? 'var(--color-edge)' : d.color,
+                  background: done ? d.color : locked ? 'var(--color-panel)' : 'var(--color-void)',
+                  color: done ? 'var(--color-void)' : locked ? ink(20) : d.color,
+                  boxShadow: locked ? '0 5px 0 var(--shade)' : `0 5px 0 var(--shade), 0 0 18px ${fade(d.color, 53)}`,
                 }}
                 aria-label={`${l.title}${done ? ' (cleared)' : locked ? ' (locked)' : ''}`}
               >
@@ -261,10 +266,10 @@ function DistrictPath({
                 allDone && !restored ? 'anim-pulse' : ''
               }`}
               style={{
-                borderColor: allDone ? (restored ? d.color : '#ff4b5c') : '#2a1650',
-                background: restored ? `${d.color}33` : '#16020a',
+                borderColor: allDone ? (restored ? d.color : 'var(--color-ember)') : 'var(--color-edge)',
+                background: restored ? fade(d.color, 20) : 'var(--color-null-deep)',
                 opacity: allDone ? 1 : 0.4,
-                boxShadow: '0 6px 0 #0008',
+                boxShadow: '0 6px 0 var(--shade)',
               }}
               aria-label={`Boss: ${d.boss.name}`}
             >
@@ -301,14 +306,14 @@ function Skyline({ lit }: { lit: number }) {
     }
   }, [lit])
   const towers = [
-    { x: 4, w: 34, h: 70, c: '#00f0ff' },
-    { x: 44, w: 26, h: 110, c: '#ff2bd6' },
-    { x: 76, w: 40, h: 85, c: '#f5ff00' },
-    { x: 122, w: 30, h: 130, c: '#39ff88' },
-    { x: 158, w: 44, h: 95, c: '#ff6b2b' },
-    { x: 208, w: 28, h: 120, c: '#00f0ff' },
-    { x: 242, w: 38, h: 75, c: '#ff2bd6' },
-    { x: 286, w: 30, h: 105, c: '#f5ff00' },
+    { x: 4, w: 34, h: 70, c: 'var(--color-cyan)' },
+    { x: 44, w: 26, h: 110, c: 'var(--color-pink)' },
+    { x: 76, w: 40, h: 85, c: 'var(--color-volt)' },
+    { x: 122, w: 30, h: 130, c: 'var(--color-acid)' },
+    { x: 158, w: 44, h: 95, c: 'var(--color-orange)' },
+    { x: 208, w: 28, h: 120, c: 'var(--color-cyan)' },
+    { x: 242, w: 38, h: 75, c: 'var(--color-pink)' },
+    { x: 286, w: 30, h: 105, c: 'var(--color-volt)' },
   ]
   return (
     <div className="relative -mx-4 h-40 overflow-hidden" aria-hidden>
@@ -326,8 +331,8 @@ function Skyline({ lit }: { lit: number }) {
                 y={140 - t.h}
                 width={t.w}
                 height={t.h}
-                fill="#0d0620"
-                stroke={on ? t.c : '#2a1650'}
+                fill="var(--color-tower)"
+                stroke={on ? t.c : 'var(--color-edge)'}
                 strokeWidth="1.5"
                 className={fresh ? 'win-on' : ''}
                 style={fresh ? { animationDelay: `${freshDelay}s` } : undefined}
@@ -340,7 +345,7 @@ function Skyline({ lit }: { lit: number }) {
                     y={140 - t.h + 6 + r * 14}
                     width="4"
                     height="5"
-                    fill={on ? t.c : '#3b1d70'}
+                    fill={on ? t.c : 'var(--color-window)'}
                     className={fresh ? 'win-on' : on ? 'win' : ''}
                     style={{
                       animationDelay: fresh

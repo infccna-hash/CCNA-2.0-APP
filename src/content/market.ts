@@ -9,7 +9,7 @@ export const market: District = {
   name: 'Market District',
   domain: 'Switching and Network Access',
   weight: '25%',
-  color: '#ff2bd6',
+  color: 'var(--color-pink)',
   available: true,
   lessons: [
     switchingLesson,

@@ -6,16 +6,17 @@ import type { CodexNode } from '../game/types'
 import { sfx } from '../game/sfx'
 import { Byte } from './Characters'
 import { Shell } from './LessonPlayer'
+import { fade } from '../game/theme'
 
 // Colour per top branch, so you always know which layer you are in.
 const BRANCH_COLOR: Record<string, string> = {
-  link: '#00f0ff',
-  internet: '#ff2bd6',
-  transport: '#f5ff00',
-  services: '#39ff88',
-  mgmt: '#ff9f1c',
-  security: '#ff4b5c',
-  aiops: '#a78bfa',
+  link: 'var(--color-cyan)',
+  internet: 'var(--color-pink)',
+  transport: 'var(--color-volt)',
+  services: 'var(--color-acid)',
+  mgmt: 'var(--color-amber)',
+  security: 'var(--color-ember)',
+  aiops: 'var(--color-violet)',
 }
 
 const SEEN_KEY = 'neon-grid-codex-seen'
@@ -149,7 +150,7 @@ function Branch({
         className={`codex-node flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-start transition ${
           isOpen ? 'bg-[color-mix(in_srgb,var(--c)_12%,transparent)]' : 'bg-panel/80 hover:bg-panel'
         }`}
-        style={{ borderColor: isOpen ? color : '#2a2350' }}
+        style={{ borderColor: isOpen ? color : 'var(--color-branch)' }}
       >
         <span
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-xs transition-transform duration-300"
@@ -172,7 +173,7 @@ function Branch({
         <div className="anim-grow">
           <Detail node={node} color={color} lessonTitle={lesson?.title} />
           {kids.length > 0 && (
-            <div className="codex-kids ms-3.5 border-s-2 ps-4" style={{ borderColor: `${color}55` }}>
+            <div className="codex-kids ms-3.5 border-s-2 ps-4" style={{ borderColor: fade(color, 33) }}>
               {kids.map((k, i) => (
                 <div key={k.id} className="anim-branch" style={{ animationDelay: `${i * 60}ms` }}>
                   <Branch node={k} depth={depth + 1} color={color} open={open} seen={seen} onToggle={onToggle} />
@@ -258,7 +259,7 @@ function Flow({ actors, steps, color }: { actors: string[]; steps: NonNullable<C
           return (
             <div key={i} className="flow-step relative mt-1.5" style={{ ...pad, animationDelay: `${i * STEP}s` }}>
               {self ? (
-                <div className="rounded border border-dashed px-1.5 py-1 text-center text-[11px] text-white/75" style={{ borderColor: `${color}88` }}>
+                <div className="rounded border border-dashed px-1.5 py-1 text-center text-[11px] text-white/75" style={{ borderColor: fade(color, 53) }}>
                   {s.label}
                 </div>
               ) : (
@@ -275,7 +276,7 @@ function Flow({ actors, steps, color }: { actors: string[]; steps: NonNullable<C
                     </span>
                     <span
                       className={`flow-packet absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full ${right ? '' : 'flow-left'}`}
-                      style={{ background: '#fff', boxShadow: `0 0 10px ${color}`, animationDelay: `${i * STEP}s` }}
+                      style={{ background: 'var(--color-white)', boxShadow: `0 0 10px ${color}`, animationDelay: `${i * STEP}s` }}
                       aria-hidden
                     />
                   </div>

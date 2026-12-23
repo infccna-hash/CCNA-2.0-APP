@@ -10,8 +10,9 @@ import { sfx } from '../game/sfx'
 import { Byte, Story } from './Characters'
 import { fx } from './Fx'
 import { Shell } from './LessonPlayer'
+import { fade, ink } from '../game/theme'
 
-const colorOf = (districtId: string) => districts.find((d) => d.id === districtId)?.color ?? '#00f0ff'
+const colorOf = (districtId: string) => districts.find((d) => d.id === districtId)?.color ?? 'var(--color-cyan)'
 
 export const labXp = (first: boolean, hints: number) => (first ? Math.max(10, 25 - hints * 5) : 5)
 
@@ -26,7 +27,7 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
           <Byte size={52} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-2xl text-acid" data-text={t('FIELD LABS')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+          <h1 className="glitch-text font-display text-2xl text-acid" data-text={t('FIELD LABS')} style={{ textShadow: '0 0 10px color-mix(in srgb, var(--color-acid) 60%, transparent)' }}>
             {t('FIELD LABS')}
           </h1>
           <p className="text-sm text-white/60">{t('Something in the city is broken. Find the fault from the consoles, fix it, prove it with a test.')}</p>
@@ -206,7 +207,7 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
         </div>
       )}
       {test?.result === 'fail' && (
-        <pre dir="ltr" className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-[#2a0710] p-2 font-mono text-xs text-ember">
+        <pre dir="ltr" className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-ember-deep p-2 font-mono text-xs text-ember">
           {lab.pingCmd}
           {'\n'}
           {lab.failText}
@@ -244,7 +245,7 @@ function Topology({
     <svg viewBox={`0 ${top} 100 ${h}`} className="w-full rounded-xl border-2 border-edge bg-black/50" role="group" aria-label={t('Network topology')}>
       <defs>
         <pattern id="lab-grid" width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M5 0H0V5" fill="none" stroke="#ffffff08" strokeWidth="0.3" />
+          <path d="M5 0H0V5" fill="none" stroke={ink(3)} strokeWidth="0.3" />
         </pattern>
       </defs>
       <rect y={top} width="100" height={h} fill="url(#lab-grid)" />
@@ -256,12 +257,12 @@ function Topology({
           <g key={l.a + l.b}>
             <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeOpacity="0.45" strokeWidth="0.7" />
             {l.la && (
-              <text {...lerp(0.28)} fontSize="2.3" fill="#ffffff88" textAnchor="middle" fontFamily="monospace">
+              <text {...lerp(0.28)} fontSize="2.3" fill={ink(53)} textAnchor="middle" fontFamily="monospace">
                 {l.la}
               </text>
             )}
             {l.lb && (
-              <text {...lerp(0.72)} fontSize="2.3" fill="#ffffff88" textAnchor="middle" fontFamily="monospace">
+              <text {...lerp(0.72)} fontSize="2.3" fill={ink(53)} textAnchor="middle" fontFamily="monospace">
                 {l.lb}
               </text>
             )}
@@ -274,7 +275,7 @@ function Topology({
       {dead && (
         <g transform={`translate(${dead.x} ${dead.y - 7})`}>
           <g className="anim-pop">
-            <circle r="2.8" fill="#ff4b5c" />
+            <circle r="2.8" fill="var(--color-ember)" />
             <path d="M-1.2 -1.2L1.2 1.2M1.2 -1.2L-1.2 1.2" stroke="#000" strokeWidth="0.7" />
           </g>
         </g>
@@ -282,11 +283,11 @@ function Topology({
       {at && !dead && (
         <circle
           r="1.6"
-          fill="#fff"
+          fill="var(--color-white)"
           style={{
             transform: `translate(${at.x}px, ${at.y}px)`,
             transition: `transform ${HOP_MS}ms linear`,
-            filter: `drop-shadow(0 0 1.5px ${test?.result === 'ok' ? '#39ff88' : color})`,
+            filter: `drop-shadow(0 0 1.5px ${test?.result === 'ok' ? 'var(--color-acid)' : color})`,
           }}
         />
       )}
@@ -307,7 +308,7 @@ function DeviceIcon({
   hasConsole: boolean
   onSelect: (id: string) => void
 }) {
-  const stroke = selected ? '#fff' : color
+  const stroke = selected ? 'var(--color-white)' : color
   const shape = <DeviceShape kind={d.kind} stroke={stroke} />
   return (
     <g
@@ -321,11 +322,11 @@ function DeviceIcon({
     >
       {selected && <circle r="6.5" fill="none" stroke={color} strokeWidth="0.4" className="lab-ring" />}
       <g style={{ filter: selected ? `drop-shadow(0 0 1.2px ${color})` : undefined }}>{shape}</g>
-      <text y="8.2" fontSize="2.8" fill={selected ? '#fff' : '#ffffffbb'} textAnchor="middle" fontFamily="Orbitron, sans-serif">
+      <text y="8.2" fontSize="2.8" fill={selected ? 'var(--color-white)' : ink(73)} textAnchor="middle" fontFamily="Orbitron, sans-serif">
         {d.name}
       </text>
       {d.ip && (
-        <text y="10.8" fontSize="2" fill="#ffffff66" textAnchor="middle" fontFamily="monospace">
+        <text y="10.8" fontSize="2" fill={ink(40)} textAnchor="middle" fontFamily="monospace">
           {d.ip}
         </text>
       )}
@@ -339,33 +340,33 @@ export function DeviceShape({ kind, stroke }: { kind: LabDevice['kind']; stroke:
     case 'router':
       return (
         <>
-          <circle r="4.2" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <circle r="4.2" fill="var(--color-device)" stroke={stroke} strokeWidth="0.7" />
           <path d="M-2.4 0H2.4M0 -2.4V2.4M1.4 -1L2.4 0L1.4 1M-1.4 -1L-2.4 0L-1.4 1" stroke={stroke} strokeWidth="0.5" fill="none" />
         </>
       )
     case 'switch':
       return (
         <>
-          <rect x="-5" y="-3" width="10" height="6" rx="1" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <rect x="-5" y="-3" width="10" height="6" rx="1" fill="var(--color-device)" stroke={stroke} strokeWidth="0.7" />
           <path d="M-3 -1H3M1.8 -2L3 -1L1.8 0M3 1H-3M-1.8 0L-3 1L-1.8 2" stroke={stroke} strokeWidth="0.45" fill="none" />
         </>
       )
     case 'pc':
       return (
         <>
-          <rect x="-4" y="-3.4" width="8" height="5.4" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <rect x="-4" y="-3.4" width="8" height="5.4" rx="0.6" fill="var(--color-device)" stroke={stroke} strokeWidth="0.7" />
           <path d="M-2 3.4H2M0 2V3.4" stroke={stroke} strokeWidth="0.6" />
         </>
       )
     case 'server':
       return (
         <>
-          <rect x="-3" y="-4.4" width="6" height="8.8" rx="0.6" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+          <rect x="-3" y="-4.4" width="6" height="8.8" rx="0.6" fill="var(--color-device)" stroke={stroke} strokeWidth="0.7" />
           <path d="M-1.8 -2H1.8M-1.8 0H1.8M-1.8 2H1.8" stroke={stroke} strokeWidth="0.45" />
         </>
       )
     default:
-      return <path d="M-5 2.5a2.6 2.6 0 0 1 .5-5a3.5 3.5 0 0 1 6.5-.6a2.8 2.8 0 0 1 3 5.6z" fill="#0b0820" stroke={stroke} strokeWidth="0.7" />
+      return <path d="M-5 2.5a2.6 2.6 0 0 1 .5-5a3.5 3.5 0 0 1 6.5-.6a2.8 2.8 0 0 1 3 5.6z" fill="var(--color-device)" stroke={stroke} strokeWidth="0.7" />
   }
 }
 
@@ -389,7 +390,7 @@ function Console({ lab, device, term, onSend }: { lab: Lab; device: LabDevice; t
   }, [term.lines.length, device.id])
   const chips = (lab.consoles[device.id] ?? []).map((s) => (term.st.mode === 'exec' || !isIos(device) ? s.cmd : `do ${s.cmd}`))
   return (
-    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
+    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_var(--glow-acid)]">
       <div className="flex items-center justify-between border-b border-acid/20 px-3 py-1.5 text-[11px] text-acid/50">
         <span>{device.name} · {isIos(device) ? t('console') : device.kind === 'pc' ? 'Command Prompt' : 'shell'}</span>
         <span>{t('type ? for help')}</span>
@@ -523,7 +524,7 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
         key={i}
         dir={dirOf(sc.box)}
         className="anim-rise mb-3 whitespace-pre-wrap break-words rounded-xl border-2 bg-black p-3 font-mono text-[12px]"
-        style={{ borderColor: `${color}88`, color, boxShadow: `0 0 20px ${color}22` }}
+        style={{ borderColor: fade(color, 53), color, boxShadow: `0 0 20px ${fade(color, 13)}` }}
       >
         {sc.box}
       </pre>
@@ -559,7 +560,7 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
         <div
           key={last}
           className={`anim-rise mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${
-            sc.options[last].ok ? 'border-acid/50 bg-acid/10' : 'border-ember/50 bg-[#2a0710]'
+            sc.options[last].ok ? 'border-acid/50 bg-acid/10' : 'border-ember/50 bg-ember-deep'
           }`}
         >
           <Byte size={34} mood={sc.options[last].ok ? 'happy' : 'sad'} />

@@ -10,7 +10,7 @@ export const undercity: District = {
   name: 'Undercity',
   domain: 'Network Infrastructure and Connectivity',
   weight: '25%',
-  color: '#00f0ff',
+  color: 'var(--color-cyan)',
   available: true,
   lessons: [
     devicesLesson,

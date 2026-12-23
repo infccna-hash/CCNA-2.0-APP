@@ -12,6 +12,7 @@ import { Byte } from './Characters'
 import { fx } from './Fx'
 import { DeviceShape } from './Labs'
 import { Shell } from './LessonPlayer'
+import { ink } from '../game/theme'
 
 // Free-build sandbox: place devices, cable them, configure them from real consoles and ping.
 // The layout is kept on this device only (it is not part of the transfer code); goals cleared are.
@@ -20,7 +21,7 @@ const KEY = 'neon-grid-sandbox-v1'
 const W = 100
 const H = 70
 const HOP_MS = 230
-const COLOR = '#39ff88'
+const COLOR = 'var(--color-acid)'
 
 function loadNet(): Net {
   try {
@@ -194,7 +195,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
           <Byte size={44} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-xl text-acid" data-text={t('FREE BUILD')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+          <h1 className="glitch-text font-display text-xl text-acid" data-text={t('FREE BUILD')} style={{ textShadow: '0 0 10px color-mix(in srgb, var(--color-acid) 60%, transparent)' }}>
             {t('FREE BUILD')}
           </h1>
           <p className="text-xs text-white/60">{t('Your own grid. Place devices, cable them, configure them, ping. Nothing is scripted.')}</p>
@@ -402,7 +403,7 @@ function Canvas({
     >
       <defs>
         <pattern id="sb-grid" width="5" height="5" patternUnits="userSpaceOnUse">
-          <path d="M5 0H0V5" fill="none" stroke="#ffffff08" strokeWidth="0.3" />
+          <path d="M5 0H0V5" fill="none" stroke={ink(3)} strokeWidth="0.3" />
         </pattern>
       </defs>
       <rect width={W} height={H} fill="url(#sb-grid)" />
@@ -421,12 +422,12 @@ function Canvas({
         }
         const light = (d: Device, port: string) => {
           const p = along(d, 5.5)
-          return <circle cx={p.x} cy={p.y} r="0.9" fill={physUp(sb, d, port) ? '#39ff88' : '#ff4b5c'} />
+          return <circle cx={p.x} cy={p.y} r="0.9" fill={physUp(sb, d, port) ? 'var(--color-acid)' : 'var(--color-ember)'} />
         }
         const label = (d: Device, port: string) => {
           const p = along(d, 7.5, Math.abs(uy) > 0.9 ? 5 : 2.4)
           return (
-            <text x={p.x} y={p.y + 0.7} fontSize="2.1" fill="#ffffff88" textAnchor={Math.abs(uy) > 0.9 ? 'start' : 'middle'} fontFamily="monospace">
+            <text x={p.x} y={p.y + 0.7} fontSize="2.1" fill={ink(53)} textAnchor={Math.abs(uy) > 0.9 ? 'start' : 'middle'} fontFamily="monospace">
               {prettyIf(port, true)}
             </text>
           )
@@ -444,7 +445,7 @@ function Canvas({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="#ff4b5c"
+                stroke="var(--color-ember)"
                 strokeOpacity="0.25"
                 strokeWidth="3"
                 style={{ cursor: 'pointer' }}
@@ -459,7 +460,7 @@ function Canvas({
       {sb.devices.map((d) => {
         const active = d.id === sel && tool === 'move'
         const picked = d.id === cableFrom
-        const stroke = active || picked ? '#fff' : tool === 'delete' ? '#ff4b5c' : COLOR
+        const stroke = active || picked ? 'var(--color-white)' : tool === 'delete' ? 'var(--color-ember)' : COLOR
         const ip = d.kind === 'pc' ? d.ifaces.fastethernet0.ip : undefined
         return (
           <g
@@ -483,7 +484,7 @@ function Canvas({
             }}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onTap(d.id)}
           >
-            {(active || picked) && <circle r="6.5" fill="none" stroke={picked ? '#00f0ff' : COLOR} strokeWidth="0.4" className="lab-ring" />}
+            {(active || picked) && <circle r="6.5" fill="none" stroke={picked ? 'var(--color-cyan)' : COLOR} strokeWidth="0.4" className="lab-ring" />}
             <g
               style={{
                 filter: active ? `drop-shadow(0 0 1.2px ${COLOR})` : undefined,
@@ -491,11 +492,11 @@ function Canvas({
             >
               <DeviceShape kind={d.kind} stroke={stroke} />
             </g>
-            <text y="8.2" fontSize="2.6" fill={active ? '#fff' : '#ffffffbb'} textAnchor="middle" fontFamily="Orbitron, sans-serif">
+            <text y="8.2" fontSize="2.6" fill={active ? 'var(--color-white)' : ink(73)} textAnchor="middle" fontFamily="Orbitron, sans-serif">
               {d.name}
             </text>
             {ip && (
-              <text y="10.6" fontSize="1.9" fill="#ffffff66" textAnchor="middle" fontFamily="monospace">
+              <text y="10.6" fontSize="1.9" fill={ink(40)} textAnchor="middle" fontFamily="monospace">
                 {ipStr(ip.addr)}/{maskLen(ip.mask)}
               </text>
             )}
@@ -505,11 +506,11 @@ function Canvas({
       {at && (
         <circle
           r="1.5"
-          fill="#fff"
+          fill="var(--color-white)"
           style={{
             transform: `translate(${at.x}px, ${at.y}px)`,
             transition: `transform ${HOP_MS}ms linear`,
-            filter: `drop-shadow(0 0 1.5px ${anim!.ok ? '#39ff88' : '#ff4b5c'})`,
+            filter: `drop-shadow(0 0 1.5px ${anim!.ok ? 'var(--color-acid)' : 'var(--color-ember)'})`,
           }}
         />
       )}
@@ -562,7 +563,7 @@ function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSen
   }, [term.lines.length])
   const ios = device.kind !== 'pc'
   return (
-    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
+    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_var(--glow-acid)]">
       <div className="flex items-center justify-between border-b border-acid/20 px-3 py-1.5 text-[11px] text-acid/50">
         <span>
           {device.name} · {ios ? t('console') : 'Command Prompt'}

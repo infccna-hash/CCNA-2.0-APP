@@ -131,15 +131,15 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (score: number) =
       const n = streak + 1
       setScore((s) => s + 1)
       setStreak(n)
-      fx.burst('#f5ff00', at)
-      fx.text(n >= 3 ? `+1 · x${n}` : '+1', '#f5ff00', at)
+      fx.burst('var(--color-volt)', at)
+      fx.text(n >= 3 ? `+1 · x${n}` : '+1', 'var(--color-volt)', at)
       fx.buzz(10)
       sfx.play(n >= 3 && n % 3 === 0 ? 'combo' : 'correct')
       setMiss(null)
     } else {
       setStreak(0)
       setLeft((s) => Math.max(0, s - PENALTY))
-      fx.text(`-${PENALTY}s`, '#ff4b5c', at)
+      fx.text(`-${PENALTY}s`, 'var(--color-ember)', at)
       fx.shake()
       fx.buzz([20, 40, 20])
       sfx.play('wrong')

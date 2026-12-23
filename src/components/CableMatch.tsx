@@ -178,7 +178,7 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (r: RunResult) =>
       setScore(score + 1)
       setStreak(n)
       setCorrection(null)
-      fx.burst('#f5ff00')
+      fx.burst('var(--color-volt)')
       fx.buzz(10)
       sfx.play(n % 4 === 0 ? 'combo' : 'correct')
       if (matched.length + 1 === COPPER.length) {
@@ -193,7 +193,7 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (r: RunResult) =>
       setMissed([...new Set([...missed, picked.row, row])])
       setCorrection(picked.side === 0 ? `${first[a]} = ${first[b]}` : `${first[b]} = ${first[a]}`)
       setLeft((s) => Math.max(0, s - PENALTY))
-      fx.text(`-${PENALTY}s`, '#ff4b5c')
+      fx.text(`-${PENALTY}s`, 'var(--color-ember)')
       fx.shake()
       fx.buzz([20, 40, 20])
       sfx.play('wrong')

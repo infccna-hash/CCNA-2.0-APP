@@ -37,7 +37,7 @@ export function Result({
   useEffect(() => {
     fx.confetti()
     sfx.play(rankUp ? 'rankup' : 'win')
-    if (rankUp) setTimeout(() => fx.confetti(['#ff2bd6', '#f5ff00']), 700)
+    if (rankUp) setTimeout(() => fx.confetti(['var(--color-pink)', 'var(--color-volt)']), 700)
   }, [rankUp])
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col items-center justify-center gap-6 p-6 text-center">

@@ -1,14 +1,15 @@
 import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { MAX_HEARTS, game, liveStreak, msToNextHeart, rankFor, useGame } from '../game/store'
+import { ink } from '../game/theme'
 
 export function Heart({ full }: { full: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
       <path
         d="M12 2 L21 6 V12 C21 17 17 21 12 22 C7 21 3 17 3 12 V6 Z"
-        fill={full ? '#ff2bd6' : 'none'}
-        stroke={full ? '#ff2bd6' : '#ffffff33'}
+        fill={full ? 'var(--color-pink)' : 'none'}
+        stroke={full ? 'var(--color-pink)' : ink(20)}
         strokeWidth="2"
       />
     </svg>

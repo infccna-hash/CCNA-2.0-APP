@@ -19,6 +19,7 @@ import { sfx } from '../game/sfx'
 import { fx, useCountUp } from './Fx'
 import { DeviceShape } from './Labs'
 import { Shell } from './LessonPlayer'
+import { ink } from '../game/theme'
 
 // Cable Run: one link at a time, pick the cable. Auto MDI-X is off, so the cable type matters.
 
@@ -35,7 +36,7 @@ export function CableRun({ onBack }: { onBack: () => void }) {
     return (
       <Shell onExit={onBack}>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <h1 className="glitch-text font-display text-3xl text-acid" data-text={t('CABLE RUN')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+          <h1 className="glitch-text font-display text-3xl text-acid" data-text={t('CABLE RUN')} style={{ textShadow: '0 0 10px color-mix(in srgb, var(--color-acid) 60%, transparent)' }}>
             {t('CABLE RUN')}
           </h1>
           <p className="max-w-xs text-white/70">{t('NULL switched off Auto MDI-X. Pick the cable for each link, or it stays dark.')}</p>
@@ -110,7 +111,7 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
   const shown = useCountUp(result.score)
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <div className="font-display text-7xl text-acid" style={{ textShadow: '0 0 16px #39ff88' }}>
+      <div className="font-display text-7xl text-acid" style={{ textShadow: '0 0 16px var(--color-acid)' }}>
         {shown}
         <span className="text-3xl text-white/40">/{LINKS}</span>
       </div>
@@ -155,7 +156,7 @@ function Play({ onExit, onOver }: { onExit: () => void; onOver: (score: number, 
     setPick(c)
     if (c === right) {
       setScore((s) => s + 1)
-      fx.burst('#39ff88')
+      fx.burst('var(--color-acid)')
       fx.buzz(10)
       sfx.play('correct')
     } else {
@@ -215,13 +216,13 @@ function Icon({ n, x, color }: { n: Node; x: number; color: string }) {
     <g transform={`translate(${x} 14)`}>
       {n === 'firewall' ? (
         <>
-          <rect x="-5" y="-4" width="10" height="8" rx="0.6" fill="#0b0820" stroke={color} strokeWidth="0.7" />
+          <rect x="-5" y="-4" width="10" height="8" rx="0.6" fill="var(--color-device)" stroke={color} strokeWidth="0.7" />
           <path d="M-5 -1.3H5M-5 1.3H5M-1.5 -4V-1.3M2.5 -1.3V1.3M-2.5 1.3V4M1.5 1.3V4" stroke={color} strokeWidth="0.45" />
         </>
       ) : (
         <DeviceShape kind={n} stroke={color} />
       )}
-      <text y="9" fontSize="3" fill="#ffffffcc" textAnchor="middle" fontFamily="Orbitron, sans-serif">
+      <text y="9" fontSize="3" fill={ink(80)} textAnchor="middle" fontFamily="Orbitron, sans-serif">
         {NODE_NAME[n]}
       </text>
     </g>
@@ -231,7 +232,7 @@ function Icon({ n, x, color }: { n: Node; x: number; color: string }) {
 /** The two devices and the run between them; the cable lights up once chosen. */
 function LinkView({ link, cable, ok }: { link: RunLink; cable: Cable | null; ok: boolean }) {
   const fiber = cable === 'multimode' || cable === 'singlemode'
-  const color = cable ? (ok ? '#39ff88' : '#ff4b5c') : '#ffffff40'
+  const color = cable ? (ok ? 'var(--color-acid)' : 'var(--color-ember)') : ink(25)
   return (
     <svg
       viewBox="0 0 100 28"
@@ -240,11 +241,11 @@ function LinkView({ link, cable, ok }: { link: RunLink; cable: Cable | null; ok:
       aria-label={`${NODE_NAME[link.a]} - ${NODE_NAME[link.b]}, ${distance(link.meters)}`}
     >
       <line x1="20" y1="14" x2="80" y2="14" stroke={color} strokeWidth={fiber ? 0.6 : 1} strokeDasharray={cable ? undefined : '2 1.5'} />
-      <text x="50" y="11" fontSize="3.6" fill="#fff" textAnchor="middle" fontFamily="monospace">
+      <text x="50" y="11" fontSize="3.6" fill="var(--color-white)" textAnchor="middle" fontFamily="monospace">
         {distance(link.meters)}
       </text>
-      <Icon n={link.a} x={13} color="#39ff88" />
-      <Icon n={link.b} x={87} color="#39ff88" />
+      <Icon n={link.a} x={13} color="var(--color-acid)" />
+      <Icon n={link.b} x={87} color="var(--color-acid)" />
     </svg>
   )
 }
@@ -256,19 +257,19 @@ function Pins({ a, b, cable }: { a: Node; b: Node; cable: Cable }) {
   const role = (n: Node, p: number) => (txPins(n).includes(String(p)) ? 'TX' : rxPins(n).includes(String(p)) ? 'RX' : '')
   return (
     <svg viewBox="0 0 100 27" className="mt-2 w-full" role="img" aria-label={t('{cable} pin map', { cable: CABLE_NAME[cable] })}>
-      <text x="4" y="2.5" fontSize="2.6" fill="#ffffff88">
+      <text x="4" y="2.5" fontSize="2.6" fill={ink(53)}>
         {NODE_NAME[a]}
       </text>
-      <text x="96" y="2.5" fontSize="2.6" fill="#ffffff88" textAnchor="end">
+      <text x="96" y="2.5" fontSize="2.6" fill={ink(53)} textAnchor="end">
         {NODE_NAME[b]}
       </text>
       {map.map(([p, q]) => (
         <g key={p}>
-          <line x1="22" y1={y(p)! + 1.5} x2="78" y2={y(q)! + 1.5} stroke={role(a, p) === 'TX' ? '#39ff88' : '#00f0ff'} strokeWidth="0.6" />
-          <text x="4" y={y(p)! + 2.5} fontSize="3" fill="#fff" fontFamily="monospace">
+          <line x1="22" y1={y(p)! + 1.5} x2="78" y2={y(q)! + 1.5} stroke={role(a, p) === 'TX' ? 'var(--color-acid)' : 'var(--color-cyan)'} strokeWidth="0.6" />
+          <text x="4" y={y(p)! + 2.5} fontSize="3" fill="var(--color-white)" fontFamily="monospace">
             pin {p} {role(a, p)}
           </text>
-          <text x="96" y={y(q)! + 2.5} fontSize="3" fill="#fff" fontFamily="monospace" textAnchor="end">
+          <text x="96" y={y(q)! + 2.5} fontSize="3" fill="var(--color-white)" fontFamily="monospace" textAnchor="end">
             {role(b, q)} pin {q}
           </text>
         </g>

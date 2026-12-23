@@ -70,15 +70,15 @@ export function BossBattle({
     if (ok) {
       const finishing = hits + 1 >= boss.hp
       // Bolt flies from the answer to the boss, then the boss takes the punch.
-      if (at) fx.bolt(at, finishing ? '#f5ff00' : '#00f0ff')
+      if (at) fx.bolt(at, finishing ? 'var(--color-volt)' : 'var(--color-cyan)')
       game.track('bossHits')
       game.track('correct')
       setHits((h) => h + 1) // game state updates now; only the visuals wait for the bolt
       setTimeout(() => {
         setHurt(true)
         setTimeout(() => setHurt(false), 500)
-        fx.burst('#ff4b5c', at, finishing ? 40 : 18)
-        fx.text(finishing ? t('K.O.') : t('HIT!'), '#f5ff00', at, finishing)
+        fx.burst('var(--color-ember)', at, finishing ? 40 : 18)
+        fx.text(finishing ? t('K.O.') : t('HIT!'), 'var(--color-volt)', at, finishing)
         fx.buzz(finishing ? [10, 30, 10, 30, 60] : 10)
         sfx.play(finishing ? 'ko' : 'hit')
         if (finishing) {
@@ -93,8 +93,8 @@ export function BossBattle({
       sfx.play('shield')
       fx.buzz([20, 40, 20])
       fx.shake()
-      fx.flash('#ff4b5c')
-      fx.text(t('SHIELD DOWN'), '#ff2bd6', { x: innerWidth / 2, y: innerHeight * 0.35 })
+      fx.flash('var(--color-ember)')
+      fx.text(t('SHIELD DOWN'), 'var(--color-pink)', { x: innerWidth / 2, y: innerHeight * 0.35 })
     }
     setFb({ ok, quip: pick(ok ? RIGHT : WRONG) })
   }
@@ -115,7 +115,7 @@ export function BossBattle({
         </span>
       }
     >
-      <div ref={card} className={`mb-4 rounded-2xl border-2 border-ember/50 bg-[#16020a] p-3 ${hurt ? 'anim-boss-hit' : ''}`}>
+      <div ref={card} className={`mb-4 rounded-2xl border-2 border-ember/50 bg-null-deep p-3 ${hurt ? 'anim-boss-hit' : ''}`}>
         <div className="flex items-center gap-3">
           <div ref={face} className={hurt ? 'anim-punch' : 'anim-boss-idle'}>
             <NullFace size={56} hurt={hurt} />

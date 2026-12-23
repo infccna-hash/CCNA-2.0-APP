@@ -23,7 +23,7 @@ export function Feedback({
   return (
     <div
       className={`anim-rise fixed inset-x-0 bottom-0 z-30 border-t-2 px-5 pt-4 pb-[max(env(safe-area-inset-bottom),1.25rem)] ${
-        ok ? 'border-acid bg-[#06261a]' : 'border-ember bg-[#2a0710]'
+        ok ? 'border-acid bg-acid-deep' : 'border-ember bg-ember-deep'
       }`}
       role="status"
     >

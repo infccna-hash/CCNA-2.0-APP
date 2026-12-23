@@ -8,7 +8,7 @@ export const aicore: District = {
   name: 'AI Core',
   domain: 'AI, and Network Operations and Management',
   weight: '10%',
-  color: '#ff6b2b',
+  color: 'var(--color-orange)',
   available: true,
   lessons: [
     {

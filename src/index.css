@@ -6,7 +6,8 @@
 @import '@fontsource/cairo/arabic-400.css';
 @import '@fontsource/cairo/arabic-800.css';
 
-@theme {
+/* 'static' keeps every token in the CSS, also those only used from inline styles. */
+@theme static {
   --color-void: #07020f;
   --color-panel: #120726;
   --color-edge: #2a1650;
@@ -15,9 +16,101 @@
   --color-volt: #f5ff00;
   --color-acid: #39ff88;
   --color-ember: #ff4b5c;
+  --color-orange: #ff6b2b;
+  --color-amber: #ff9f1c;
+  --color-violet: #a78bfa;
+  --color-muted: #8c7fb0;
+  --color-ember-deep: #2a0710;
+  --color-acid-deep: #06261a;
+  --color-null-deep: #16020a;
+  --color-device: #0b0820;
+  --color-tower: #0d0620;
+  --color-window: #3b1d70;
+  --color-branch: #2a2350;
   --font-display: 'Orbitron', 'Cairo', system-ui, sans-serif;
   --font-mono: 'Share Tech Mono', 'Cairo', ui-monospace, monospace;
 }
+
+/* Light mode (src/game/theme.ts sets data-theme on <html>) only swaps tokens, so
+   screens that use the token classes need no theme code of their own.
+   'white' is the text colour and 'black' the inset colour: both flip. */
+:root {
+  color-scheme: dark;
+  --color-body: #e9e4ff;
+  --shade: #0008;
+  --scan: #0000001f;
+  --haze: #3b0d6b88;
+  --glow-acid: #39ff8822;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --color-body: #24143f;
+  --color-white: #1c0f33;
+  --color-black: #cdbfe8;
+  --color-void: #f4effe;
+  --color-panel: #ffffff;
+  --color-edge: #cdbfe8;
+  --color-cyan: #00657a;
+  --color-pink: #b8007f;
+  --color-volt: #665200;
+  --color-acid: #076635;
+  --color-ember: #b5162b;
+  --color-orange: #a83e00;
+  --color-amber: #8a4d00;
+  --color-violet: #6a3fd0;
+  --color-muted: #6b5c8f;
+  --color-ember-deep: #ffe4e7;
+  --color-acid-deep: #dcf7e6;
+  --color-null-deep: #ffeef0;
+  --color-device: #ffffff;
+  --color-tower: #e6dcf8;
+  --color-window: #c3b3e4;
+  --color-branch: #cdbfe8;
+  --shade: #3a1f6b40;
+  --scan: #3a1f6b0a;
+  --haze: #d9b8ff99;
+}
+
+@layer base {
+  /* Terminals stay dark in light mode, with the neon palette back inside them. */
+  [data-theme='light'] .bg-black {
+    color-scheme: dark;
+    --color-black: #0d0620;
+    --color-white: #fff;
+    --color-void: #07020f;
+    --color-panel: #120726;
+    --color-edge: #2a1650;
+    --color-cyan: #00f0ff;
+    --color-pink: #ff2bd6;
+    --color-volt: #f5ff00;
+    --color-acid: #39ff88;
+    --color-ember: #ff6b79;
+    color: #e9e4ff;
+  }
+  /* Solid buttons, badges and bars keep the neon fill, with dark text on it. */
+  [data-theme='light'] :is(.bg-cyan, .bg-pink, .bg-volt, .bg-acid, .bg-ember) { --color-void: #1c0f33; }
+  [data-theme='light'] .bg-cyan { --color-cyan: #19dcef; }
+  [data-theme='light'] .bg-pink { --color-pink: #ff6fe2; }
+  [data-theme='light'] .bg-volt { --color-volt: #ffdd1f; }
+  [data-theme='light'] .bg-acid { --color-acid: #2fe07a; }
+  [data-theme='light'] .bg-ember { --color-ember: #ff7382; }
+}
+
+/* Faint text needs more ink on a light page to stay readable. Terminals are left out. */
+@layer utilities {
+  :where([data-theme='light']) :is(.text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60):not(.bg-black *) {
+    color: color-mix(in srgb, var(--color-white) 72%, transparent);
+  }
+  :where([data-theme='light']) :is(.text-white\/25, .text-white\/30):not(.bg-black *) {
+    color: color-mix(in srgb, var(--color-white) 66%, transparent);
+  }
+}
+
+/* Same for the small labels in the network diagrams, which take their colour from ink(). */
+[data-theme='light'] svg text[fill^='color-mix'] { fill: color-mix(in srgb, var(--color-white) 80%, transparent); }
+
+/* Neon glow turns to smudge on a light page. */
+[data-theme='light'] :is(.font-display, .glow-cyan, .glow-pink, .glow-volt, .fx-float) { text-shadow: none !important; }
 
 html,
 body,
@@ -28,7 +121,7 @@ body,
 body {
   margin: 0;
   background: var(--color-void);
-  color: #e9e4ff;
+  color: var(--color-body);
   font-family: var(--font-mono);
   -webkit-tap-highlight-color: transparent;
 }
@@ -40,10 +133,10 @@ body {
 /* City backdrop: grid floor + scanlines */
 .city-bg {
   background:
-    radial-gradient(ellipse at 50% -10%, #3b0d6b88, transparent 60%),
-    radial-gradient(ellipse at 100% 100%, #00f0ff22, transparent 50%),
-    linear-gradient(transparent 0 calc(100% - 1px), #2a165055 0) 0 0 / 100% 32px,
-    linear-gradient(90deg, transparent 0 calc(100% - 1px), #2a165055 0) 0 0 / 32px 100%,
+    radial-gradient(ellipse at 50% -10%, var(--haze), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-cyan) 13%, transparent), transparent 50%),
+    linear-gradient(transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-edge) 33%, transparent) 0) 0 0 / 100% 32px,
+    linear-gradient(90deg, transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-edge) 33%, transparent) 0) 0 0 / 32px 100%,
     var(--color-void);
 }
 .scanlines::after {
@@ -51,13 +144,13 @@ body {
   pointer-events: none;
   position: fixed;
   inset: 0;
-  background: repeating-linear-gradient(transparent 0 2px, #0000001f 2px 4px);
+  background: repeating-linear-gradient(transparent 0 2px, var(--scan) 2px 4px);
   z-index: 50;
 }
 
-.glow-cyan { text-shadow: 0 0 8px #00f0ffaa, 0 0 22px #00f0ff55; }
-.glow-pink { text-shadow: 0 0 8px #ff2bd6aa, 0 0 22px #ff2bd655; }
-.glow-volt { text-shadow: 0 0 8px #f5ff00aa; }
+.glow-cyan { text-shadow: 0 0 8px color-mix(in srgb, var(--color-cyan) 67%, transparent), 0 0 22px color-mix(in srgb, var(--color-cyan) 33%, transparent); }
+.glow-pink { text-shadow: 0 0 8px color-mix(in srgb, var(--color-pink) 67%, transparent), 0 0 22px color-mix(in srgb, var(--color-pink) 33%, transparent); }
+.glow-volt { text-shadow: 0 0 8px color-mix(in srgb, var(--color-volt) 67%, transparent); }
 
 .neon-btn {
   font-family: var(--font-display);
@@ -67,9 +160,9 @@ body {
   padding: 0.9rem 1.25rem;
   font-weight: 800;
   transition: transform 0.08s, box-shadow 0.15s, opacity 0.15s;
-  box-shadow: 0 4px 0 #0008;
+  box-shadow: 0 4px 0 var(--shade);
 }
-.neon-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0008; }
+.neon-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--shade); }
 .neon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
 .chip {
@@ -77,14 +170,18 @@ body {
   background: var(--color-panel);
   border-radius: 12px;
   padding: 0.7rem 0.9rem;
-  box-shadow: 0 3px 0 #0009;
+  box-shadow: 0 3px 0 var(--shade);
   transition: border-color 0.12s, background 0.12s, transform 0.08s;
 }
 .chip:active:not(:disabled) { transform: translateY(2px); }
-.chip.selected { border-color: var(--color-cyan); background: #00f0ff1a; }
-.chip.good { border-color: var(--color-acid); background: #39ff881a; color: var(--color-acid); }
-.chip.bad { border-color: var(--color-ember); background: #ff4b5c1a; animation: shake 0.3s; }
+.chip.selected { border-color: var(--color-cyan); background: color-mix(in srgb, var(--color-cyan) 10%, transparent); }
+.chip.good { border-color: var(--color-acid); background: color-mix(in srgb, var(--color-acid) 10%, transparent); color: var(--color-acid); }
+.chip.bad { border-color: var(--color-ember); background: color-mix(in srgb, var(--color-ember) 10%, transparent); animation: shake 0.3s; }
 .chip.used { opacity: 0.25; }
+/* On a light page the tint sits on the white panel, not on the backdrop, or it reads as grey. */
+[data-theme='light'] .chip.selected { background: color-mix(in srgb, var(--color-cyan) 14%, var(--color-panel)); }
+[data-theme='light'] .chip.good { background: color-mix(in srgb, var(--color-acid) 14%, var(--color-panel)); }
+[data-theme='light'] .chip.bad { background: color-mix(in srgb, var(--color-ember) 12%, var(--color-panel)); }
 
 @keyframes shake {
   25% { transform: translateX(-4px); }
@@ -107,8 +204,8 @@ body {
   to { transform: translateY(0); }
 }
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 #00f0ff88; }
-  100% { box-shadow: 0 0 0 18px #00f0ff00; }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-cyan) 53%, transparent); }
+  100% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-cyan) 0%, transparent); }
 }
 .anim-pop { animation: pop 0.35s ease-out both; }
 .anim-flicker { animation: flicker 3s infinite; }
@@ -158,7 +255,7 @@ body {
 
 /* Correct chip pulse */
 .chip.good { animation: good-pop 0.35s ease-out; }
-@keyframes good-pop { 50% { transform: scale(1.06); box-shadow: 0 0 22px #39ff8899; } }
+@keyframes good-pop { 50% { transform: scale(1.06); box-shadow: 0 0 22px color-mix(in srgb, var(--color-acid) 60%, transparent); } }
 
 /* Combo badge */
 @keyframes combo { 0% { transform: scale(0.3) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.25) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(-3deg); } }
@@ -195,8 +292,8 @@ body {
 @keyframes grid-move { from { background-position: 0 0, 0 0; } to { background-position: 0 32px, 0 0; } }
 .grid-floor {
   background:
-    linear-gradient(transparent 0 calc(100% - 1px), #ff2bd655 0) 0 0 / 100% 32px,
-    linear-gradient(90deg, transparent 0 calc(100% - 1px), #ff2bd655 0) 0 0 / 40px 100%;
+    linear-gradient(transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-pink) 33%, transparent) 0) 0 0 / 100% 32px,
+    linear-gradient(90deg, transparent 0 calc(100% - 1px), color-mix(in srgb, var(--color-pink) 33%, transparent) 0) 0 0 / 40px 100%;
   transform: perspective(240px) rotateX(55deg);
   transform-origin: top;
   animation: grid-move 1.6s linear infinite;
@@ -205,8 +302,8 @@ body {
 /* RGB-split glitch text */
 .glitch-text { position: relative; }
 .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
-.glitch-text::before { color: #ff2bd6; animation: glitch-a 2.8s infinite steps(1); clip-path: inset(0 0 55% 0); }
-.glitch-text::after { color: #00f0ff; animation: glitch-b 2.3s infinite steps(1); clip-path: inset(55% 0 0 0); }
+.glitch-text::before { color: var(--color-pink); animation: glitch-a 2.8s infinite steps(1); clip-path: inset(0 0 55% 0); }
+.glitch-text::after { color: var(--color-cyan); animation: glitch-b 2.3s infinite steps(1); clip-path: inset(55% 0 0 0); }
 @keyframes glitch-a { 0%, 88%, 100% { transform: none; opacity: 0; } 89% { transform: translate(-4px, -1px); opacity: 0.9; } 93% { transform: translate(3px, 1px); opacity: 0.9; } 96% { opacity: 0; } }
 @keyframes glitch-b { 0%, 82%, 100% { transform: none; opacity: 0; } 83% { transform: translate(4px, 1px); opacity: 0.9; } 87% { transform: translate(-3px, 0); opacity: 0.9; } 90% { opacity: 0; } }
 
@@ -229,11 +326,11 @@ body {
 .fx-bolt { animation: bolt 0.24s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
 
 /* Timer in the last 15 seconds */
-@keyframes urgent { 50% { transform: scale(1.25); text-shadow: 0 0 12px #ff4b5c; } }
+@keyframes urgent { 50% { transform: scale(1.25); text-shadow: 0 0 12px var(--color-ember); } }
 .anim-urgent { display: inline-block; animation: urgent 1s ease-in-out infinite; }
 
 /* Towers lighting up after a district is restored */
-@keyframes light-on { 0% { opacity: 0.1; fill: #3b1d70; } 40% { opacity: 1; } 55% { opacity: 0.3; } 100% { opacity: 1; } }
+@keyframes light-on { 0% { opacity: 0.1; fill: var(--color-window); } 40% { opacity: 1; } 55% { opacity: 0.3; } 100% { opacity: 1; } }
 .win-on { animation: light-on 0.6s ease-out both; }
 
 /* Skip rendering (and animating) districts that are off screen */
@@ -255,7 +352,7 @@ body {
 
 /* Labs */
 @keyframes lab-packet { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes dead-link { 50% { stroke: #ff4b5c; opacity: 0.4; } }
+@keyframes dead-link { 50% { stroke: var(--color-ember); opacity: 0.4; } }
 .lab-dead { animation: dead-link 0.8s ease-in-out infinite; }
 @keyframes ring { 0% { r: 4; opacity: 0.9; } 100% { r: 10; opacity: 0; } }
 .lab-ring { animation: ring 1.6s ease-out infinite; }
