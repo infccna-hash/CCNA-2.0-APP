@@ -1,13 +1,11 @@
 import { t } from '../i18n'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { COPPER, COPPER_LENGTH, matchBoard, type Column } from '../game/ethernet'
 import { game, rankFor, useGame } from '../game/store'
 import { sfx } from '../game/sfx'
 import { fx, useCountUp } from './Fx'
 import { Shell } from './LessonPlayer'
-
-const SECONDS = 60
-const PENALTY = 3
+import { MatchRun, PENALTY, SECONDS, type Board, type RunResult } from './MatchRun'
 
 const COLUMN_NAMES: Record<Column, string> = {
   speed: t('Speed'),
@@ -16,9 +14,11 @@ const COLUMN_NAMES: Record<Column, string> = {
   informal: t('Informal name'),
 }
 
-interface RunResult {
-  score: number
-  missed: number[] // rows of COPPER that were mixed up
+type CableBoard = Board & { columns: [Column, Column] }
+
+const deal = (n: number): CableBoard => {
+  const b = matchBoard(n)
+  return { ...b, heads: [COLUMN_NAMES[b.columns[0]], COLUMN_NAMES[b.columns[1]]] }
 }
 
 /** Cable Match: pair up the copper Ethernet standards against the clock. */
@@ -62,7 +62,11 @@ export function CableMatch({ onBack }: { onBack: () => void }) {
 
   if (phase === 'play')
     return (
-      <Run
+      <MatchRun
+        first={() => deal(0)}
+        next={deal}
+        text={(b, side, row) => COPPER[row][b.columns[side]]}
+        hint={() => t('Slow to fast: {trick}', { trick: 'I, U, ABducted AN alien' })}
         onExit={onBack}
         onOver={(r) => {
           const best = r.score > save.cableBest
@@ -137,115 +141,5 @@ function Over({ result, rank }: { result: RunResult & { best: boolean; xp: numbe
         result.score > 0 && <p className="text-acid">{t('No mix-ups.')}</p>
       )}
     </div>
-  )
-}
-
-function Run({ onExit, onOver }: { onExit: () => void; onOver: (r: RunResult) => void }) {
-  const [round, setRound] = useState(0)
-  const [board, setBoard] = useState(() => matchBoard(0))
-  const [picked, setPicked] = useState<{ side: 0 | 1; row: number } | null>(null)
-  const [matched, setMatched] = useState<number[]>([])
-  const [score, setScore] = useState(0)
-  const [streak, setStreak] = useState(0)
-  const [missed, setMissed] = useState<number[]>([])
-  const [correction, setCorrection] = useState<string | null>(null)
-  const [left, setLeft] = useState(SECONDS)
-  const done = useRef(false)
-
-  useEffect(() => {
-    if (left <= 0) {
-      if (!done.current) {
-        done.current = true
-        onOver({ score, missed: [...missed].sort() })
-      }
-      return
-    }
-    if (left <= 5) sfx.play('tick')
-    const t = setTimeout(() => setLeft((s) => s - 1), 1000)
-    return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left])
-
-  const tap = (side: 0 | 1, row: number) => {
-    if (left <= 0) return
-    if (!picked || picked.side === side) {
-      setPicked(picked?.row === row ? null : { side, row })
-      return
-    }
-    setPicked(null)
-    if (picked.row === row) {
-      const n = streak + 1
-      setScore(score + 1)
-      setStreak(n)
-      setCorrection(null)
-      fx.burst('var(--color-volt)')
-      fx.buzz(10)
-      sfx.play(n % 4 === 0 ? 'combo' : 'correct')
-      if (matched.length + 1 === COPPER.length) {
-        setRound(round + 1)
-        setBoard(matchBoard(round + 1))
-        setMatched([])
-      } else setMatched([...matched, row])
-    } else {
-      const [a, b] = board.columns
-      const first = COPPER[picked.row]
-      setStreak(0)
-      setMissed([...new Set([...missed, picked.row, row])])
-      setCorrection(picked.side === 0 ? `${first[a]} = ${first[b]}` : `${first[b]} = ${first[a]}`)
-      setLeft((s) => Math.max(0, s - PENALTY))
-      fx.text(`-${PENALTY}s`, 'var(--color-ember)')
-      fx.shake()
-      fx.buzz([20, 40, 20])
-      sfx.play('wrong')
-    }
-  }
-
-  return (
-    <Shell
-      onExit={onExit}
-      progress={left / SECONDS}
-      right={<span className={`font-display ${left <= 10 ? 'anim-urgent text-ember' : 'text-volt'}`}>{left}s</span>}
-    >
-      <div className="flex items-center gap-4">
-        <div key={`score-${score}`} className="anim-pop font-display text-5xl text-volt glow-volt" aria-label={t('Score {n}', { n: score })}>
-          {score}
-        </div>
-        {streak >= 2 && (
-          <span key={`streak-${streak}`} className="anim-combo rounded-full bg-volt px-2 py-0.5 font-display text-[10px] text-void">
-            ϟ x{streak}
-          </span>
-        )}
-      </div>
-      <div key={round} className="anim-slide mt-6 grid grid-cols-2 gap-3">
-        {([0, 1] as const).map((side) => (
-          <div key={side} className="grid content-start gap-3">
-            <h2 className="text-center text-sm text-white/60">{COLUMN_NAMES[board.columns[side]]}</h2>
-            {(side === 0 ? board.left : board.right).map((row) => {
-              const gone = matched.includes(row)
-              const on = picked?.side === side && picked.row === row
-              return (
-                <button
-                  key={row}
-                  disabled={gone}
-                  aria-pressed={on}
-                  onClick={() => tap(side, row)}
-                  className={`chip h-[4.5rem] text-base leading-snug ${gone ? 'used' : on ? 'selected' : ''}`}
-                >
-                  {COPPER[row][board.columns[side]]}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-      <div className="mt-5 min-h-14 text-center" aria-live="polite">
-        {correction && (
-          <>
-            <p dir="ltr" className="text-ember">{correction}</p>
-            <p className="mt-1 text-sm text-white/50">{t('Slow to fast: {trick}', { trick: 'I, U, ABducted AN alien' })}</p>
-          </>
-        )}
-      </div>
-    </Shell>
   )
 }

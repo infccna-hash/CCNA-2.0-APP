@@ -21,6 +21,7 @@ export interface Save {
   arcadeBest: number
   cableBest: number // Cable Match: most pairs in one run
   runBest: number // Cable Run: most links cabled right in one run
+  drillBest: Record<string, number> // speed drills: most pairs in one run, by deck id
   daily: Daily
   labs: string[] // troubleshooting labs cleared
   review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
@@ -77,6 +78,7 @@ export const fresh = (): Save => ({
   arcadeBest: 0,
   cableBest: 0,
   runBest: 0,
+  drillBest: {},
   daily: { date: '', progress: {}, claimed: [] },
   labs: [],
   review: {},
@@ -265,6 +267,9 @@ export const game = {
   setRunBest(score: number) {
     if (score > state.runBest) set({ ...state, runBest: score })
   },
+  setDrillBest(id: string, score: number) {
+    if (score > (state.drillBest[id] ?? 0)) set({ ...state, drillBest: { ...state.drillBest, [id]: score } })
+  },
   reset() {
     set(fresh())
   },
@@ -325,6 +330,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
     cableBest: Math.max(a.cableBest ?? 0, b.cableBest ?? 0),
     runBest: Math.max(a.runBest ?? 0, b.runBest ?? 0),
+    drillBest: mergeBest(a.drillBest ?? {}, b.drillBest ?? {}),
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
     builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
     exams: mergeExams(a.exams ?? [], b.exams ?? []),
@@ -341,6 +347,12 @@ export function mergeSaves(a: Save, b: Save): Save {
 function mergeExams(a: ExamRecord[], b: ExamRecord[]) {
   const byTime = new Map([...a, ...b].map((e) => [e.at, e]))
   return [...byTime.values()].sort((x, y) => x.at - y.at).slice(-MAX_EXAMS)
+}
+
+function mergeBest(a: Record<string, number>, b: Record<string, number>) {
+  const out = { ...a }
+  for (const [id, n] of Object.entries(b)) out[id] = Math.max(out[id] ?? 0, n)
+  return out
 }
 
 /** Weak spots from both saves. A card on both keeps the weaker box, the earlier due date and the higher miss count. */

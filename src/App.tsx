@@ -8,6 +8,7 @@ import { FxLayer } from './components/Fx'
 import { Arcade } from './components/Arcade'
 import { CableMatch } from './components/CableMatch'
 import { CableRun } from './components/CableRun'
+import { Drills } from './components/Drills'
 import { Codex } from './components/Codex'
 import { Review } from './components/Review'
 import { MockExam } from './components/MockExam'
@@ -30,6 +31,7 @@ type Screen =
   | { name: 'arcade' }
   | { name: 'cables' }
   | { name: 'cablerun' }
+  | { name: 'drills' }
   | { name: 'codex' }
   | { name: 'review'; run: number }
   | { name: 'exam' }
@@ -102,6 +104,7 @@ export default function App() {
         onArcade={() => setScreen({ name: 'arcade' })}
         onCables={() => setScreen({ name: 'cables' })}
         onCableRun={() => setScreen({ name: 'cablerun' })}
+        onDrills={() => setScreen({ name: 'drills' })}
         onCodex={() => setScreen({ name: 'codex' })}
         onReview={() => {
           setRun((r) => r + 1)
@@ -202,6 +205,8 @@ export default function App() {
     view = <CableMatch onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'cablerun') {
     view = <CableRun onBack={() => setScreen(MAP)} />
+  } else if (screen.name === 'drills') {
+    view = <Drills onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'transfer') {
     view = <Transfer onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'lesson') {
