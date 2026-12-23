@@ -10,7 +10,7 @@ const root = join(import.meta.dirname, '..')
 
 /** Text that is the same in every language: commands, addresses, port names, acronyms. */
 const keep = new Set<string>(JSON.parse(readFileSync(join(root, 'src/i18n/keep.json'), 'utf8')))
-const technical = (s: string) => !/[a-z]{3}/.test(s.replace(/\b(?:Mbps|Gbps|GHz|MHz|ms|km)\b/g, '')) && !/[A-Z]{3,} [A-Z]{2,}/.test(s)
+const technical = (s: string) => !/\b(?:to|or|is|am|my|An|The|By|As|Yes|Web)\b|\bA [A-Z]|GONE/.test(s) && !/[a-z]{3}/.test(s.replace(/\b(?:Mbps|Gbps|GHz|MHz|ms|km)\b/g, '')) && !/[A-Z]{3,} [A-Z]{2,}/.test(s)
 export const sameEverywhere = (s: string) => keep.has(s) || technical(s)
 
 /** Literal keys of t('...') and tn(n, '...', '...') in the source. */
@@ -38,10 +38,10 @@ export async function strings(): Promise<Record<string, string[]>> {
   const { codex } = await import('../src/content/codex')
   const { decisionLabs, labs } = await import('../src/content/allLabs')
   const seen = new Set<string>()
-  const collect = (run: (f: (s: string) => string) => void) => {
+  const collect = (run: (f: (s: string) => string) => void, skip = sameEverywhere) => {
     const out: string[] = []
     run((s) => {
-      if (s.trim() && !seen.has(s) && !sameEverywhere(s)) {
+      if (s.trim() && !seen.has(s) && !skip(s)) {
         seen.add(s)
         out.push(s)
       }
@@ -50,7 +50,7 @@ export async function strings(): Promise<Record<string, string[]>> {
     return out
   }
   return {
-    ui: collect((f) => uiStrings().forEach(f)),
+    ui: collect((f) => uiStrings().forEach(f), (s) => keep.has(s)),
     ...Object.fromEntries(districts.map((d) => [d.id, collect((f) => mapDistrict(d, f))])),
     codex: collect((f) => codex.forEach((n) => mapCodex(n, f))),
     labs: collect((f) => (labs.forEach((l) => mapLab(l, f)), decisionLabs.forEach((l) => mapDecision(l, f)))),
