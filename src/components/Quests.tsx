@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect } from 'react'
 import { isClaimed, pickQuests, progressOf, todaysQuests } from '../game/quests'
 import { sfx } from '../game/sfx'
@@ -14,8 +15,8 @@ export function Quests() {
   return (
     <section className="mt-6 rounded-2xl border-2 border-edge bg-panel/80 p-4">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-sm tracking-wider text-volt">DAILY QUESTS</h2>
-        <span className="text-xs text-white/40">reset at midnight</span>
+        <h2 className="font-display text-sm tracking-wider text-volt">{t('DAILY QUESTS')}</h2>
+        <span className="text-xs text-white/40">{t('reset at midnight')}</span>
       </div>
       <ul className="mt-3 grid gap-3">
         {quests.map((q) => {
@@ -34,7 +35,7 @@ export function Quests() {
                 </div>
               </div>
               {claimed ? (
-                <span className="w-20 text-center text-xs text-acid">✓ done</span>
+                <span className="w-20 text-center text-xs text-acid">✓ {t('done')}</span>
               ) : done ? (
                 <button
                   className="neon-btn anim-pulse w-20 bg-acid px-2 py-2 text-[11px] text-void"

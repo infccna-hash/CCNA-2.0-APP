@@ -2,22 +2,32 @@
 // Copper (UTP) reaches 100 m. Past that it is fiber: multimode for a few hundred meters
 // (cheaper), single-mode for kilometers.
 
+import { t } from '../i18n'
+
 export type Node = 'pc' | 'server' | 'router' | 'firewall' | 'switch'
 export type Cable = 'straight' | 'crossover' | 'multimode' | 'singlemode'
 
 export const NODE_NAME: Record<Node, string> = {
-  pc: 'PC',
-  server: 'Server',
-  router: 'Router',
-  firewall: 'Firewall',
-  switch: 'Switch',
+  pc: t('PC'),
+  server: t('Server'),
+  router: t('Router'),
+  firewall: t('Firewall'),
+  switch: t('Switch'),
+}
+
+const PLURAL: Record<Node, string> = {
+  pc: t('PCs'),
+  server: t('servers'),
+  router: t('routers'),
+  firewall: t('firewalls'),
+  switch: t('switches'),
 }
 
 export const CABLE_NAME: Record<Cable, string> = {
-  straight: 'Straight-through',
-  crossover: 'Crossover',
-  multimode: 'Multimode fiber',
-  singlemode: 'Single-mode fiber',
+  straight: t('Straight-through'),
+  crossover: t('Crossover'),
+  multimode: t('Multimode fiber'),
+  singlemode: t('Single-mode fiber'),
 }
 
 export const COPPER_MAX_M = 100
@@ -42,15 +52,15 @@ export function distance(m: number) {
 export function why(a: Node, b: Node, meters: number): string {
   const c = rightCable(a, b, meters)
   if (c === 'singlemode')
-    return `${distance(meters)} is far beyond copper (100 m) and multimode (a few hundred meters). Only single-mode fiber reaches.`
-  if (c === 'multimode') return `${distance(meters)} is past copper's 100 m. Multimode fiber covers it and costs less than single-mode.`
+    return t('{length} is far beyond copper (100 m) and multimode (a few hundred meters). Only single-mode fiber reaches.', { length: distance(meters) })
+  if (c === 'multimode') return t("{length} is past copper's 100 m. Multimode fiber covers it and costs less than single-mode.", { length: distance(meters) })
   const A = NODE_NAME[a]
   const B = NODE_NAME[b]
   if (c === 'crossover')
     return a === b
-      ? `Both ${a === 'switch' ? 'switches' : a === 'pc' ? 'PCs' : `${A.toLowerCase()}s`} send on pins ${txPins(a)}. A crossover turns each one's send pins into the other's receive pins.`
-      : `${A} and ${B} both send on pins ${txPins(a)}. A crossover turns each one's send pins into the other's receive pins.`
-  return `${A} sends on ${txPins(a)} and ${B} receives on ${rxPins(b)}: the same pins, so the wires go straight through.`
+      ? t("Both {devices} send on pins {pins}. A crossover turns each one's send pins into the other's receive pins.", { devices: PLURAL[a], pins: txPins(a) })
+      : t("{a} and {b} both send on pins {pins}. A crossover turns each one's send pins into the other's receive pins.", { a: A, b: B, pins: txPins(a) })
+  return t('{a} sends on {tx} and {b} receives on {rx}: the same pins, so the wires go straight through.', { a: A, tx: txPins(a), b: B, rx: rxPins(b) })
 }
 
 export interface RunLink {

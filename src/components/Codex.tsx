@@ -1,3 +1,4 @@
+import { isRtl, t } from '../i18n'
 import { useMemo, useState } from 'react'
 import { allLessons } from '../content'
 import { codex, flatCodex } from '../content/codex'
@@ -85,28 +86,28 @@ export function Codex({ onBack }: { onBack: () => void }) {
           <Byte size={52} mood={explored === total ? 'happy' : 'idle'} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-2xl text-cyan glow-cyan" data-text="THE CODEX">
-            THE CODEX
+          <h1 className="glitch-text font-display text-2xl text-cyan glow-cyan" data-text={t('THE CODEX')}>
+            {t('THE CODEX')}
           </h1>
-          <p className="text-sm text-white/60">Byte&apos;s protocol archive. Tap a branch to grow it, tap a protocol to see it work.</p>
+          <p className="text-sm text-white/60">{t("Byte's protocol archive. Tap a branch to grow it, tap a protocol to see it work.")}</p>
         </div>
       </div>
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search: ospf, 443, trunk..."
-        aria-label="Search the Codex"
+        placeholder={t('Search: ospf, 443, trunk...')}
+        aria-label={t('Search the Codex')}
         className="mb-4 w-full rounded-xl border-2 border-edge bg-black/40 px-4 py-2 font-mono text-sm text-white outline-none focus:border-cyan"
       />
       {query.trim() ? (
         <div className="grid gap-2">
-          {hits.length === 0 && <p className="text-sm text-white/50">Nothing in the archive matches that.</p>}
+          {hits.length === 0 && <p className="text-sm text-white/50">{t('Nothing in the archive matches that.')}</p>}
           {hits.map(({ node, path }) => (
-            <button key={node.id} className="chip text-left" onClick={() => reveal(node.id)}>
+            <button key={node.id} className="chip text-start" onClick={() => reveal(node.id)}>
               <span className="font-display text-sm" style={{ color: BRANCH_COLOR[path[0] ?? node.id] }}>
                 {node.name}
               </span>
-              {node.tag && <span className="ml-2 font-mono text-xs text-white/50">{node.tag}</span>}
+              {node.tag && <span className="ms-2 font-mono text-xs text-white/50">{node.tag}</span>}
               <div className="mt-1 line-clamp-2 text-xs text-white/60">{node.summary}</div>
             </button>
           ))}
@@ -145,14 +146,14 @@ function Branch({
       <button
         onClick={() => onToggle(node.id)}
         aria-expanded={isOpen}
-        className={`codex-node flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition ${
+        className={`codex-node flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-start transition ${
           isOpen ? 'bg-[color-mix(in_srgb,var(--c)_12%,transparent)]' : 'bg-panel/80 hover:bg-panel'
         }`}
         style={{ borderColor: isOpen ? color : '#2a2350' }}
       >
         <span
           className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-xs transition-transform duration-300"
-          style={{ borderColor: color, color, transform: isOpen ? 'rotate(90deg)' : 'none', boxShadow: isOpen ? `0 0 12px ${color}` : 'none' }}
+          style={{ borderColor: color, color, transform: isOpen ? 'rotate(90deg)' : isRtl() ? 'rotate(180deg)' : 'none', boxShadow: isOpen ? `0 0 12px ${color}` : 'none' }}
           aria-hidden
         >
           ▶
@@ -161,17 +162,17 @@ function Branch({
           <span className={`font-display ${depth === 0 ? 'text-base' : 'text-sm'}`} style={{ color }}>
             {node.name}
           </span>
-          {node.tag && <span className="ml-2 rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-white/60">{node.tag}</span>}
+          {node.tag && <span className="ms-2 rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-white/60">{node.tag}</span>}
           {!isOpen && <span className="mt-0.5 block truncate text-xs text-white/45">{node.summary}</span>}
         </span>
         {kids.length > 0 && <span className="shrink-0 text-[11px] text-white/40">{kids.length} ▾</span>}
-        {!kids.length && !seen.has(node.id) && <span className="h-2 w-2 shrink-0 rounded-full anim-pulse" style={{ background: color }} title="Not explored yet" />}
+        {!kids.length && !seen.has(node.id) && <span className="h-2 w-2 shrink-0 rounded-full anim-pulse" style={{ background: color }} title={t('Not explored yet')} />}
       </button>
       {isOpen && (
         <div className="anim-grow">
           <Detail node={node} color={color} lessonTitle={lesson?.title} />
           {kids.length > 0 && (
-            <div className="codex-kids ml-3.5 border-l-2 pl-4" style={{ borderColor: `${color}55` }}>
+            <div className="codex-kids ms-3.5 border-s-2 ps-4" style={{ borderColor: `${color}55` }}>
               {kids.map((k, i) => (
                 <div key={k.id} className="anim-branch" style={{ animationDelay: `${i * 60}ms` }}>
                   <Branch node={k} depth={depth + 1} color={color} open={open} seen={seen} onToggle={onToggle} />
@@ -187,7 +188,7 @@ function Branch({
 
 function Detail({ node, color, lessonTitle }: { node: CodexNode; color: string; lessonTitle?: string }) {
   return (
-    <div className="my-2 ml-3.5 rounded-xl border border-edge bg-black/45 p-3 text-sm">
+    <div className="my-2 ms-3.5 rounded-xl border border-edge bg-black/45 p-3 text-sm">
       <p className="text-white/85">{node.summary}</p>
       {node.facts && (
         <ul className="mt-3 grid gap-1.5">
@@ -203,7 +204,7 @@ function Detail({ node, color, lessonTitle }: { node: CodexNode; color: string; 
       )}
       {node.steps && node.actors && <Flow actors={node.actors} steps={node.steps} color={color} />}
       {node.commands && (
-        <div className="mt-3 rounded-lg border border-acid/30 bg-black p-2 font-mono text-xs text-acid">
+        <div dir="ltr" className="mt-3 rounded-lg border border-acid/30 bg-black p-2 font-mono text-xs text-acid">
           {node.commands.map((c) => (
             <div key={c} className="whitespace-pre-wrap break-words">
               <span className="text-acid/40">› </span>
@@ -214,7 +215,7 @@ function Detail({ node, color, lessonTitle }: { node: CodexNode; color: string; 
       )}
       {lessonTitle && (
         <div className="mt-3 text-xs text-white/45">
-          Trained in mission: <span style={{ color }}>{lessonTitle}</span>
+          {t('Trained in mission:')} <span style={{ color }}>{lessonTitle}</span>
         </div>
       )}
     </div>
@@ -230,12 +231,12 @@ function Flow({ actors, steps, color }: { actors: string[]; steps: NonNullable<C
   return (
     <div className="mt-4">
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-[11px] tracking-[0.25em] text-white/40">MESSAGE FLOW</span>
+        <span className="text-[11px] tracking-[0.25em] text-white/40">{t('MESSAGE FLOW')}</span>
         <button className="text-xs underline" style={{ color }} onClick={() => setRun((r) => r + 1)}>
-          ↻ replay
+          ↻ {t('replay')}
         </button>
       </div>
-      <div key={run} className="relative rounded-lg border border-edge/70 bg-void/60 px-1 pb-3">
+      <div key={run} dir="ltr" className="relative rounded-lg border border-edge/70 bg-void/60 px-1 pb-3">
         {actors.map((a, i) => (
           <div key={a} className="pointer-events-none absolute top-8 bottom-1 border-l border-dashed border-white/15" style={{ left: `${x(i)}%` }} />
         ))}

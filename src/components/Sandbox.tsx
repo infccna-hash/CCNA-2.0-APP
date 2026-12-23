@@ -1,9 +1,11 @@
+import { isRtl, t } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Mode, type Line, promptOf, run } from '../game/sandbox/cli'
 import { buildGoals, metGoals } from '../game/sandbox/goals'
 import { type Device, type Kind, type Sandbox as Net, emptySandbox, ipStr, maskLen, prettyIf } from '../game/sandbox/model'
 import { physUp } from '../game/sandbox/net'
 import { MAX_DEVICES, addDevice, connect, moveDevice, removeDevice, removeLink } from '../game/sandbox/ops'
+import { NODE_NAME } from '../game/cabling'
 import { game, useGame } from '../game/store'
 import { sfx } from '../game/sfx'
 import { Byte } from './Characters'
@@ -84,7 +86,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
       sfx.play('win')
       fx.confetti()
       fx.text(`+${g.xp} XP`, COLOR, { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
-      setNote({ text: `Goal cleared: ${g.title} (+${g.xp} XP)`, tone: 'ok' })
+      setNote({ text: t('Goal cleared: {goal} (+{xp} XP)', { goal: g.title, xp: g.xp }), tone: 'ok' })
     }
   }, [met])
 
@@ -112,7 +114,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
     const r = addDevice(sb, kind, at.x, at.y)
     if (!r.id)
       return setNote({
-        text: `The sandbox holds ${MAX_DEVICES} devices at most.`,
+        text: t('The sandbox holds {n} devices at most.', { n: MAX_DEVICES }),
         tone: 'err',
       })
     sfx.play('tap')
@@ -127,7 +129,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
       setSb(removeDevice(sb, id))
       setTerms(({ [id]: _, ...rest }) => rest)
       if (sel === id) setSel(null)
-      setNote({ text: `${d.name} removed.`, tone: 'ok' })
+      setNote({ text: t('{device} removed.', { device: d.name }), tone: 'ok' })
       return
     }
     if (tool === 'cable') {
@@ -146,7 +148,10 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
       const l = r.sb.links[r.sb.links.length - 1]
       const name = (x: string) => r.sb.devices.find((d) => d.id === x)!.name
       setNote({
-        text: `Cabled ${name(l.a.dev)} ${prettyIf(l.a.port, true)} to ${name(l.b.dev)} ${prettyIf(l.b.port, true)}.`,
+        text: t('Cabled {a} to {b}.', {
+          a: `${name(l.a.dev)} ${prettyIf(l.a.port, true)}`,
+          b: `${name(l.b.dev)} ${prettyIf(l.b.port, true)}`,
+        }),
         tone: 'ok',
       })
       return
@@ -189,10 +194,10 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
           <Byte size={44} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-xl text-acid" data-text="FREE BUILD" style={{ textShadow: '0 0 10px #39ff8899' }}>
-            FREE BUILD
+          <h1 className="glitch-text font-display text-xl text-acid" data-text={t('FREE BUILD')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+            {t('FREE BUILD')}
           </h1>
-          <p className="text-xs text-white/60">Your own grid. Place devices, cable them, configure them, ping. Nothing is scripted.</p>
+          <p className="text-xs text-white/60">{t('Your own grid. Place devices, cable them, configure them, ping. Nothing is scripted.')}</p>
         </div>
       </div>
 
@@ -203,23 +208,23 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
             className="rounded-lg border-2 border-acid bg-acid/10 px-2 py-1 font-display text-[10px] text-acid active:scale-95"
             onClick={() => add(k)}
           >
-            + {k === 'pc' ? 'PC' : k[0].toUpperCase() + k.slice(1)}
+            + {NODE_NAME[k]}
           </button>
         ))}
         <span className="flex-1" />
         <div className="flex gap-1">
-          {(['move', 'cable', 'delete'] as Tool[]).map((t) => (
+          {(['move', 'cable', 'delete'] as Tool[]).map((x) => (
             <button
-              key={t}
-              aria-pressed={tool === t}
-              className={`rounded-lg border-2 px-2 py-1 text-[11px] ${tool === t ? (t === 'delete' ? 'border-ember bg-ember/20 text-ember' : 'border-cyan bg-cyan/15 text-cyan') : 'border-edge text-white/60'}`}
+              key={x}
+              aria-pressed={tool === x}
+              className={`rounded-lg border-2 px-2 py-1 text-[11px] ${tool === x ? (x === 'delete' ? 'border-ember bg-ember/20 text-ember' : 'border-cyan bg-cyan/15 text-cyan') : 'border-edge text-white/60'}`}
               onClick={() => {
                 sfx.play('tap')
-                setTool(t)
+                setTool(x)
                 setCableFrom(null)
               }}
             >
-              {t === 'move' ? '✥ Select' : t === 'cable' ? '⌇ Cable' : '✕ Del'}
+              {x === 'move' ? `✥ ${t('Select')}` : x === 'cable' ? `⌇ ${t('Cable')}` : `✕ ${t('Del')}`}
             </button>
           ))}
         </div>
@@ -228,13 +233,13 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
       <div className="mb-1 h-4 text-[11px] text-white/45">
         {tool === 'cable'
           ? cableFrom
-            ? `Now tap the device to cable ${sb.devices.find((d) => d.id === cableFrom)?.name} to.`
-            : 'Tap the first device of the cable.'
+            ? t('Now tap the device to cable {device} to.', { device: sb.devices.find((d) => d.id === cableFrom)?.name ?? '' })
+            : t('Tap the first device of the cable.')
           : tool === 'delete'
-            ? 'Tap a device or a cable to remove it.'
+            ? t('Tap a device or a cable to remove it.')
             : sb.devices.length
-              ? 'Tap a device to open its console. Drag to move it.'
-              : 'Add a few devices to start.'}
+              ? t('Tap a device to open its console. Drag to move it.')
+              : t('Add a few devices to start.')}
       </div>
 
       <Canvas
@@ -248,13 +253,13 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
         onCut={(i) => {
           sfx.play('hit')
           setSb(removeLink(sb, i))
-          setNote({ text: 'Cable removed.', tone: 'ok' })
+          setNote({ text: t('Cable removed.'), tone: 'ok' })
         }}
       />
 
       <div className="mt-1 flex h-5 items-center justify-between text-[11px]">
         <span className={note ? (note.tone === 'ok' ? 'anim-rise text-acid' : 'anim-rise text-ember') : 'text-white/30'}>
-          {note?.text ?? `${sb.devices.length}/${MAX_DEVICES} devices · ${sb.links.length} cables`}
+          {note?.text ?? t('{n}/{max} devices · {cables} cables', { n: sb.devices.length, max: MAX_DEVICES, cables: sb.links.length })}
         </span>
         {sb.devices.length > 0 && (
           <button
@@ -268,7 +273,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
             }}
             onBlur={() => setConfirmClear(false)}
           >
-            {confirmClear ? 'Tap again to clear everything' : 'Clear canvas'}
+            {confirmClear ? t('Tap again to clear everything') : t('Clear canvas')}
           </button>
         )}
       </div>
@@ -277,7 +282,7 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
         <SbConsole key={device.id} device={device} term={term} onSend={send} />
       ) : (
         <div className="rounded-xl border-2 border-dashed border-edge p-4 text-center text-sm text-white/40">
-          {sb.devices.length ? 'Select a device to open its console.' : 'Start with + Switch and two + PC, then Cable them.'}
+          {sb.devices.length ? t('Select a device to open its console.') : t('Start with + Switch and two + PC, then Cable them.')}
         </div>
       )}
 
@@ -286,8 +291,8 @@ export function Sandbox({ onBack }: { onBack: () => void }) {
           className="mb-2 flex w-full items-center justify-between font-display text-xs tracking-[0.3em] text-acid"
           onClick={() => setShowGoals((v) => !v)}
         >
-          <span>BUILD GOALS</span>
-          <span className="text-white/40">{showGoals ? '▾' : '▸'}</span>
+          <span>{t('BUILD GOALS')}</span>
+          <span className="text-white/40">{showGoals ? '▾' : isRtl() ? '◂' : '▸'}</span>
         </button>
         {showGoals && (
           <ol className="grid gap-2">
@@ -323,11 +328,11 @@ function Goal(p: { n: number; title: string; brief: string; hint: string; xp: nu
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className={`font-display text-xs ${p.cleared ? 'text-acid' : 'text-white'}`}>{p.title}</span>
-            <span className="shrink-0 text-[11px] text-white/40">{p.cleared ? (p.live ? 'working now' : 'cleared') : `+${p.xp} XP`}</span>
+            <span className="shrink-0 text-[11px] text-white/40">{p.cleared ? (p.live ? t('working now') : t('cleared')) : `+${p.xp} XP`}</span>
           </div>
           <p className="mt-0.5 text-white/65">{p.brief}</p>
           <button className="mt-1 text-[11px] text-volt/80 hover:text-volt" onClick={() => setOpen((v) => !v)}>
-            {open ? 'Hide hint' : 'Hint'}
+            {open ? t('Hide hint') : t('Hint')}
           </button>
           {open && <p className="anim-rise mt-1 text-[12px] text-white/55">{p.hint}</p>}
         </div>
@@ -379,7 +384,7 @@ function Canvas({
       viewBox={`0 0 ${W} ${H}`}
       className="w-full touch-none select-none rounded-xl border-2 border-edge bg-black/50"
       role="group"
-      aria-label="Your network"
+      aria-label={t('Your network')}
       onPointerMove={(e) => {
         const d = drag.current
         if (!d) return
@@ -445,7 +450,7 @@ function Canvas({
                 style={{ cursor: 'pointer' }}
                 onClick={() => onCut(i)}
                 role="button"
-                aria-label="Remove cable"
+                aria-label={t('Remove cable')}
               />
             )}
           </g>
@@ -463,7 +468,7 @@ function Canvas({
             style={{ cursor: tool === 'move' ? 'grab' : 'pointer' }}
             role="button"
             tabIndex={0}
-            aria-label={`${d.name}${tool === 'delete' ? ', remove' : tool === 'cable' ? ', cable' : ', open console'}`}
+            aria-label={`${d.name}${`, ${tool === 'delete' ? t('remove') : tool === 'cable' ? t('cable') : t('open console')}`}`}
             onPointerDown={(e) => {
               if (tool !== 'move') return onTap(d.id)
               const p = toSvg(e)
@@ -557,19 +562,19 @@ function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSen
   }, [term.lines.length])
   const ios = device.kind !== 'pc'
   return (
-    <div className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
+    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
       <div className="flex items-center justify-between border-b border-acid/20 px-3 py-1.5 text-[11px] text-acid/50">
         <span>
-          {device.name} · {ios ? 'console' : 'Command Prompt'}
+          {device.name} · {ios ? t('console') : 'Command Prompt'}
         </span>
-        <span>type ? for help</span>
+        <span>{t('type ? for help')}</span>
       </div>
       <div ref={box} className="h-56 overflow-y-auto px-3 py-2" onClick={() => input.current?.focus()}>
         {term.lines.length === 0 && (
           <div className="text-acid/40">
             {ios
-              ? `Connected to ${device.name}. You are in privileged EXEC: conf t to configure.${device.kind === 'router' ? ' Router ports start shut down.' : ''}`
-              : `${device.name} has no address yet. Try: ip 192.168.1.10 255.255.255.0 192.168.1.1`}
+              ? `${t('Connected to {device}. You are in privileged EXEC: conf t to configure.', { device: device.name })}${device.kind === 'router' ? ` ${t('Router ports start shut down.')}` : ''}`
+              : t('{device} has no address yet. Try: {cmd}', { device: device.name, cmd: 'ip 192.168.1.10 255.255.255.0 192.168.1.1' })}
           </div>
         )}
         {term.lines.map((l, i) => (
@@ -612,7 +617,7 @@ function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSen
               }
             }
           }}
-          aria-label={`${device.name} command`}
+          aria-label={t('{device} command', { device: device.name })}
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"

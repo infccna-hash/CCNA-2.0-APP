@@ -1,3 +1,4 @@
+import { dirOf, t, tn } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allLessons, districts } from '../content'
 import { isDecision, labEntries } from '../content/allLabs'
@@ -25,10 +26,10 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
           <Byte size={52} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-2xl text-acid" data-text="FIELD LABS" style={{ textShadow: '0 0 10px #39ff8899' }}>
-            FIELD LABS
+          <h1 className="glitch-text font-display text-2xl text-acid" data-text={t('FIELD LABS')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+            {t('FIELD LABS')}
           </h1>
-          <p className="text-sm text-white/60">Something in the city is broken. Find the fault from the consoles, fix it, prove it with a test.</p>
+          <p className="text-sm text-white/60">{t('Something in the city is broken. Find the fault from the consoles, fix it, prove it with a test.')}</p>
         </div>
       </div>
       <div className="grid gap-5 pb-10">
@@ -37,7 +38,7 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
           .map((d) => (
             <section key={d.id}>
               <div className="mb-2 font-display text-xs tracking-[0.3em]" style={{ color: d.color }}>
-                ACT {d.act} · {d.name.toUpperCase()}
+                {t('ACT {n}', { n: d.act })} · {d.name.toUpperCase()}
               </div>
               <div className="grid gap-2">
                 {labEntries
@@ -51,7 +52,7 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
                         key={l.id}
                         disabled={!open}
                         onClick={() => onOpen(l.id)}
-                        className="chip text-left disabled:opacity-40"
+                        className="chip text-start disabled:opacity-40"
                         style={{ borderColor: cleared ? d.color : undefined }}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -59,11 +60,11 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
                             {open ? (isDecision(l) ? '◆' : '⌁') : '🔒'} {l.title}
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            {isDecision(l) && <span className="rounded border border-white/20 px-1.5 text-[10px] tracking-widest text-white/60">DECISION</span>}
-                            {cleared && <span className="text-xs text-acid">✓ {isDecision(l) ? 'done' : 'fixed'}</span>}
+                            {isDecision(l) && <span className="rounded border border-white/20 px-1.5 text-[10px] tracking-widest text-white/60">{t('DECISION')}</span>}
+                            {cleared && <span className="text-xs text-acid">✓ {isDecision(l) ? t('done') : t('fixed')}</span>}
                           </span>
                         </div>
-                        <div className="mt-1 text-xs text-white/60">{open ? l.symptom : `Clear the mission "${req?.title}" to unlock.`}</div>
+                        <div className="mt-1 text-xs text-white/60">{open ? l.symptom : t('Clear the mission "{mission}" to unlock.', { mission: req?.title ?? '' })}</div>
                       </button>
                     )
                   })}
@@ -103,7 +104,7 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
   if (phase === 'brief')
     return (
       <div className="mx-auto min-h-full max-w-lg">
-        <Story panels={[...lab.briefing, { speaker: 'narrator', text: `SYMPTOM: ${lab.symptom}` }]} cta="Jack in" onDone={() => setPhase('play')} />
+        <Story panels={[...lab.briefing, { speaker: 'narrator', text: t('SYMPTOM: {symptom}', { symptom: lab.symptom }) }]} cta={t('Jack in')} onDone={() => setPhase('play')} />
       </div>
     )
 
@@ -114,26 +115,26 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
           <span className="anim-hop">
             <Byte size={84} mood="happy" />
           </span>
-          <h2 className="font-display text-2xl text-acid">NETWORK RESTORED</h2>
+          <h2 className="font-display text-2xl text-acid">{t('NETWORK RESTORED')}</h2>
           <p className="max-w-sm text-white/80">{lab.debrief}</p>
-          <div className="w-full rounded-xl border border-acid/40 bg-black p-3 text-left font-mono text-xs text-acid">
-            <div className="mb-1 text-acid/50">the fix, on {lab.devices.find((d) => d.id === lab.fix.device)?.name}</div>
+          <div dir="ltr" className="w-full rounded-xl border border-acid/40 bg-black p-3 text-left font-mono text-xs text-acid">
+            <div className="mb-1 text-acid/50">{t('the fix, on {device}', { device: lab.devices.find((d) => d.id === lab.fix.device)?.name ?? '' })}</div>
             {['configure terminal', ...lab.fix.context, ...lab.fix.steps.map((s) => s[0])].map((c) => (
               <div key={c}>› {c}</div>
             ))}
           </div>
         </div>
         <button className="neon-btn bg-acid text-void" onClick={() => onWin(hints)}>
-          Claim XP
+          {t('Claim XP')}
         </button>
       </Shell>
     )
 
   const send = (raw: string) => {
-    const t = terms[sel]
-    const r = runLine(lab, device, t.st, fix, raw)
-    const echo: Line = { text: `${promptFor(device, t.st)} ${raw}`, tone: 'cmd' }
-    setTerms({ ...terms, [sel]: { st: r.st, lines: [...t.lines, echo, ...r.out].slice(-200) } })
+    const cur = terms[sel]
+    const r = runLine(lab, device, cur.st, fix, raw)
+    const echo: Line = { text: `${promptFor(device, cur.st)} ${raw}`, tone: 'cmd' }
+    setTerms({ ...terms, [sel]: { st: r.st, lines: [...cur.lines, echo, ...r.out].slice(-200) } })
     if (r.fix.progress > fix.progress) {
       sfx.play(r.fix.fixed ? 'combo' : 'correct')
       if (r.fix.fixed) fx.buzz(30)
@@ -175,11 +176,11 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
         ⌁ {lab.title}
       </h2>
       <p className="mb-2 text-sm text-white/70">{lab.symptom}</p>
-      <div className="mb-1 text-[11px] text-white/40">Tap a device to open its console.</div>
+      <div className="mb-1 text-[11px] text-white/40">{t('Tap a device to open its console.')}</div>
       <Topology lab={lab} sel={sel} onSelect={(id) => (sfx.play('tap'), setSel(id))} test={test} color={color} />
       <div className="my-2 flex items-center gap-2">
         <button className="neon-btn flex-1 bg-acid py-2 text-sm text-void" disabled={testing} onClick={runTest}>
-          ▶ Test: {lab.pingCmd.replace(/^\S*[#>$] /, '')}
+          ▶ {t('Test: {cmd}', { cmd: lab.pingCmd.replace(/^\S*[#>$] /, '') })}
         </button>
         <button
           className="neon-btn border-2 border-volt bg-transparent px-3 py-2 text-sm text-volt"
@@ -189,7 +190,7 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
             setHints((h) => h + 1)
           }}
         >
-          Hint {hints}/3
+          {t('Hint {n}/3', { n: hints })}
         </button>
       </div>
       {hints > 0 && (
@@ -205,14 +206,14 @@ export function LabPlayer({ lab, onExit, onWin }: { lab: Lab; onExit: () => void
         </div>
       )}
       {test?.result === 'fail' && (
-        <pre className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-[#2a0710] p-2 font-mono text-xs text-ember">
+        <pre dir="ltr" className="anim-rise mb-2 whitespace-pre-wrap rounded-lg border border-ember/50 bg-[#2a0710] p-2 font-mono text-xs text-ember">
           {lab.pingCmd}
           {'\n'}
           {lab.failText}
         </pre>
       )}
       {test?.result === 'ok' && (
-        <div className="anim-pop mb-2 rounded-lg border border-acid/60 bg-acid/10 p-2 text-center font-display text-sm text-acid">✓ TEST PASSED</div>
+        <div className="anim-pop mb-2 rounded-lg border border-acid/60 bg-acid/10 p-2 text-center font-display text-sm text-acid">✓ {t('TEST PASSED')}</div>
       )}
       <Console lab={lab} device={device} term={terms[sel]} onSend={send} />
     </Shell>
@@ -240,7 +241,7 @@ function Topology({
   const top = Math.min(...lab.devices.map((d) => d.y)) - 11
   const h = Math.max(...lab.devices.map((d) => d.y)) + 13 - top
   return (
-    <svg viewBox={`0 ${top} 100 ${h}`} className="w-full rounded-xl border-2 border-edge bg-black/50" role="group" aria-label="Network topology">
+    <svg viewBox={`0 ${top} 100 ${h}`} className="w-full rounded-xl border-2 border-edge bg-black/50" role="group" aria-label={t('Network topology')}>
       <defs>
         <pattern id="lab-grid" width="5" height="5" patternUnits="userSpaceOnUse">
           <path d="M5 0H0V5" fill="none" stroke="#ffffff08" strokeWidth="0.3" />
@@ -315,7 +316,7 @@ function DeviceIcon({
       onKeyDown={(e) => hasConsole && (e.key === 'Enter' || e.key === ' ') && onSelect(d.id)}
       role={hasConsole ? 'button' : undefined}
       tabIndex={hasConsole ? 0 : undefined}
-      aria-label={hasConsole ? `Open ${d.name} console` : d.name}
+      aria-label={hasConsole ? t('Open {device} console', { device: d.name }) : d.name}
       style={{ cursor: hasConsole ? 'pointer' : 'default', opacity: hasConsole ? 1 : 0.75 }}
     >
       {selected && <circle r="6.5" fill="none" stroke={color} strokeWidth="0.4" className="lab-ring" />}
@@ -388,19 +389,19 @@ function Console({ lab, device, term, onSend }: { lab: Lab; device: LabDevice; t
   }, [term.lines.length, device.id])
   const chips = (lab.consoles[device.id] ?? []).map((s) => (term.st.mode === 'exec' || !isIos(device) ? s.cmd : `do ${s.cmd}`))
   return (
-    <div className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
+    <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black font-mono text-[12px] text-acid shadow-[0_0_24px_#39ff8822]">
       <div className="flex items-center justify-between border-b border-acid/20 px-3 py-1.5 text-[11px] text-acid/50">
-        <span>{device.name} · {isIos(device) ? 'console' : device.kind === 'pc' ? 'Command Prompt' : 'shell'}</span>
-        <span>type ? for help</span>
+        <span>{device.name} · {isIos(device) ? t('console') : device.kind === 'pc' ? 'Command Prompt' : 'shell'}</span>
+        <span>{t('type ? for help')}</span>
       </div>
       <div ref={box} className="h-56 overflow-y-auto px-3 py-2" onClick={() => input.current?.focus()}>
         {term.lines.length === 0 && (
           <div className="text-acid/40">
-            {lab.consoles[device.id] ? `Connected to ${device.name}. Start with a show command.` : `No console access to ${device.name}.`}
+            {lab.consoles[device.id] ? t('Connected to {device}. Start with a show command.', { device: device.name }) : t('No console access to {device}.', { device: device.name })}
           </div>
         )}
         {term.lines.map((l, i) => (
-          <pre key={i} className={`whitespace-pre-wrap break-words ${TONE[l.tone ?? ''] ?? ''}`}>
+          <pre key={i} dir={dirOf(l.text)} className={`whitespace-pre-wrap break-words ${TONE[l.tone ?? ''] ?? ''}`}>
             {l.text}
           </pre>
         ))}
@@ -439,7 +440,7 @@ function Console({ lab, device, term, onSend }: { lab: Lab; device: LabDevice; t
               }
             }
           }}
-          aria-label={`${device.name} command`}
+          aria-label={t('{device} command', { device: device.name })}
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
@@ -487,7 +488,7 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
   if (phase === 'brief')
     return (
       <div className="mx-auto min-h-full max-w-lg">
-        <Story panels={[...lab.briefing, { speaker: 'narrator', text: lab.symptom }]} cta="Start" onDone={() => setPhase('play')} />
+        <Story panels={[...lab.briefing, { speaker: 'narrator', text: lab.symptom }]} cta={t('Start')} onDone={() => setPhase('play')} />
       </div>
     )
 
@@ -499,27 +500,28 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
             <Byte size={84} mood="happy" />
           </span>
           <h2 className="font-display text-2xl" style={{ color }}>
-            JUDGEMENT SOUND
+            {t('JUDGEMENT SOUND')}
           </h2>
           <p className="max-w-sm text-white/80">{lab.debrief}</p>
           <p className="text-sm text-white/50">
-            {mistakes === 0 ? 'No wrong calls. Flawless.' : `${mistakes} wrong call${mistakes > 1 ? 's' : ''} on the way.`}
+            {mistakes === 0 ? t('No wrong calls. Flawless.') : tn(mistakes, '{n} wrong call on the way.', '{n} wrong calls on the way.')}
           </p>
         </div>
         <button className="neon-btn text-void" style={{ background: color }} onClick={() => onWin(mistakes)}>
-          Claim XP
+          {t('Claim XP')}
         </button>
       </Shell>
     )
 
   return (
     <Shell onExit={onExit} progress={(i + (solved ? 1 : 0)) / lab.scenarios.length} right={<span className="text-xs text-white/50">{i + 1}/{lab.scenarios.length}</span>}>
-      <div className="mb-1 text-[11px] tracking-[0.3em] text-white/40">◆ DECISION · {lab.title.toUpperCase()}</div>
+      <div className="mb-1 text-[11px] tracking-[0.3em] text-white/40">◆ {t('DECISION')} · {lab.title.toUpperCase()}</div>
       <h2 className="mb-3 font-display text-lg" style={{ color }}>
         {sc.title}
       </h2>
       <pre
         key={i}
+        dir={dirOf(sc.box)}
         className="anim-rise mb-3 whitespace-pre-wrap break-words rounded-xl border-2 bg-black p-3 font-mono text-[12px]"
         style={{ borderColor: `${color}88`, color, boxShadow: `0 0 20px ${color}22` }}
       >
@@ -535,7 +537,7 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
             <button
               key={k}
               disabled={solved || was}
-              className={`chip text-left text-sm ${state}`}
+              className={`chip text-start text-sm ${state}`}
               onClick={() => {
                 setPicked((p) => [...p, k])
                 if (o.ok) {
@@ -581,7 +583,7 @@ export function DecisionPlayer({ lab, onExit, onWin }: { lab: DecisionLab; onExi
             }
           }}
         >
-          {i + 1 >= lab.scenarios.length ? 'Finish' : 'Next'}
+          {i + 1 >= lab.scenarios.length ? t('Finish') : t('Next')}
         </button>
       )}
     </Shell>

@@ -1,4 +1,5 @@
 // Random subnetting questions for the Subnet Arcade. Every answer is computed, never typed by hand.
+import { t } from '../i18n'
 
 export interface SubnetQ {
   prompt: string
@@ -22,36 +23,36 @@ const makers: (() => SubnetQ)[] = [
   () => {
     const p = rnd(20, 30)
     const a = String(2 ** (32 - p) - 2)
-    return { prompt: `Usable hosts in a /${p}?`, answer: a, accept: [a], keypad: 'numeric' }
+    return { prompt: t('Usable hosts in a /{p}?', { p }), answer: a, accept: [a], keypad: 'numeric' }
   },
   () => {
     const p = rnd(17, 30)
     const a = toIp(maskOf(p))
-    return { prompt: `Dotted mask for /${p}?`, answer: a, accept: [a], keypad: 'decimal' }
+    return { prompt: t('Dotted mask for /{p}?', { p }), answer: a, accept: [a], keypad: 'decimal' }
   },
   () => {
     const p = rnd(22, 30)
     const ip = randomHost()
     const a = toIp((ip & maskOf(p)) >>> 0)
-    return { prompt: `Network address of ${toIp(ip)}/${p}?`, answer: a, accept: [a], keypad: 'decimal' }
+    return { prompt: t('Network address of {ip}?', { ip: `${toIp(ip)}/${p}` }), answer: a, accept: [a], keypad: 'decimal' }
   },
   () => {
     const p = rnd(22, 30)
     const ip = randomHost()
     const a = toIp(((ip & maskOf(p)) | (~maskOf(p) >>> 0)) >>> 0)
-    return { prompt: `Broadcast address of ${toIp(ip)}/${p}?`, answer: a, accept: [a], keypad: 'decimal' }
+    return { prompt: t('Broadcast address of {ip}?', { ip: `${toIp(ip)}/${p}` }), answer: a, accept: [a], keypad: 'decimal' }
   },
   () => {
     const hosts = rnd(3, 1000)
     let p = 30
     while (2 ** (32 - p) - 2 < hosts) p--
-    return { prompt: `Smallest prefix that fits ${hosts} hosts?`, answer: `/${p}`, accept: [`/${p}`, String(p)], keypad: 'numeric' }
+    return { prompt: t('Smallest prefix that fits {hosts} hosts?', { hosts }), answer: `/${p}`, accept: [`/${p}`, String(p)], keypad: 'numeric' }
   },
   () => {
     const p = rnd(16, 26)
     const q = rnd(p + 1, Math.min(p + 6, 30))
     const a = String(2 ** (q - p))
-    return { prompt: `How many /${q} subnets fit in a /${p}?`, answer: a, accept: [a], keypad: 'numeric' }
+    return { prompt: t('How many /{q} subnets fit in a /{p}?', { q, p }), answer: a, accept: [a], keypad: 'numeric' }
   },
 ]
 

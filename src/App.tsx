@@ -1,3 +1,4 @@
+import { t, tn } from './i18n'
 import { useState } from 'react'
 import { allLessons, districts } from './content'
 import type { Panel } from './game/types'
@@ -46,6 +47,7 @@ type Screen =
       extra?: string
       hints?: number
       hintLabel?: string
+      outOf?: number
       then: Screen
     }
 
@@ -84,7 +86,7 @@ export default function App() {
             setScreen({
               name: 'story',
               panels: d.boss!.intro,
-              cta: 'Fight',
+              cta: t('Fight'),
               then: { name: 'boss', districtId: d.id, run },
             })
           }
@@ -114,13 +116,13 @@ export default function App() {
           game.track('review', total)
           setScreen({
             name: 'result',
-            title: 'Weak spots reviewed',
+            title: t('Weak spots reviewed'),
             xp,
             accuracy: Math.round((right / total) * 100),
             streak: res.streak,
             streakBefore: res.streakBefore,
             rankUp: res.rankUp,
-            extra: `${right} of ${total} remembered first try`,
+            extra: t('{right} of {total} remembered first try', { right, total }),
             then: MAP,
           })
         }}
@@ -147,18 +149,26 @@ export default function App() {
       game.clearLab(lab.id)
       const res = game.finish({ xp, accuracy: 0 })
       game.track('labs')
-      const what = isDecision(lab) ? 'wrong call' : 'hint'
       setScreen({
         name: 'result',
-        title: `${lab.title} ${isDecision(lab) ? 'cleared' : 'fixed'}`,
+        title: isDecision(lab) ? t('{lab} cleared', { lab: lab.title }) : t('{lab} fixed', { lab: lab.title }),
         xp,
         accuracy: 100,
         hints,
-        hintLabel: isDecision(lab) ? 'WRONG CALLS' : 'HINTS',
+        outOf: isDecision(lab) ? undefined : 3,
+        hintLabel: isDecision(lab) ? t('WRONG CALLS') : t('HINTS'),
         streak: res.streak,
         streakBefore: res.streakBefore,
         rankUp: res.rankUp,
-        extra: first ? (hints ? `Lab cleared with ${hints} ${what}${hints > 1 ? 's' : ''}` : `Lab cleared with no ${what}s: full XP`) : 'Replay: +5 XP',
+        extra: !first
+          ? t('Replay: +5 XP')
+          : isDecision(lab)
+            ? hints
+              ? tn(hints, 'Lab cleared with {n} wrong call', 'Lab cleared with {n} wrong calls')
+              : t('Lab cleared with no wrong calls: full XP')
+            : hints
+              ? tn(hints, 'Lab cleared with {n} hint', 'Lab cleared with {n} hints')
+              : t('Lab cleared with no hints: full XP'),
         then: LABS,
       })
     }
@@ -189,10 +199,10 @@ export default function App() {
           setScreen({
             name: 'story',
             panels: [
-              { speaker: 'null', text: 'FIREWALL BREACHED. RUN HOME, LITTLE RUNNER.' },
-              { speaker: 'byte', text: 'Out of hearts. They recharge over time, or replay a cleared node as practice to repair one.' },
+              { speaker: 'null', text: t('FIREWALL BREACHED. RUN HOME, LITTLE RUNNER.') },
+              { speaker: 'byte', text: t('Out of hearts. They recharge over time, or replay a cleared node as practice to repair one.') },
             ],
-            cta: 'Back to map',
+            cta: t('Back to map'),
             then: MAP,
           })
         }
@@ -210,8 +220,8 @@ export default function App() {
             streak: res.streak,
             streakBefore: res.streakBefore,
             rankUp: res.rankUp,
-            extra: screen.practice ? '+1 heart repaired' : r.accuracy === 100 ? 'Perfect run: +5 bonus XP' : undefined,
-            then: screen.practice ? MAP : { name: 'story', panels: lesson.outro, cta: 'Back to map', then: MAP },
+            extra: screen.practice ? t('+1 heart repaired') : r.accuracy === 100 ? t('Perfect run: +5 bonus XP') : undefined,
+            then: screen.practice ? MAP : { name: 'story', panels: lesson.outro, cta: t('Back to map'), then: MAP },
           })
         }}
       />
@@ -227,7 +237,7 @@ export default function App() {
         onExit={() => setScreen(MAP)}
         onLose={() => {
           game.loseHeart()
-          setScreen({ name: 'story', panels: boss.defeat, cta: 'Back to map', then: MAP })
+          setScreen({ name: 'story', panels: boss.defeat, cta: t('Back to map'), then: MAP })
         }}
         onWin={(accuracy) => {
           const first = !save.bossesDefeated.includes(d.id)
@@ -236,14 +246,14 @@ export default function App() {
           game.track('bosses')
           setScreen({
             name: 'result',
-            title: `${boss.name} defeated`,
+            title: t('{boss} defeated', { boss: boss.name }),
             xp,
             accuracy,
             streak: res.streak,
             streakBefore: res.streakBefore,
             rankUp: res.rankUp,
-            extra: d.boss?.pool === 'all' ? 'Neon Grid restored. Every district is back online.' : `${d.name} restored`,
-            then: { name: 'story', panels: boss.victory, cta: 'Back to map', then: MAP },
+            extra: d.boss?.pool === 'all' ? t('Neon Grid restored. Every district is back online.') : t('{district} restored', { district: d.name }),
+            then: { name: 'story', panels: boss.victory, cta: t('Back to map'), then: MAP },
           })
         }}
       />

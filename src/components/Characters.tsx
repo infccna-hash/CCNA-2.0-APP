@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import type { Panel } from '../game/types'
 
@@ -65,7 +66,7 @@ function Narrator({ size = 64 }: { size?: number }) {
 }
 
 const NAMES: Record<Panel['speaker'], string> = {
-  mara: 'MARA VOSS',
+  mara: t('MARA VOSS'),
   byte: 'BYTE',
   null: 'NULL',
   narrator: '',
@@ -85,7 +86,7 @@ export function Portrait({ speaker, size = 64 }: { speaker: Panel['speaker']; si
 }
 
 /** Comic-style cutscene: one panel at a time, tap to continue. */
-export function Story({ panels, onDone, cta = 'Continue' }: { panels: Panel[]; onDone: () => void; cta?: string }) {
+export function Story({ panels, onDone, cta = t('Continue') }: { panels: Panel[]; onDone: () => void; cta?: string }) {
   const [i, setI] = useState(0)
   const last = i === panels.length - 1
   return (
@@ -108,7 +109,7 @@ export function Story({ panels, onDone, cta = 'Continue' }: { panels: Panel[]; o
         </div>
       ))}
       <button className="neon-btn mt-2 bg-pink text-void" onClick={() => (last ? onDone() : setI(i + 1))}>
-        {last ? cta : 'Next'}
+        {last ? cta : t('Next')}
       </button>
     </div>
   )

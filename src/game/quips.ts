@@ -1,22 +1,24 @@
+import { t } from '../i18n'
+
 // Byte's one-liners after each answer.
 export const RIGHT = [
-  'Packet delivered.',
-  'Clean hack.',
-  'NULL felt that one.',
-  'Zero packet loss. Nice.',
-  'You are almost as smart as me.',
-  'Signal locked.',
-  'Root access: granted.',
-  'That is how a netrunner does it.',
+  t('Packet delivered.'),
+  t('Clean hack.'),
+  t('NULL felt that one.'),
+  t('Zero packet loss. Nice.'),
+  t('You are almost as smart as me.'),
+  t('Signal locked.'),
+  t('Root access: granted.'),
+  t('That is how a netrunner does it.'),
 ]
 
 export const WRONG = [
-  'Packet dropped. Try to remember this one.',
-  'NULL is laughing. Quietly. Digitally.',
-  'Close. In the way the Moon is close.',
-  'Corrupted node. It will come back at the end.',
-  'Even my firmware winced.',
-  'Not quite, runner.',
+  t('Packet dropped. Try to remember this one.'),
+  t('NULL is laughing. Quietly. Digitally.'),
+  t('Close. In the way the Moon is close.'),
+  t('Corrupted node. It will come back at the end.'),
+  t('Even my firmware winced.'),
+  t('Not quite, runner.'),
 ]
 
 export const pick = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)]

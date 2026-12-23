@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import type { Device, Sandbox } from './model'
 import { computeOspf, dev, ping } from './net'
 
@@ -51,25 +52,25 @@ const routersIn = (sb: Sandbox, p: Pair) =>
 export const buildGoals: BuildGoal[] = [
   {
     id: 'b-lan',
-    title: 'Switched LAN',
-    brief: 'Two PCs on one switch, in the same subnet, ping each other.',
-    hint: 'Add a switch and two PCs, cable both PCs to it, then on each PC: ip 192.168.1.10/24 (and .11 on the other). Ping from one to the other.',
+    title: t('Switched LAN'),
+    brief: t('Two PCs on one switch, in the same subnet, ping each other.'),
+    hint: t('Add a switch and two PCs, cable both PCs to it, then on each PC: ip 192.168.1.10/24 (and .11 on the other). Ping from one to the other.'),
     xp: 20,
     met: (sb) => pingPairs(sb).some((p) => routersIn(sb, p).size === 0 && kindOn(sb, p.path, 'switch').size > 0),
   },
   {
     id: 'b-routed',
-    title: 'Two subnets, one router',
-    brief: 'PCs in two different subnets ping each other through a router.',
-    hint: 'Router ports start shut down: no shutdown on each. Give each port an address in its PC\u2019s subnet, and set that address as the PC\u2019s gateway.',
+    title: t('Two subnets, one router'),
+    brief: t('PCs in two different subnets ping each other through a router.'),
+    hint: t('Router ports start shut down: no shutdown on each. Give each port an address in its PC\u2019s subnet, and set that address as the PC\u2019s gateway.'),
     xp: 30,
     met: (sb) => pingPairs(sb).some((p) => routersIn(sb, p).size >= 1 && !sameSubnet(p)),
   },
   {
     id: 'b-roas',
-    title: 'Router on a stick',
-    brief: 'PCs in two VLANs on one switch ping each other through router subinterfaces on a single trunk.',
-    hint: 'Switch: switchport access vlan 10 / 20 on the PC ports, switchport mode trunk on the router port. Router: interface g0/0.10, encapsulation dot1q 10, ip address, then the same for .20. Do not forget no shutdown on g0/0.',
+    title: t('Router on a stick'),
+    brief: t('PCs in two VLANs on one switch ping each other through router subinterfaces on a single trunk.'),
+    hint: t('Switch: switchport access vlan 10 / 20 on the PC ports, switchport mode trunk on the router port. Router: interface g0/0.10, encapsulation dot1q 10, ip address, then the same for .20. Do not forget no shutdown on g0/0.'),
     xp: 40,
     met: (sb) =>
       pingPairs(sb).some((p) => {
@@ -82,17 +83,17 @@ export const buildGoals: BuildGoal[] = [
   },
   {
     id: 'b-static',
-    title: 'Static highway',
-    brief: 'Two PCs ping across three routers in a row, using static routes only (no OSPF).',
-    hint: 'Each router needs a route to every subnet it is not connected to, and the replies need routes back. A default route (ip route 0.0.0.0 0.0.0.0 <next hop>) on the edge routers saves typing.',
+    title: t('Static highway'),
+    brief: t('Two PCs ping across three routers in a row, using static routes only (no OSPF).'),
+    hint: t('Each router needs a route to every subnet it is not connected to, and the replies need routes back. A default route (ip route 0.0.0.0 0.0.0.0 <next hop>) on the edge routers saves typing.'),
     xp: 50,
     met: (sb) => !sb.devices.some((d) => d.ospf) && pingPairs(sb).some((p) => routersIn(sb, p).size >= 3),
   },
   {
     id: 'b-ospf',
-    title: 'OSPF does the work',
-    brief: 'Two PCs ping across three routers with OSPF learning every route (no static routes).',
-    hint: 'router ospf 1, then network <subnet> <wildcard> area 0 for each connected subnet. Every router in area 0. Check show ip ospf neighbor.',
+    title: t('OSPF does the work'),
+    brief: t('Two PCs ping across three routers with OSPF learning every route (no static routes).'),
+    hint: t('router ospf 1, then network <subnet> <wildcard> area 0 for each connected subnet. Every router in area 0. Check show ip ospf neighbor.'),
     xp: 50,
     met: (sb) => {
       if (sb.devices.some((d) => d.kind === 'router' && d.routes.length)) return false
@@ -105,9 +106,9 @@ export const buildGoals: BuildGoal[] = [
   },
   {
     id: 'b-mgmt',
-    title: 'Remote switch login',
-    brief: 'A PC in another subnet pings a switch\u2019s management address (its VLAN 1 SVI), through a router.',
-    hint: 'On the switch: interface vlan 1, ip address, no shutdown, then ip default-gateway <router address>. Without the gateway the switch cannot answer anyone off its own subnet.',
+    title: t('Remote switch login'),
+    brief: t('A PC in another subnet pings a switch\u2019s management address (its VLAN 1 SVI), through a router.'),
+    hint: t('On the switch: interface vlan 1, ip address, no shutdown, then ip default-gateway <router address>. Without the gateway the switch cannot answer anyone off its own subnet.'),
     xp: 30,
     met: (sb) =>
       pingPairs(sb, true).some((p) => {

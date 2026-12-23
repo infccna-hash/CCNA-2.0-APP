@@ -1,3 +1,4 @@
+import { t, tn } from '../i18n'
 import { useState } from 'react'
 import { districts } from '../content'
 import { cardOf, deckSize, dueCards, weakestMissions } from '../game/review'
@@ -11,7 +12,7 @@ import { fx } from './Fx'
 import { Shell } from './LessonPlayer'
 
 export const SESSION = 15
-const BOX_NAMES = ['New', '1 day', '3 days', '1 week', '16 days', '5 weeks']
+const BOX_NAMES = [t('New'), t('1 day'), t('3 days'), t('1 week'), t('16 days'), t('5 weeks')]
 
 /** Weak-spot review: every question you missed comes back on a spaced schedule until you know it. */
 export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r: { right: number; total: number }) => void }) {
@@ -36,27 +37,27 @@ export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r:
           <Byte size={52} mood={due.length ? 'idle' : 'happy'} />
         </span>
         <div>
-          <h1 className="glitch-text font-display text-2xl text-pink glow-pink" data-text="WEAK SPOTS">
-            WEAK SPOTS
+          <h1 className="glitch-text font-display text-2xl text-pink glow-pink" data-text={t('WEAK SPOTS')}>
+            {t('WEAK SPOTS')}
           </h1>
-          <p className="text-sm text-white/60">Every question you miss lands here and comes back until it sticks: tomorrow, then 3 days, a week, 16 days, 5 weeks.</p>
+          <p className="text-sm text-white/60">{t('Every question you miss lands here and comes back until it sticks: tomorrow, then 3 days, a week, 16 days, 5 weeks.')}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border-2 border-pink/50 bg-pink/10 p-3 text-center">
           <div className="font-display text-3xl text-pink">{due.length}</div>
-          <div className="text-xs text-white/60">due now</div>
+          <div className="text-xs text-white/60">{t('due now')}</div>
         </div>
         <div className="rounded-xl border-2 border-edge bg-panel/70 p-3 text-center">
           <div className="font-display text-3xl text-white/80">{size}</div>
-          <div className="text-xs text-white/60">in the deck</div>
+          <div className="text-xs text-white/60">{t('in the deck')}</div>
         </div>
       </div>
 
       {size > 0 && (
         <div className="mt-4 rounded-xl border border-edge bg-black/30 p-3">
-          <div className="mb-2 text-[11px] tracking-[0.25em] text-white/40">MEMORY STRENGTH</div>
+          <div className="mb-2 text-[11px] tracking-[0.25em] text-white/40">{t('MEMORY STRENGTH')}</div>
           <div className="flex h-20 items-end gap-2">
             {boxes.map((n, b) => (
               <div key={b} className="flex flex-1 flex-col items-center gap-1">
@@ -80,7 +81,7 @@ export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r:
 
       {weak.length > 0 && (
         <div className="mt-4">
-          <div className="mb-2 text-[11px] tracking-[0.25em] text-white/40">WEAKEST MISSIONS</div>
+          <div className="mb-2 text-[11px] tracking-[0.25em] text-white/40">{t('WEAKEST MISSIONS')}</div>
           <div className="grid gap-2">
             {weak.map(({ lesson, misses }) => {
               const d = districts.find((x) => x.lessons.includes(lesson))!
@@ -89,7 +90,7 @@ export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r:
                   <span>
                     <span style={{ color: d.color }}>{lesson.icon}</span> {lesson.title}
                   </span>
-                  <span className="text-xs text-ember">{misses} miss{misses > 1 ? 'es' : ''}</span>
+                  <span className="text-xs text-ember">{tn(misses, '{n} miss', '{n} misses')}</span>
                 </div>
               )
             })}
@@ -107,13 +108,15 @@ export function Review({ onBack, onFinish }: { onBack: () => void; onFinish: (r:
               setRun(due.slice(0, SESSION))
             }}
           >
-            Review {Math.min(SESSION, due.length)} card{Math.min(SESSION, due.length) > 1 ? 's' : ''}
+            {tn(Math.min(SESSION, due.length), 'Review {n} card', 'Review {n} cards')}
           </button>
         ) : (
           <p className="rounded-xl border border-acid/40 bg-acid/10 p-3 text-center text-sm text-acid">
             {size === 0
-              ? 'Deck empty. Miss a question in a mission or boss fight and it shows up here.'
-              : `All caught up. Next card due ${next === addDays(today(), 1) ? 'tomorrow' : next}.`}
+              ? t('Deck empty. Miss a question in a mission or boss fight and it shows up here.')
+              : next === addDays(today(), 1)
+                ? t('All caught up. Next card due tomorrow.')
+                : t('All caught up. Next card due {date}.', { date: next })}
           </p>
         )}
       </div>
@@ -162,13 +165,13 @@ function Session({ keys, onExit, onFinish }: { keys: string[]; onExit: () => voi
 
   const box = game.get().review[key]?.box
   return (
-    <Shell onExit={onExit} progress={Math.min(1, step / keys.length)} right={<span className="text-xs text-pink">REVIEW</span>}>
+    <Shell onExit={onExit} progress={Math.min(1, step / keys.length)} right={<span className="text-xs text-pink">{t('REVIEW')}</span>}>
       <div className={`flex flex-1 flex-col ${fb ? 'pb-72' : ''}`}>
         <div key={step} className="anim-slide flex flex-1 flex-col">
           <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs tracking-[0.2em]">
             <span className="text-pink">{TYPE_LABEL[c.type].toUpperCase()}</span>
             <span style={{ color: d.color }}>· {card.lesson.title}</span>
-            {isRetry && <span className="text-ember">· ONE MORE TRY</span>}
+            {isRetry && <span className="text-ember">· {t('ONE MORE TRY')}</span>}
           </div>
           <h2 className="mb-5 text-xl leading-snug">{c.prompt}</h2>
           <ChallengeView c={c} locked={!!fb} onDone={answer} />
@@ -182,9 +185,9 @@ function Session({ keys, onExit, onFinish }: { keys: string[]; onExit: () => voi
               ? fb.quip
               : fb.ok
                 ? box === undefined
-                  ? 'Mastered. This one leaves the deck.'
-                  : `Stronger: back in ${REVIEW_DAYS[box - 1]} day${REVIEW_DAYS[box - 1] > 1 ? 's' : ''}.`
-                : 'Back to box 1: see you tomorrow.'
+                  ? t('Mastered. This one leaves the deck.')
+                  : tn(REVIEW_DAYS[box - 1], 'Stronger: back in {n} day.', 'Stronger: back in {n} days.')
+                : t('Back to box 1: see you tomorrow.')
           }
           answer={fb.ok ? undefined : answerText(c)}
           explain={c.explain}

@@ -1,3 +1,4 @@
+import { t, tn } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import type { Boss, Challenge } from '../game/types'
 import { RIGHT, WRONG, pick } from '../game/quips'
@@ -77,7 +78,7 @@ export function BossBattle({
         setHurt(true)
         setTimeout(() => setHurt(false), 500)
         fx.burst('#ff4b5c', at, finishing ? 40 : 18)
-        fx.text(finishing ? 'K.O.' : 'HIT!', '#f5ff00', at, finishing)
+        fx.text(finishing ? t('K.O.') : t('HIT!'), '#f5ff00', at, finishing)
         fx.buzz(finishing ? [10, 30, 10, 30, 60] : 10)
         sfx.play(finishing ? 'ko' : 'hit')
         if (finishing) {
@@ -93,7 +94,7 @@ export function BossBattle({
       fx.buzz([20, 40, 20])
       fx.shake()
       fx.flash('#ff4b5c')
-      fx.text('SHIELD DOWN', '#ff2bd6', { x: innerWidth / 2, y: innerHeight * 0.35 })
+      fx.text(t('SHIELD DOWN'), '#ff2bd6', { x: innerWidth / 2, y: innerHeight * 0.35 })
     }
     setFb({ ok, quip: pick(ok ? RIGHT : WRONG) })
   }
@@ -126,10 +127,10 @@ export function BossBattle({
             </div>
             <div className="mt-1 flex items-center justify-between text-xs text-white/50">
               <span>
-                {boss.hp - hits} hits left
+                {tn(boss.hp - hits, '{n} hit left', '{n} hits left')}
               </span>
               <span className="flex items-center gap-0.5">
-                shields{' '}
+                {t('shields')}{' '}
                 {Array.from({ length: boss.shields }, (_, i) => (
                   <span key={i} className={i === shields ? 'anim-pop' : ''}>
                     <Heart full={i < shields} />
@@ -152,11 +153,11 @@ export function BossBattle({
       {fb && (
         <Feedback
           ok={fb.ok}
-          quip={fb.ok ? 'Direct hit!' : shields <= 0 ? 'Firewall down.' : fb.quip}
+          quip={fb.ok ? t('Direct hit!') : shields <= 0 ? t('Firewall down.') : fb.quip}
           answer={fb.ok ? undefined : answerText(c)}
           explain={c.explain}
           onNext={next}
-          nextLabel={fb.ok && hits >= boss.hp ? 'Finish it' : !fb.ok && shields <= 0 ? 'Retreat' : 'Continue'}
+          nextLabel={fb.ok && hits >= boss.hp ? t('Finish it') : !fb.ok && shields <= 0 ? t('Retreat') : t('Continue')}
         />
       )}
     </Shell>

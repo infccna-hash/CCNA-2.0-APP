@@ -1,5 +1,7 @@
+import { t } from '../i18n'
+import { LanguagePicker } from './LanguagePicker'
 import { useEffect, useState } from 'react'
-import { districts } from '../content'
+import { allLessons, districts } from '../content'
 import type { District } from '../game/types'
 import { useGame } from '../game/store'
 import { Byte, NullFace } from './Characters'
@@ -12,6 +14,8 @@ export type MapAction =
   | { kind: 'boss'; districtId: string }
 
 // Zig-zag offsets for the Duolingo-style path.
+const titleOf = (id: string) => allLessons.find((l) => l.id === id)!.title
+
 const OFFSETS = [0, 52, 78, 52, 0, -52, -78, -52]
 
 export function MapScreen({
@@ -48,62 +52,62 @@ export function MapScreen({
         <div className="relative isolate -mt-4 text-center">
           <div className="pointer-events-none absolute inset-x-6 -top-4 -bottom-2 -z-10 rounded-3xl bg-void/75 blur-md" aria-hidden />
           <div className="text-xs tracking-[0.4em] text-white/40">NEON GRID · 2089</div>
-          <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">CITY NETWORK MAP</h1>
-          {s.callsign && <div className="mt-1 text-sm text-pink">runner: {s.callsign}</div>}
+          <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">{t('CITY NETWORK MAP')}</h1>
+          {s.callsign && <div className="mt-1 text-sm text-pink">{t('runner: {name}', { name: s.callsign })}</div>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button
               onClick={onReview}
               disabled={deckSize(s) === 0}
-              title={deckSize(s) === 0 ? 'Missed questions land here' : undefined}
+              title={deckSize(s) === 0 ? t('Missed questions land here') : undefined}
               className="neon-btn relative border-2 border-pink bg-pink/10 px-4 py-2 text-xs text-pink"
             >
-              ⟲ Weak spots
+              ⟲ {t('Weak spots')}
               {dueCards(s).length > 0 && (
-                <span className="anim-pop absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 font-display text-[10px] text-void">
+                <span className="anim-pop absolute -top-2 -end-2 grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 font-display text-[10px] text-void">
                   {dueCards(s).length}
                 </span>
               )}
             </button>
             <button onClick={onCodex} className="neon-btn border-2 border-cyan bg-cyan/10 px-4 py-2 text-xs text-cyan">
-              ◈ Codex
+              ◈ {t('Codex')}
             </button>
             <button
               onClick={onLabs}
               disabled={!s.completed['u2-cables']}
-              title={s.completed['u2-cables'] ? undefined : 'Clear Cut Wires to unlock'}
+              title={s.completed['u2-cables'] ? undefined : t('Clear {mission} to unlock', { mission: titleOf('u2-cables') })}
               className="neon-btn border-2 border-acid bg-acid/10 px-4 py-2 text-xs text-acid"
             >
-              ⌁ Labs{s.completed['u2-cables'] ? '' : ' (locked)'}
+              ⌁ {t('Labs')}{s.completed['u2-cables'] ? '' : ` ${t('(locked)')}`}
             </button>
             <button onClick={onSandbox} className="neon-btn border-2 border-acid bg-transparent px-4 py-2 text-xs text-acid">
-              ✥ Free Build
+              ✥ {t('Free Build')}
             </button>
             <button
               onClick={onArcade}
               disabled={!s.completed['u4-subnet']}
-              title={s.completed['u4-subnet'] ? undefined : 'Clear Subnet Sprint to unlock'}
+              title={s.completed['u4-subnet'] ? undefined : t('Clear {mission} to unlock', { mission: titleOf('u4-subnet') })}
               className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt"
             >
-              ◢ Subnet Arcade{s.completed['u4-subnet'] ? '' : ' (locked)'}
+              ◢ {t('Subnet Arcade')}{s.completed['u4-subnet'] ? '' : ` ${t('(locked)')}`}
             </button>
             <button onClick={onCables} className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt">
-              ⇄ Cable Match
+              ⇄ {t('Cable Match')}
             </button>
             <button onClick={onCableRun} className="neon-btn border-2 border-acid bg-acid/10 px-4 py-2 text-xs text-acid">
-              ⌇ Cable Run
+              ⌇ {t('Cable Run')}
             </button>
             <button onClick={onTransfer} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
-              ⇅ Move progress
+              ⇅ {t('Move progress')}
             </button>
           </div>
         </div>
+        <LanguagePicker className="mt-4" />
         <Quests />
         {noHearts && (
           <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ember/50 bg-[#2a0710] p-3 text-sm">
             <Byte size={44} mood="sad" />
             <p>
-              Firewall breached. Wait for hearts to recharge, or replay a cleared node as a <b className="text-acid">practice run</b> to
-              repair one.
+              {t('Firewall breached. Wait for hearts to recharge, or replay a cleared node as a practice run to repair one.')}
             </p>
           </div>
         )}
@@ -115,7 +119,7 @@ export function MapScreen({
           onBlur={() => setArmed(false)}
           className={`mx-auto mt-16 block text-xs underline ${armed ? 'text-ember' : 'text-white/25 hover:text-white/60'}`}
         >
-          {armed ? 'Tap again to erase all progress on this device' : 'Reset progress'}
+          {armed ? t('Tap again to erase all progress on this device') : t('Reset progress')}
         </button>
       </main>
     </div>
@@ -146,17 +150,17 @@ function DistrictPath({
       <section className="district mt-10 rounded-2xl border-2 border-dashed border-edge p-5 text-center opacity-70">
         <div className="flex items-center justify-center gap-3">
           <NullFace size={40} />
-          <div className="text-left">
-            <div className="text-xs tracking-[0.3em] text-white/40">ACT {d.act} · LOCKED</div>
+          <div className="text-start">
+            <div className="text-xs tracking-[0.3em] text-white/40">{t('ACT {n}', { n: d.act })} · {t('LOCKED')}</div>
             <div className="font-display text-lg" style={{ color: d.color }}>
               {d.name}
             </div>
           </div>
         </div>
         <p className="mt-2 text-sm text-white/50">
-          {d.domain} · {d.weight} of the exam
+          {d.domain} · {t('{weight} of the exam', { weight: d.weight })}
         </p>
-        <p className="mt-1 text-xs text-ember">Controlled by NULL. Coming soon.</p>
+        <p className="mt-1 text-xs text-ember">{t('Controlled by NULL. Coming soon.')}</p>
       </section>
     )
   }
@@ -172,14 +176,14 @@ function DistrictPath({
           ...(restored ? {} : { background: `linear-gradient(135deg, ${d.color}22, transparent)` }),
         }}
       >
-        <div className="text-xs tracking-[0.3em] text-white/50">ACT {d.act} · {restored ? 'RESTORED' : 'DARK'}</div>
+        <div className="text-xs tracking-[0.3em] text-white/50">{t('ACT {n}', { n: d.act })} · {restored ? t('RESTORED') : t('DARK')}</div>
         <div className="font-display text-xl" style={{ color: d.color, textShadow: `0 0 12px ${d.color}` }}>
           {d.name}
         </div>
         <p className="text-sm text-white/60">
-          {d.domain} · {d.weight} of the exam
+          {d.domain} · {t('{weight} of the exam', { weight: d.weight })}
         </p>
-        {gated && gate?.boss && <p className="mt-1 text-xs text-ember">Defeat the {gate.boss.name} to enter.</p>}
+        {gated && gate?.boss && <p className="mt-1 text-xs text-ember">{t('Defeat the {boss} to enter.', { boss: gate.boss.name })}</p>}
       </div>
 
       <div className="relative mt-6 flex flex-col items-center gap-5">
@@ -235,7 +239,7 @@ function DistrictPath({
               >
                 {locked ? '⌧' : l.icon}
                 {done && (s.completed[l.id]?.best ?? 0) === 100 && (
-                  <span className="absolute -top-1 -right-1 text-sm text-volt glow-volt">★</span>
+                  <span className="absolute -top-1 -end-1 text-sm text-volt glow-volt">★</span>
                 )}
               </button>
               </div>
@@ -267,7 +271,7 @@ function DistrictPath({
               {restored ? <span className="font-display text-3xl" style={{ color: d.color }}>✓</span> : <NullFace size={56} />}
             </button>
             <span className="mt-1 text-xs text-ember">
-              BOSS · {d.boss.name}
+              {t('BOSS')} · {d.boss.name}
               {restored ? ' (defeated)' : ''}
             </span>
           </div>

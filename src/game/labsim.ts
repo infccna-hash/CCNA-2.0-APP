@@ -1,5 +1,6 @@
 import type { Lab, LabDevice } from './types'
 import { norm } from './cli'
+import { t } from '../i18n'
 
 // A small Cisco IOS console for the troubleshooting labs. It models modes (exec, config, sub-modes),
 // keyword shortening, interface name shortening, show commands and the one fix each lab needs.
@@ -114,9 +115,9 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
   // PCs and servers: no IOS, just a few commands typed in full.
   if (!isIos(d)) {
     const hit = shows.find((s) => norm(s.cmd) === norm(input))
-    if (input === '?' || norm(input) === 'help') say(shows.map((s) => s.cmd).join('\n') || 'No commands here.', 'dim')
+    if (input === '?' || norm(input) === 'help') say(shows.map((s) => s.cmd).join('\n') || t('No commands here.'), 'dim')
     else if (hit) say(fix.fixed ? (hit.after ?? hit.before) : hit.before)
-    else say(`'${input}' is not available on this machine. Type ? for the list.`, 'err')
+    else say(t("'{cmd}' is not available on this machine. Type ? for the list.", { cmd: input }), 'err')
     return { out, st, fix }
   }
 
@@ -137,7 +138,7 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
       return true
     }
     if (/^(p|pi|pin|ping|tr|tra|trac|trace|tracer|tracero|tracerou|traceroute)\b/.test(norm(cmd))) {
-      say('Use the TEST button above the console to run the end-to-end test.', 'dim')
+      say(t('Use the TEST button above the console to run the end-to-end test.'), 'dim')
       return true
     }
     return false
@@ -152,8 +153,8 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
       return { out, st: { mode: 'config' }, fix }
     }
     if (labMatch(n, 'enable')) return { out, st, fix }
-    if (/^(sh|sho|show)\b/.test(n)) say('% That show command is not part of this lab. Type ? for the list.', 'err')
-    else say(`% Invalid input detected. Type ? for the commands in this lab.`, 'err')
+    if (/^(sh|sho|show)\b/.test(n)) say(t('% That show command is not part of this lab. Type ? for the list.'), 'err')
+    else say(t('% Invalid input detected. Type ? for the commands in this lab.'), 'err')
     return { out, st, fix }
   }
 
@@ -162,7 +163,7 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
   if (labMatch(n, 'end')) return { out, st: { mode: 'exec' }, fix }
   if (labMatch(n, 'exit')) return { out, st: st.mode === 'sub' ? { mode: 'config' } : { mode: 'exec' }, fix }
   if (/^do\s/.test(n)) {
-    if (!runShow(n.slice(3))) say('% That show command is not part of this lab.', 'err')
+    if (!runShow(n.slice(3))) say(t('% That show command is not part of this lab.'), 'err')
     return { out, st, fix }
   }
   const sub = asSubMode(n)
@@ -174,11 +175,11 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
   const rightDevice = d.id === f.device
 
   if (fix.fixed) {
-    say('(Already fixed. Run the TEST to confirm.)', 'dim')
+    say(t('(Already fixed. Run the TEST to confirm.)'), 'dim')
     return { out, st, fix }
   }
 
-  const trap = f.traps?.find((t) => t.match.some((m) => labMatch(n, m)))
+  const trap = f.traps?.find((x) => x.match.some((m) => labMatch(n, m)))
   if (trap && rightDevice && ctxOk) {
     say(trap.out, 'err')
     return { out, st, fix }
@@ -187,11 +188,11 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
   const step = f.steps[fix.progress]
   if (step.some((a) => labMatch(n, a))) {
     if (!rightDevice) {
-      say('% Right command, wrong device. Look again at where the packet dies.', 'err')
+      say(t('% Right command, wrong device. Look again at where the packet dies.'), 'err')
       return { out, st, fix }
     }
     if (!ctxOk) {
-      say('% Right command, wrong place. Check which interface or mode you are in.', 'err')
+      say(t('% Right command, wrong place. Check which interface or mode you are in.'), 'err')
       return { out, st, fix }
     }
     const progress = fix.progress + 1
@@ -202,9 +203,9 @@ export function runLine(lab: Lab, d: LabDevice, st: ConsoleState, fix: FixState,
   }
   // A later step typed too early (e.g. "no shutdown" before "shutdown").
   if (f.steps.slice(fix.progress + 1).some((s) => s.some((a) => labMatch(n, a))) && rightDevice && ctxOk) {
-    say('% Accepted, but nothing changed. Something has to happen first.', 'err')
+    say(t('% Accepted, but nothing changed. Something has to happen first.'), 'err')
     return { out, st, fix }
   }
-  say('% Not modeled in this lab: no change.', 'dim')
+  say(t('% Not modeled in this lab: no change.'), 'dim')
   return { out, st, fix }
 }

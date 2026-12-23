@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { COPPER, COPPER_LENGTH, matchBoard, type Column } from '../game/ethernet'
 import { game, rankFor, useGame } from '../game/store'
@@ -9,10 +10,10 @@ const SECONDS = 60
 const PENALTY = 3
 
 const COLUMN_NAMES: Record<Column, string> = {
-  speed: 'Speed',
-  name: 'Common name',
-  ieee: 'IEEE standard',
-  informal: 'Informal name',
+  speed: t('Speed'),
+  name: t('Common name'),
+  ieee: t('IEEE standard'),
+  informal: t('Informal name'),
 }
 
 interface RunResult {
@@ -30,21 +31,21 @@ export function CableMatch({ onBack }: { onBack: () => void }) {
     return (
       <Shell onExit={onBack}>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <h1 className="glitch-text font-display text-3xl text-volt glow-volt" data-text="CABLE MATCH">
-            CABLE MATCH
+          <h1 className="glitch-text font-display text-3xl text-volt glow-volt" data-text={t('CABLE MATCH')}>
+            {t('CABLE MATCH')}
           </h1>
-          <p className="max-w-xs text-white/70">Only the letters after 802.3 need memorizing. Slowest to fastest, say:</p>
+          <p className="max-w-xs text-white/70">{t('Only the letters after 802.3 need memorizing. Slowest to fastest, say:')}</p>
           <Trick />
-          <ul className="max-w-xs space-y-1 text-left text-sm text-white/60">
+          <ul className="max-w-xs space-y-1 text-start text-sm text-white/60">
             <li>
-              <b className="text-white">1000BASE-T</b> is just the speed in Mbps. 10G means 10 Gbps, T means twisted pair.
+              {t('1000BASE-T is just the speed in Mbps. 10G means 10 Gbps, T means twisted pair.')}
             </li>
             <li>
-              <b className="text-white">{COPPER_LENGTH}</b> is the maximum length for all four.
+              {t('{length} is the maximum length for all four.', { length: COPPER_LENGTH })}
             </li>
           </ul>
           <p className="text-sm text-white/50">
-            {SECONDS} seconds. A wrong pair costs {PENALTY}s. Best: <span className="text-volt">{save.cableBest}</span>
+            {t('{n} seconds. A wrong pair costs {penalty}s. Best:', { n: SECONDS, penalty: PENALTY })} <span className="text-volt">{save.cableBest}</span>
           </p>
         </div>
         <button
@@ -54,7 +55,7 @@ export function CableMatch({ onBack }: { onBack: () => void }) {
             setPhase('play')
           }}
         >
-          Start matching
+          {t('Start matching')}
         </button>
       </Shell>
     )
@@ -81,10 +82,10 @@ export function CableMatch({ onBack }: { onBack: () => void }) {
       <Over result={result!} rank={rankFor(save.xp).name} />
       <div className="mt-5 grid gap-3">
         <button className="neon-btn bg-volt text-void" onClick={() => setPhase('play')}>
-          Play again
+          {t('Play again')}
         </button>
         <button className="neon-btn border-2 border-edge bg-transparent text-white/70" onClick={onBack}>
-          Back to map
+          {t('Back to map')}
         </button>
       </div>
     </Shell>
@@ -95,7 +96,7 @@ export function CableMatch({ onBack }: { onBack: () => void }) {
 function Trick() {
   return (
     <div>
-      <div className="grid grid-cols-4 gap-2">
+      <div dir="ltr" className="grid grid-cols-4 gap-2">
         {COPPER.map((c) => (
           <div key={c.ieee} className="rounded-xl border-2 border-edge bg-panel px-1 py-3">
             <div className="text-sm text-white/50">
@@ -107,7 +108,7 @@ function Trick() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-sm text-white/50">"I, U, ABducted AN alien."</p>
+      <p dir="ltr" className="mt-2 text-sm text-white/50">"I, U, ABducted AN alien."</p>
     </div>
   )
 }
@@ -118,12 +119,12 @@ function Over({ result, rank }: { result: RunResult & { best: boolean; xp: numbe
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <div className="font-display text-7xl text-volt glow-volt">{shown}</div>
       <p className="text-white/60">
-        pairs matched · +{result.xp} XP · {rank}
+        {t('pairs matched')} · +{result.xp} XP · {rank}
       </p>
-      {result.best && <p className="anim-combo font-display text-pink glow-pink">NEW BEST</p>}
+      {result.best && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       {result.missed.length > 0 ? (
         <div className="w-full">
-          <p className="mb-2 text-sm text-white/60">You mixed these up:</p>
+          <p className="mb-2 text-sm text-white/60">{t('You mixed these up:')}</p>
           <ul className="space-y-2">
             {result.missed.map((i) => (
               <li key={i} className="rounded-xl border-2 border-edge bg-panel p-3 text-sm">
@@ -133,7 +134,7 @@ function Over({ result, rank }: { result: RunResult & { best: boolean; xp: numbe
           </ul>
         </div>
       ) : (
-        result.score > 0 && <p className="text-acid">No mix-ups.</p>
+        result.score > 0 && <p className="text-acid">{t('No mix-ups.')}</p>
       )}
     </div>
   )
@@ -206,7 +207,7 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (r: RunResult) =>
       right={<span className={`font-display ${left <= 10 ? 'anim-urgent text-ember' : 'text-volt'}`}>{left}s</span>}
     >
       <div className="flex items-center gap-4">
-        <div key={`score-${score}`} className="anim-pop font-display text-5xl text-volt glow-volt" aria-label={`Score ${score}`}>
+        <div key={`score-${score}`} className="anim-pop font-display text-5xl text-volt glow-volt" aria-label={t('Score {n}', { n: score })}>
           {score}
         </div>
         {streak >= 2 && (
@@ -240,8 +241,8 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (r: RunResult) =>
       <div className="mt-5 min-h-14 text-center" aria-live="polite">
         {correction && (
           <>
-            <p className="text-ember">{correction}</p>
-            <p className="mt-1 text-sm text-white/50">Slow to fast: I, U, ABducted AN alien</p>
+            <p dir="ltr" className="text-ember">{correction}</p>
+            <p className="mt-1 text-sm text-white/50">{t('Slow to fast: {trick}', { trick: 'I, U, ABducted AN alien' })}</p>
           </>
         )}
       </div>

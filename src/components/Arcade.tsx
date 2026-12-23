@@ -1,3 +1,4 @@
+import { isRtl, t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { norm } from '../game/cli'
 import { game, rankFor, useGame } from '../game/store'
@@ -21,18 +22,18 @@ export function Arcade({ onBack }: { onBack: () => void }) {
     return (
       <Shell onExit={onBack}>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <div className="text-xs tracking-[0.3em] text-white/40">UNDERCITY ARCADE</div>
-          <h1 className="glitch-text font-display text-4xl text-volt glow-volt" data-text="SUBNET ARCADE">
-            SUBNET ARCADE
+          <div className="text-xs tracking-[0.3em] text-white/40">{t('UNDERCITY ARCADE')}</div>
+          <h1 className="glitch-text font-display text-4xl text-volt glow-volt" data-text={t('SUBNET ARCADE')}>
+            {t('SUBNET ARCADE')}
           </h1>
           <span className="anim-hop">
             <Byte size={80} mood="happy" />
           </span>
           <p className="max-w-xs text-white/70">
-            {SECONDS} seconds. Hosts, masks, networks, broadcasts. Every right answer scores. A miss costs {PENALTY} seconds.
+            {t('{n} seconds. Hosts, masks, networks, broadcasts. Every right answer scores. A miss costs {penalty} seconds.', { n: SECONDS, penalty: PENALTY })}
           </p>
           <p className="text-sm text-white/50">
-            Best: <span className="text-volt">{save.arcadeBest}</span>
+            {t('Best:')} <span className="text-volt">{save.arcadeBest}</span>
           </p>
         </div>
         <button
@@ -43,7 +44,7 @@ export function Arcade({ onBack }: { onBack: () => void }) {
             setPhase('play')
           }}
         >
-          Insert coin
+          {t('Insert coin')}
         </button>
       </Shell>
     )
@@ -72,10 +73,10 @@ export function Arcade({ onBack }: { onBack: () => void }) {
       <Over result={result!} rank={rankFor(save.xp).name} />
       <div className="grid gap-3">
         <button className="neon-btn bg-volt text-void" onClick={() => setPhase('ready')}>
-          Play again
+          {t('Play again')}
         </button>
         <button className="neon-btn border-2 border-edge bg-transparent text-white/70" onClick={onBack}>
-          Back to map
+          {t('Back to map')}
         </button>
       </div>
     </Shell>
@@ -86,9 +87,9 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
   const shown = useCountUp(result.score)
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-      <div className="text-xs tracking-[0.3em] text-white/40">GAME OVER</div>
+      <div className="text-xs tracking-[0.3em] text-white/40">{t('GAME OVER')}</div>
       <div className="font-display text-7xl text-volt glow-volt">{shown}</div>
-      {result.best && result.score > 0 && <p className="anim-combo font-display text-pink glow-pink">NEW BEST</p>}
+      {result.best && result.score > 0 && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       <p className="text-white/60">
         +{result.xp} XP · {rank}
       </p>
@@ -142,7 +143,7 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (score: number) =
       fx.shake()
       fx.buzz([20, 40, 20])
       sfx.play('wrong')
-      setMiss(`${q.prompt} → ${q.answer}`)
+      setMiss(`${q.prompt} ${isRtl() ? '←' : '→'} ${q.answer}`)
     }
     setVal('')
     setQ(nextQuestion())
@@ -155,7 +156,7 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (score: number) =
       right={<span className={`font-display text-volt ${left <= 10 ? 'anim-urgent text-ember' : ''}`}>{left}s</span>}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs tracking-[0.3em] text-white/40">SCORE</span>
+        <span className="text-xs tracking-[0.3em] text-white/40">{t('SCORE')}</span>
         {streak >= 2 && (
           <span key={streak} className="anim-combo rounded-full bg-volt px-2 py-0.5 font-display text-[10px] text-void">
             ϟ x{streak}
@@ -181,16 +182,17 @@ function Run({ onExit, onOver }: { onExit: () => void; onOver: (score: number) =
             autoCorrect="off"
             spellCheck={false}
             onChange={(e) => setVal(e.target.value)}
-            placeholder="Answer"
+            dir="ltr"
+            placeholder={t('Answer')}
             className="w-full rounded-xl border-2 border-edge bg-panel p-4 text-center text-2xl text-white outline-none focus:border-volt"
-            aria-label="Answer"
+            aria-label={t('Answer')}
           />
           <button className="neon-btn mt-4 w-full bg-volt text-void" disabled={!val.trim()}>
-            Fire
+            {t('Fire')}
           </button>
         </form>
       </div>
-      {miss && <p className="mt-4 text-center text-sm text-ember">Missed: {miss}</p>}
+      {miss && <p className="mt-4 text-center text-sm text-ember">{t('Missed: {what}', { what: miss })}</p>}
     </Shell>
   )
 }

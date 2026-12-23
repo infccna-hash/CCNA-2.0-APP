@@ -1,3 +1,4 @@
+import { dirOf, isRtl, t } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Challenge } from '../game/types'
 import { matchesCommand, norm } from '../game/cli'
@@ -29,15 +30,15 @@ export function scramble<T>(arr: T[]): T[] {
 export { norm }
 
 export const TYPE_LABEL: Record<Challenge['type'], string> = {
-  mcq: 'Decrypt',
-  match: 'Link match',
-  order: 'Packet order',
-  fill: 'Fill the config',
-  terminal: 'Terminal',
-  sprint: 'Subnet sprint',
+  mcq: t('Decrypt'),
+  match: t('Link match'),
+  order: t('Packet order'),
+  fill: t('Fill the config'),
+  terminal: t('Terminal'),
+  sprint: t('Subnet sprint'),
 }
 
-function CheckButton({ disabled, onClick, label = 'Check' }: { disabled: boolean; onClick: () => void; label?: string }) {
+function CheckButton({ disabled, onClick, label = t('Check') }: { disabled: boolean; onClick: () => void; label?: string }) {
   return (
     <button className="neon-btn w-full bg-cyan text-void" disabled={disabled} onClick={onClick}>
       {label}
@@ -66,7 +67,7 @@ function Mcq({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 'm
         {order.map((i) => {
           const state = checked ? (i === c.answer ? 'good' : i === pick ? 'bad' : '') : pick === i ? 'selected' : ''
           return (
-            <button key={i} disabled={locked} className={`chip text-left ${state}`} onClick={() => setPick(i)}>
+            <button key={i} disabled={locked} className={`chip text-start ${state}`} onClick={() => setPick(i)}>
               {c.options[i]}
             </button>
           )
@@ -94,7 +95,9 @@ function Fill({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: '
         />
       }
     >
-      <div className="mb-6 rounded-xl border-2 border-edge bg-black/60 p-4 text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+      <div
+        dir={dirOf(c.before + c.after)}
+        className="mb-6 rounded-xl border-2 border-edge bg-black/60 p-4 text-[15px] leading-relaxed break-words whitespace-pre-wrap">
         <span className="text-acid/80">{c.before}</span>{' '}
         <span className={`inline-block min-w-24 border-b-2 border-dashed border-cyan px-1 ${slotState}`}>
           {pick !== null ? c.options[pick] : '\u00a0'}
@@ -131,7 +134,7 @@ function Order({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 
       }
     >
       <div className="mb-6 flex min-h-28 flex-wrap content-start gap-2 rounded-xl border-2 border-dashed border-edge p-3">
-        {line.length === 0 && <span className="self-center px-2 text-sm text-white/40">Tap blocks in order…</span>}
+        {line.length === 0 && <span className="self-center px-2 text-sm text-white/40">{t('Tap blocks in order…')}</span>}
         {line.map((v, pos) => (
           <button
             key={v}
@@ -139,7 +142,7 @@ function Order({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 
             className={`chip anim-pop ${checked ? (c.items[v] === c.items[pos] ? 'good' : 'bad') : 'selected'}`}
             onClick={() => setLine(line.filter((x) => x !== v))}
           >
-            <span className="mr-1 text-xs text-white/40">{pos + 1}</span>
+            <span className="me-1 text-xs text-white/40">{pos + 1}</span>
             {c.items[v]}
           </button>
         ))}
@@ -191,7 +194,7 @@ function Match({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 
     return ''
   }
   return (
-    <Body footer={<p className="text-center text-sm text-white/50">Tap one on each side to link them.</p>}>
+    <Body footer={<p className="text-center text-sm text-white/50">{t('Tap one on each side to link them.')}</p>}>
       <div className="grid grid-cols-2 gap-3">
         <div className="grid gap-3">
           {left.map((i) => (
@@ -232,8 +235,8 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
     onDone(c.accept.some((a) => (ios ? matchesCommand(val, a) : norm(a) === norm(val))))
   }
   return (
-    <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label="Enter" />}>
-      <div className="rounded-xl border-2 border-acid/40 bg-black p-4 font-mono text-acid shadow-[0_0_24px_#39ff8822]">
+    <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label={t('Enter')} />}>
+      <div dir="ltr" className="rounded-xl border-2 border-acid/40 bg-black p-4 font-mono text-acid shadow-[0_0_24px_#39ff8822]">
         <div className="mb-2 text-xs text-acid/50">{windowTitle(c.device)}</div>
         <form
           className="flex items-center gap-2"
@@ -253,12 +256,12 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
             autoComplete="off"
             spellCheck={false}
             className="w-full min-w-0 bg-transparent outline-none caret-acid"
-            aria-label="Command"
+            aria-label={t('Command')}
           />
         </form>
       </div>
       {/router|switch/i.test(c.device) && (
-        <p className="mt-3 text-sm text-white/40">Shorten keywords like a real router: "sh ip int b" and "conf t" work.</p>
+        <p className="mt-3 text-sm text-white/40">{t('Shorten keywords like a real router: "sh ip int b" and "conf t" work.')}</p>
       )}
     </Body>
   )
@@ -319,9 +322,10 @@ function Sprint({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type:
           spellCheck={false}
           onChange={(e) => setVal(e.target.value)}
           autoComplete="off"
-          placeholder="Your answer"
+          dir="ltr"
+          placeholder={t('Your answer')}
           className="w-full rounded-xl border-2 border-edge bg-panel p-4 text-center text-2xl text-white outline-none focus:border-volt"
-          aria-label="Answer"
+          aria-label={t('Answer')}
         />
       </form>
     </Body>
@@ -361,7 +365,7 @@ export function answerText(c: Challenge): string {
     case 'fill':
       return c.options[c.answer]
     case 'order':
-      return c.items.join(' → ')
+      return c.items.join(isRtl() ? ' ← ' : ' → ')
     case 'match':
       return c.pairs.map((p) => `${p[0]} = ${p[1]}`).join(', ')
     case 'terminal':

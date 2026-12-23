@@ -1,4 +1,5 @@
 import type { CodexNode } from '../game/types'
+import { localize, mapCodex } from '../i18n/content'
 
 // The Codex: every protocol on the CCNA 200-301 v2.0 blueprint, as a tree.
 // Tap a branch to open it; tap a protocol to see what it does, its numbers, a message flow and the commands.
@@ -7,7 +8,7 @@ const PC = 'PC'
 const SW = 'Switch'
 const R = 'Router'
 
-export const codex: CodexNode[] = [
+const tree: CodexNode[] = [
   {
     id: 'link',
     name: 'Link layer',
@@ -1149,14 +1150,16 @@ function findNode(nodes: CodexNode[], id: string): CodexNode | undefined {
 }
 
 for (const [parent, nodes] of Object.entries(more)) {
-  const p = findNode(codex, parent)!
+  const p = findNode(tree, parent)!
   p.children = [...(p.children ?? []), ...nodes]
 }
 // SNMP and syslog belong with operations in the v2.0 blueprint.
-const services = findNode(codex, 'services')!
+const services = findNode(tree, 'services')!
 aiOps.children!.push(...services.children!.filter((n) => n.id === 'snmp' || n.id === 'syslog'))
 services.children = services.children!.filter((n) => n.id !== 'snmp' && n.id !== 'syslog')
-codex.push(aiOps)
+tree.push(aiOps)
+
+export const codex = localize(tree, mapCodex)
 
 /** Every node, flattened, for search and counts. */
 export function flatCodex(nodes: CodexNode[] = codex, path: string[] = []): { node: CodexNode; path: string[] }[] {

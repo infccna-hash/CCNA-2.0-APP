@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useState } from 'react'
 import {
   CABLE_NAME,
@@ -34,25 +35,23 @@ export function CableRun({ onBack }: { onBack: () => void }) {
     return (
       <Shell onExit={onBack}>
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <h1 className="glitch-text font-display text-3xl text-acid" data-text="CABLE RUN" style={{ textShadow: '0 0 10px #39ff8899' }}>
-            CABLE RUN
+          <h1 className="glitch-text font-display text-3xl text-acid" data-text={t('CABLE RUN')} style={{ textShadow: '0 0 10px #39ff8899' }}>
+            {t('CABLE RUN')}
           </h1>
-          <p className="max-w-xs text-white/70">NULL switched off Auto MDI-X. Pick the cable for each link, or it stays dark.</p>
-          <ul className="max-w-xs space-y-2 text-left text-sm text-white/70">
+          <p className="max-w-xs text-white/70">{t('NULL switched off Auto MDI-X. Pick the cable for each link, or it stays dark.')}</p>
+          <ul className="max-w-xs space-y-2 text-start text-sm text-white/70">
             <li>
-              <b className="text-white">Same kind</b> (switch-switch, router-router, PC-PC): <b className="text-pink">crossover</b>. Routers, PCs,
-              servers and firewalls all count as one kind: they send on pins 1-2. Switches send on 3-6.
+              {t('Same kind (switch-switch, router-router, PC-PC): crossover. Routers, PCs, servers and firewalls all count as one kind: they send on pins 1-2. Switches send on 3-6.')}
             </li>
             <li>
-              <b className="text-white">Different kinds</b> (PC-switch, router-switch): <b className="text-cyan">straight-through</b>.
+              {t('Different kinds (PC-switch, router-switch): straight-through.')}
             </li>
             <li>
-              <b className="text-white">Over 100 m</b>: fiber. A few hundred meters: <b className="text-volt">multimode</b>. Kilometers:{' '}
-              <b className="text-acid">single-mode</b>.
+              {t('Over 100 m: fiber. A few hundred meters: multimode. Kilometers: single-mode.')}
             </li>
           </ul>
           <p className="text-sm text-white/50">
-            {LINKS} links. Best: <span className="text-acid">{save.runBest}</span>/{LINKS}
+            {t('{n} links. Best:', { n: LINKS })} <span className="text-acid">{save.runBest}</span>/{LINKS}
           </p>
         </div>
         <button
@@ -63,7 +62,7 @@ export function CableRun({ onBack }: { onBack: () => void }) {
             setPhase('play')
           }}
         >
-          Start cabling
+          {t('Start cabling')}
         </button>
       </Shell>
     )
@@ -97,10 +96,10 @@ export function CableRun({ onBack }: { onBack: () => void }) {
             setPhase('play')
           }}
         >
-          Run it again
+          {t('Run it again')}
         </button>
         <button className="neon-btn border-2 border-edge bg-transparent text-white/70" onClick={onBack}>
-          Back to map
+          {t('Back to map')}
         </button>
       </div>
     </Shell>
@@ -116,13 +115,13 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
         <span className="text-3xl text-white/40">/{LINKS}</span>
       </div>
       <p className="text-white/60">
-        links lit · +{result.xp} XP · {rank}
+        {t('links lit')} · +{result.xp} XP · {rank}
       </p>
-      {result.best && <p className="anim-combo font-display text-pink glow-pink">NEW BEST</p>}
+      {result.best && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       {result.missed.length > 0 ? (
         <div className="w-full">
-          <p className="mb-2 text-sm text-white/60">Look at these again:</p>
-          <ul className="space-y-2 text-left">
+          <p className="mb-2 text-sm text-white/60">{t('Look at these again:')}</p>
+          <ul className="space-y-2 text-start">
             {result.missed.map((l, i) => (
               <li key={i} className="rounded-xl border-2 border-edge bg-panel p-3 text-sm">
                 <b className="text-white">
@@ -135,7 +134,7 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
           </ul>
         </div>
       ) : (
-        <p className="text-acid">Every link lit on the first try.</p>
+        <p className="text-acid">{t('Every link lit on the first try.')}</p>
       )}
     </div>
   )
@@ -176,7 +175,7 @@ function Play({ onExit, onOver }: { onExit: () => void; onOver: (score: number, 
   return (
     <Shell onExit={onExit} progress={(i + (pick ? 1 : 0)) / LINKS} right={<span className="font-display text-acid">{score}</span>}>
       <div className="text-xs tracking-[0.3em] text-white/40">
-        LINK {i + 1} OF {LINKS} · AUTO MDI-X OFF
+        {t('LINK {i} OF {n} · AUTO MDI-X OFF', { i: i + 1, n: LINKS })}
       </div>
       <div key={i} className="anim-slide">
         <LinkView link={l} cable={pick ? right : null} ok={ok} />
@@ -196,7 +195,7 @@ function Play({ onExit, onOver }: { onExit: () => void; onOver: (score: number, 
       <div className="mt-4 min-h-24" aria-live="polite">
         {pick && (
           <div className={`anim-rise rounded-xl border-2 p-3 text-sm ${ok ? 'border-acid/60 bg-acid/5' : 'border-ember/60 bg-ember/5'}`}>
-            <p className={`font-display text-xs ${ok ? 'text-acid' : 'text-ember'}`}>{ok ? 'LINK UP' : `IT'S ${CABLE_NAME[right].toUpperCase()}`}</p>
+            <p className={`font-display text-xs ${ok ? 'text-acid' : 'text-ember'}`}>{ok ? t('LINK UP') : t("IT'S {cable}", { cable: CABLE_NAME[right].toUpperCase() })}</p>
             <p className="mt-1 text-white/75">{why(l.a, l.b, l.meters)}</p>
             {(right === 'straight' || right === 'crossover') && <Pins a={l.a} b={l.b} cable={right} />}
           </div>
@@ -204,7 +203,7 @@ function Play({ onExit, onOver }: { onExit: () => void; onOver: (score: number, 
       </div>
       {pick && (
         <button className="neon-btn mt-auto bg-acid text-void" onClick={next}>
-          {i + 1 === LINKS ? 'Finish' : 'Next link'}
+          {i + 1 === LINKS ? t('Finish') : t('Next link')}
         </button>
       )}
     </Shell>
@@ -238,7 +237,7 @@ function LinkView({ link, cable, ok }: { link: RunLink; cable: Cable | null; ok:
       viewBox="0 0 100 28"
       className="mt-3 w-full rounded-xl border-2 border-edge bg-black/50"
       role="img"
-      aria-label={`${NODE_NAME[link.a]} to ${NODE_NAME[link.b]}, ${distance(link.meters)}`}
+      aria-label={`${NODE_NAME[link.a]} - ${NODE_NAME[link.b]}, ${distance(link.meters)}`}
     >
       <line x1="20" y1="14" x2="80" y2="14" stroke={color} strokeWidth={fiber ? 0.6 : 1} strokeDasharray={cable ? undefined : '2 1.5'} />
       <text x="50" y="11" fontSize="3.6" fill="#fff" textAnchor="middle" fontFamily="monospace">
@@ -256,7 +255,7 @@ function Pins({ a, b, cable }: { a: Node; b: Node; cable: Cable }) {
   const y = (p: number) => ({ 1: 4, 2: 10, 3: 16, 6: 22 })[p]!
   const role = (n: Node, p: number) => (txPins(n).includes(String(p)) ? 'TX' : rxPins(n).includes(String(p)) ? 'RX' : '')
   return (
-    <svg viewBox="0 0 100 27" className="mt-2 w-full" role="img" aria-label={`${cable} pin map`}>
+    <svg viewBox="0 0 100 27" className="mt-2 w-full" role="img" aria-label={t('{cable} pin map', { cable: CABLE_NAME[cable] })}>
       <text x="4" y="2.5" fontSize="2.6" fill="#ffffff88">
         {NODE_NAME[a]}
       </text>

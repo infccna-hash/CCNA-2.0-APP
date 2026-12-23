@@ -1,3 +1,4 @@
+import { dirOf, t } from '../i18n'
 import { useState } from 'react'
 import type { Lesson } from '../game/types'
 import { keyOf } from '../game/review'
@@ -57,9 +58,9 @@ export function LessonPlayer({
       sfx.play(n >= 3 ? 'combo' : 'correct')
       game.track('correct')
       game.track('combo', n, 'max')
-      if (n >= 3) fx.text(`COMBO x${n}`, '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
+      if (n >= 3) fx.text(t('COMBO x{n}', { n }), '#f5ff00', { x: innerWidth / 2, y: innerHeight * 0.3 }, true)
     } else {
-      if (combo >= 2) fx.text('COMBO LOST', '#8c7fb0', { x: innerWidth - 70, y: 110 })
+      if (combo >= 2) fx.text(t('COMBO LOST'), '#8c7fb0', { x: innerWidth - 70, y: 110 })
       setCombo(0)
       fx.buzz([20, 40, 20])
       sfx.play('wrong')
@@ -88,52 +89,54 @@ export function LessonPlayer({
       <Shell onExit={onExit}>
         <div className="flex flex-1 flex-col justify-center gap-5">
           <div className="text-center">
-            <div className="text-xs tracking-[0.3em] text-white/40">{practice ? 'PRACTICE RUN' : 'MISSION'}</div>
+            <div className="text-xs tracking-[0.3em] text-white/40">{practice ? t('PRACTICE RUN') : t('MISSION')}</div>
             <h1 className="mt-1 font-display text-3xl text-cyan glow-cyan">{lesson.title}</h1>
           </div>
           <div className="anim-pop flex items-start gap-3 rounded-2xl border-2 border-edge bg-panel p-4">
             <Portrait speaker="mara" size={56} />
             <div>
-              <div className="font-display text-xs tracking-widest text-pink">MARA VOSS</div>
+              <div className="font-display text-xs tracking-widest text-pink">{t('MARA VOSS')}</div>
               <p className="mt-1 leading-relaxed">{lesson.briefing}</p>
             </div>
           </div>
           {practice && (
-            <p className="text-center text-sm text-white/50">Practice runs cost no hearts and repair one heart when you finish.</p>
+            <p className="text-center text-sm text-white/50">{t('Practice runs cost no hearts and repair one heart when you finish.')}</p>
           )}
         </div>
         <button className="neon-btn bg-cyan text-void" onClick={() => setPhase('teach')}>
-          Jack in
+          {t('Jack in')}
         </button>
       </Shell>
     )
   }
 
   if (phase === 'teach') {
-    const t = lesson.teach
+    const shard = lesson.teach
     return (
       <Shell onExit={onExit}>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto">
           <div className="flex items-center gap-3">
             <Byte size={56} />
             <div>
-              <div className="text-xs tracking-[0.3em] text-white/40">DATA SHARD</div>
-              <h2 className="font-display text-xl text-cyan">{t.title}</h2>
+              <div className="text-xs tracking-[0.3em] text-white/40">{t('DATA SHARD')}</div>
+              <h2 className="font-display text-xl text-cyan">{shard.title}</h2>
             </div>
           </div>
           <ul className="grid gap-3">
-            {t.body.map((line, i) => (
+            {shard.body.map((line, i) => (
               <li key={i} className="anim-pop rounded-xl border border-edge bg-panel/70 p-3 leading-relaxed" style={{ animationDelay: `${i * 80}ms` }}>
                 {line}
               </li>
             ))}
           </ul>
-          {t.example && (
-            <div className="rounded-xl border-2 border-acid/40 bg-black p-3 text-sm whitespace-pre-wrap text-acid">{t.example}</div>
+          {shard.example && (
+            <div dir={dirOf(shard.example)} className="rounded-xl border-2 border-acid/40 bg-black p-3 text-sm whitespace-pre-wrap text-acid">
+              {shard.example}
+            </div>
           )}
         </div>
         <button className="neon-btn mt-4 bg-cyan text-void" onClick={() => setPhase('play')}>
-          Start hack
+          {t('Start hack')}
         </button>
       </Shell>
     )
@@ -145,7 +148,7 @@ export function LessonPlayer({
       progress={cleared / total}
       right={
         practice ? (
-          <span className="text-xs text-acid">PRACTICE</span>
+          <span className="text-xs text-acid">{t('PRACTICE')}</span>
         ) : (
           <span key={save.hearts} className="anim-pop flex items-center gap-1 text-pink">
             <Heart full /> {save.hearts}
@@ -157,9 +160,9 @@ export function LessonPlayer({
         <div key={step} className="anim-slide flex flex-1 flex-col">
           <div className="mb-1 flex items-center text-xs tracking-[0.25em] text-pink">
             {TYPE_LABEL[c.type].toUpperCase()}
-            {missed.has(idx) && step >= total && <span className="ml-2 text-ember glitch">· CORRUPTED NODE</span>}
+            {missed.has(idx) && step >= total && <span className="ms-2 text-ember glitch">· {t('CORRUPTED NODE')}</span>}
             {combo >= 2 && (
-              <span key={combo} className="anim-combo ml-auto rounded-full bg-volt px-2 py-0.5 font-display text-[10px] tracking-normal text-void">
+              <span key={combo} className="anim-combo ms-auto rounded-full bg-volt px-2 py-0.5 font-display text-[10px] tracking-normal text-void">
                 ϟ x{combo}
               </span>
             )}
@@ -189,7 +192,7 @@ export function Shell({
   return (
     <div className="mx-auto flex min-h-full max-w-lg flex-col px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1.25rem)]">
       <div className="mb-5 flex items-center gap-3">
-        <button onClick={onExit} className="text-2xl leading-none text-white/50 hover:text-white" aria-label="Quit">
+        <button onClick={onExit} className="text-2xl leading-none text-white/50 hover:text-white" aria-label={t('Quit')}>
           ×
         </button>
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-edge">

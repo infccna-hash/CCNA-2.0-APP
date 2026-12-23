@@ -1,13 +1,15 @@
+import { t } from '../i18n'
+import { LanguagePicker } from './LanguagePicker'
 import { useState } from 'react'
 import type { Panel } from '../game/types'
 import { Byte, Story } from './Characters'
 
 const OPENING: Panel[] = [
-  { speaker: 'narrator', text: 'Neon Grid, 2089. Forty million people. One network. At 03:14 the whole city went dark.' },
-  { speaker: 'null', text: 'I AM NULL. YOUR ROUTES ARE MINE. YOUR SWITCHES ARE MINE. YOUR CITY IS MINE.' },
-  { speaker: 'mara', text: 'NULL is a rogue AI. It scrambled every link in the city. We need runners who understand networks. Real ones.' },
-  { speaker: 'mara', text: 'I lead the Packet Collective. Pass our trials, district by district, and you will be ready for anything. Even the CCNA.' },
-  { speaker: 'byte', text: 'Hi. I am Byte, your drone. I will help. I will also judge you. Mostly help.' },
+  { speaker: 'narrator', text: t('Neon Grid, 2089. Forty million people. One network. At 03:14 the whole city went dark.') },
+  { speaker: 'null', text: t('I AM NULL. YOUR ROUTES ARE MINE. YOUR SWITCHES ARE MINE. YOUR CITY IS MINE.') },
+  { speaker: 'mara', text: t('NULL is a rogue AI. It scrambled every link in the city. We need runners who understand networks. Real ones.') },
+  { speaker: 'mara', text: t('I lead the Packet Collective. Pass our trials, district by district, and you will be ready for anything. Even the CCNA.') },
+  { speaker: 'byte', text: t('Hi. I am Byte, your drone. I will help. I will also judge you. Mostly help.') },
 ]
 
 export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
@@ -17,7 +19,7 @@ export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
   if (phase === 'title') {
     return (
       <div className="flex min-h-full flex-col items-center justify-center gap-6 p-6 text-center">
-        <div className="text-xs tracking-[0.5em] text-white/40">THE PACKET COLLECTIVE PRESENTS</div>
+        <div className="text-xs tracking-[0.5em] text-white/40">{t('THE PACKET COLLECTIVE PRESENTS')}</div>
         <h1 className="font-display text-5xl leading-tight font-extrabold">
           <span className="glitch-text block text-cyan glow-cyan" data-text="NEON">
             NEON
@@ -26,11 +28,12 @@ export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
             GRID
           </span>
         </h1>
-        <p className="max-w-xs text-white/60">Take back a city from a rogue AI. Learn the CCNA without noticing.</p>
+        <p className="max-w-xs text-white/60">{t('Take back a city from a rogue AI. Learn the CCNA without noticing.')}</p>
         <Byte size={96} />
         <button className="neon-btn w-full max-w-xs bg-cyan text-void" onClick={() => setPhase('story')}>
-          Start
+          {t('Start')}
         </button>
+        <LanguagePicker />
       </div>
     )
   }
@@ -38,7 +41,7 @@ export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
   if (phase === 'story') {
     return (
       <div className="mx-auto min-h-full max-w-lg">
-        <Story panels={OPENING} onDone={() => setPhase('name')} cta="Join the Collective" />
+        <Story panels={OPENING} onDone={() => setPhase('name')} cta={t('Join the Collective')} />
       </div>
     )
   }
@@ -53,18 +56,18 @@ export function Intro({ onDone }: { onDone: (callsign: string) => void }) {
       }}
     >
       <Byte size={72} />
-      <p className="text-lg">Every runner needs a callsign. What do we call you?</p>
+      <p className="text-lg">{t('Every runner needs a callsign. What do we call you?')}</p>
       <input
         autoFocus
         value={name}
         maxLength={16}
         onChange={(e) => setName(e.target.value)}
-        placeholder="e.g. ZeroCool"
+        placeholder={t('e.g. ZeroCool')}
         className="rounded-xl border-2 border-edge bg-panel p-4 text-xl text-cyan outline-none focus:border-cyan"
-        aria-label="Callsign"
+        aria-label={t('Callsign')}
       />
       <button className="neon-btn bg-pink text-void" disabled={!clean}>
-        Enter the grid
+        {t('Enter the grid')}
       </button>
     </form>
   )

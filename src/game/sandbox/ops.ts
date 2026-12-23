@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { type Kind, type Sandbox, freePort, newDevice } from './model'
 
 // Edits to the canvas itself (adding, wiring and removing devices). Each returns a new Sandbox.
@@ -15,15 +16,15 @@ export function addDevice(sb: Sandbox, kind: Kind, x: number, y: number): { sb: 
 
 /** Cable a to b on the first free port of each. Fails if either is full or they are already cabled. */
 export function connect(sb: Sandbox, a: string, b: string): { sb: Sandbox; error?: string } {
-  if (a === b) return { sb, error: 'Pick two different devices.' }
+  if (a === b) return { sb, error: t('Pick two different devices.') }
   const da = sb.devices.find((d) => d.id === a)
   const db = sb.devices.find((d) => d.id === b)
-  if (!da || !db) return { sb, error: 'Device not found.' }
+  if (!da || !db) return { sb, error: t('Device not found.') }
   if (sb.links.some((l) => (l.a.dev === a && l.b.dev === b) || (l.a.dev === b && l.b.dev === a)))
-    return { sb, error: `${da.name} and ${db.name} are already cabled.` }
+    return { sb, error: t('{a} and {b} are already cabled.', { a: da.name, b: db.name }) }
   const pa = freePort(sb, da)
   const pb = freePort(sb, db)
-  if (!pa || !pb) return { sb, error: `${(!pa ? da : db).name} has no free port left.` }
+  if (!pa || !pb) return { sb, error: t('{device} has no free port left.', { device: (!pa ? da : db).name }) }
   return {
     sb: {
       ...sb,

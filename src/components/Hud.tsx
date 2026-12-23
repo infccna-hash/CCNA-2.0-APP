@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useState } from 'react'
 import { MAX_HEARTS, game, liveStreak, msToNextHeart, rankFor, useGame } from '../game/store'
 
@@ -40,23 +41,23 @@ export function Hud() {
   return (
     <header className="sticky top-0 z-20 border-b border-edge bg-void/85 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <div className="flex items-center gap-1.5" title="Uplink streak">
+        <div className="flex items-center gap-1.5" title={t('Uplink streak')}>
           <span className={streak > 0 ? 'text-volt glow-volt' : 'text-white/30'}>ϟ</span>
-          <span className={streak > 0 ? 'text-volt' : 'text-white/40'}>{streak}d</span>
+          <span className={streak > 0 ? 'text-volt' : 'text-white/40'}>{t('{n}d', { n: streak })}</span>
         </div>
-        <div className="flex items-center gap-1" title="Firewall hearts">
+        <div className="flex items-center gap-1" title={t('Firewall hearts')}>
           {Array.from({ length: MAX_HEARTS }, (_, i) => (
             <Heart key={i} full={i < s.hearts} />
           ))}
-          {s.hearts < MAX_HEARTS && <span className="ml-1 text-xs text-white/40">+1 in {fmt(msToNextHeart(s))}</span>}
+          {s.hearts < MAX_HEARTS && <span className="ms-1 text-xs text-white/40">{t('+1 in {time}', { time: fmt(msToNextHeart(s)) })}</span>}
         </div>
         <div className="flex items-center gap-3">
           <span className="text-cyan">{s.xp} XP</span>
           <button
             onClick={() => game.toggleMute()}
             className="grid h-8 w-8 place-items-center rounded-full border border-edge text-white/70"
-            aria-label={s.muted ? 'Turn sound on' : 'Turn sound off'}
-            title={s.muted ? 'Sound off' : 'Sound on'}
+            aria-label={s.muted ? t('Turn sound on') : t('Turn sound off')}
+            title={s.muted ? t('Sound off') : t('Sound on')}
           >
             {s.muted ? '🔇' : '🔊'}
           </button>
@@ -65,9 +66,9 @@ export function Hud() {
       <div className="mt-2 flex items-center gap-2 text-xs">
         <span className="font-display tracking-wider text-pink">{rank.name.toUpperCase()}</span>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-edge">
-          <div className="h-full bg-gradient-to-r from-pink to-cyan" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-gradient-to-r rtl:bg-gradient-to-l from-pink to-cyan" style={{ width: `${pct}%` }} />
         </div>
-        <span className="text-white/40">{rank.next ? `${rank.next.xp - s.xp} to ${rank.next.name}` : 'MAX'}</span>
+        <span className="text-white/40">{rank.next ? t('{xp} to {rank}', { xp: rank.next.xp - s.xp, rank: rank.next.name }) : t('MAX')}</span>
       </div>
     </header>
   )

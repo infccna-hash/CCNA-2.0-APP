@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useSyncExternalStore } from 'react'
 
 // All progress is kept on the device (localStorage) for the prototype.
@@ -124,11 +125,11 @@ export function msToNextHeart(s: Save, now = Date.now()) {
 }
 
 export const RANKS = [
-  { name: 'Script Kid', xp: 0 },
-  { name: 'Packet Pusher', xp: 150 },
-  { name: 'Netrunner', xp: 400 },
-  { name: 'Ghost', xp: 1000 },
-  { name: 'Grid Architect', xp: 2500 },
+  { name: t('Script Kid'), xp: 0 },
+  { name: t('Packet Pusher'), xp: 150 },
+  { name: t('Netrunner'), xp: 400 },
+  { name: t('Ghost'), xp: 1000 },
+  { name: t('Grid Architect'), xp: 2500 },
 ]
 
 export function rankFor(xp: number) {
@@ -271,15 +272,15 @@ export function encodeSave(s: Save) {
 
 export function decodeSave(code: string): Save | string {
   const m = code.replace(/\s+/g, '').match(/^NG1-([A-Za-z0-9+/=]+)-([a-z0-9]+)$/)
-  if (!m) return 'That does not look like a Neon Grid code. It should start with NG1-.'
-  if (checksum(m[1]) !== m[2]) return 'The code is damaged. Copy the whole thing and try again.'
+  if (!m) return t('That does not look like a Neon Grid code. It should start with NG1-.')
+  if (checksum(m[1]) !== m[2]) return t('The code is damaged. Copy the whole thing and try again.')
   try {
     const bytes = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))
     const s = JSON.parse(new TextDecoder().decode(bytes))
     if (typeof s.xp !== 'number' || typeof s.completed !== 'object' || !Array.isArray(s.bossesDefeated)) throw 0
     return { ...fresh(), ...s, heartsAt: Date.now() }
   } catch {
-    return 'The code could not be read.'
+    return t('The code could not be read.')
   }
 }
 
