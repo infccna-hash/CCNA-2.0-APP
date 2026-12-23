@@ -364,7 +364,7 @@ export const packetLesson: Lesson = {
     },
     {
       type: 'mcq',
-      prompt: 'The packet leaves R1 toward R2. What stays the same as when PC1 sent it?',
+      prompt: 'PC1 sends a packet to PC3 across routers R1 and R2. As it leaves R1 toward R2, what is the same as when PC1 sent it?',
       options: ['The source and destination IP addresses', 'The source MAC', 'The destination MAC', 'The TTL'],
       answer: 0,
       explain: 'Routers rewrite the frame (both MACs) and lower the TTL. The IP addresses only change with NAT.',
@@ -389,7 +389,7 @@ export const packetLesson: Lesson = {
     },
     {
       type: 'match',
-      prompt: 'On the link between R1 and R2, fill in the frame\u2019s addresses.',
+      prompt: 'PC1 sends a packet to PC3 across routers R1 and R2. On the link between R1 and R2, fill in the frame\u2019s addresses.',
       pairs: [
         ['Source MAC', 'R1\u2019s outgoing interface'],
         ['Destination MAC', 'R2\u2019s incoming interface'],
@@ -411,7 +411,7 @@ export const packetLesson: Lesson = {
     },
     {
       type: 'mcq',
-      prompt: 'The reply comes back from PC3 to PC1. Does R2 need to ARP again?',
+      prompt: 'PC1 just reached PC3 across routers R1 and R2, and PC3 replies. Does R2 need to ARP again?',
       options: [
         'Not if it already has the MAC in its ARP table from the first trip',
         'Yes, every packet needs a new ARP',

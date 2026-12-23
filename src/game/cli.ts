@@ -18,3 +18,12 @@ export function matchesCommand(typed: string, accepted: string): boolean {
     return a[i].startsWith(tok)
   })
 }
+
+/** Is this typed line right? Only Cisco IOS takes shortened keywords; PC shells need the full command. */
+export function acceptsTyped(device: string, accept: string[], typed: string): boolean {
+  const ios = isIos(device)
+  return accept.some((a) => (ios ? matchesCommand(typed, a) : norm(a) === norm(typed)))
+}
+
+/** A Cisco prompt such as Router#, R1> or SW1(config-if)#, as opposed to C:\> or runner@linux:~$. */
+export const isIos = (device: string) => /^[\w-]+(\([\w-]+\))?[>#]$/.test(device)

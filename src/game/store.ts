@@ -25,7 +25,19 @@ export interface Save {
   labs: string[] // troubleshooting labs cleared
   review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
   builds: string[] // free-build sandbox goals cleared
+  exams: ExamRecord[] // finished mock exams, oldest first
 }
+
+/** One finished mock exam. Kept small, because it travels in transfer codes. */
+export interface ExamRecord {
+  at: number // finish time, ms
+  mode: string
+  right: number
+  total: number
+  domains: Record<string, [right: number, total: number]> // by district id
+}
+
+export const MAX_EXAMS = 20 // older ones are dropped
 
 /** A missed question in the review deck (Leitner box + next due date). */
 export interface Card {
@@ -69,6 +81,7 @@ export const fresh = (): Save => ({
   labs: [],
   review: {},
   builds: [],
+  exams: [],
 })
 
 function load(): Save {
@@ -237,6 +250,12 @@ export const game = {
   clearLab(id: string) {
     if (!state.labs.includes(id)) set({ ...state, labs: [...state.labs, id] })
   },
+  /** A mock exam ended: keep the score, and put the misses in the review deck. */
+  recordExam(rec: ExamRecord, missed: string[]) {
+    const review = { ...state.review }
+    for (const k of missed) review[k] = { box: 0, due: today(), misses: (review[k]?.misses ?? 0) + 1 }
+    set({ ...state, review, exams: mergeExams(state.exams, [rec]) })
+  },
   setArcadeBest(score: number) {
     if (score > state.arcadeBest) set({ ...state, arcadeBest: score })
   },
@@ -308,6 +327,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     runBest: Math.max(a.runBest ?? 0, b.runBest ?? 0),
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
     builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
+    exams: mergeExams(a.exams ?? [], b.exams ?? []),
     review: mergeReview(a.review ?? {}, b.review ?? {}),
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
@@ -315,6 +335,12 @@ export function mergeSaves(a: Save, b: Save): Save {
     hearts: heartsSrc.hearts,
     heartsAt: heartsSrc.heartsAt,
   }
+}
+
+/** Exams from both lists, one per finish time, oldest first, the newest MAX_EXAMS kept. */
+function mergeExams(a: ExamRecord[], b: ExamRecord[]) {
+  const byTime = new Map([...a, ...b].map((e) => [e.at, e]))
+  return [...byTime.values()].sort((x, y) => x.at - y.at).slice(-MAX_EXAMS)
 }
 
 /** Weak spots from both saves. A card on both keeps the weaker box, the earlier due date and the higher miss count. */

@@ -30,6 +30,7 @@ export function MapScreen({
   onLabs,
   onSandbox,
   onReview,
+  onExam,
 }: {
   onPlay: (a: MapAction) => void
   onReset: () => void
@@ -41,6 +42,7 @@ export function MapScreen({
   onLabs: () => void
   onSandbox: () => void
   onReview: () => void
+  onExam: () => void
 }) {
   const s = useGame()
   const noHearts = s.hearts <= 0
@@ -57,6 +59,9 @@ export function MapScreen({
           <h1 className="font-display text-2xl text-cyan glow-cyan anim-flicker">{t('CITY NETWORK MAP')}</h1>
           {s.callsign && <div className="mt-1 text-sm text-pink">{t('runner: {name}', { name: s.callsign })}</div>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button onClick={onExam} className="neon-btn border-2 border-cyan bg-cyan px-4 py-2 text-xs text-void">
+              ◎ {t('Mock Exam')}
+            </button>
             <button
               onClick={onReview}
               disabled={deckSize(s) === 0}

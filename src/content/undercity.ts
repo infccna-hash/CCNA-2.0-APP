@@ -751,7 +751,7 @@ export const undercity: District = {
         },
         {
           type: 'terminal',
-          prompt: 'Still on Linux, show the routing table so you can see the default gateway.',
+          prompt: 'On a Linux box, show the routing table so you can see the default gateway.',
           device: 'runner@linux:~$',
           accept: ['ip route', 'ip r', 'ip route show', 'ip r show'],
           explain: 'ip route shows "default via ..." which is the gateway.',

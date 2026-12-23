@@ -10,6 +10,8 @@ import { CableMatch } from './components/CableMatch'
 import { CableRun } from './components/CableRun'
 import { Codex } from './components/Codex'
 import { Review } from './components/Review'
+import { MockExam } from './components/MockExam'
+import { saveExam } from './game/exam'
 import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
 import { isDecision, labEntries } from './content/allLabs'
 import { sfx } from './game/sfx'
@@ -30,6 +32,7 @@ type Screen =
   | { name: 'cablerun' }
   | { name: 'codex' }
   | { name: 'review'; run: number }
+  | { name: 'exam' }
   | { name: 'labs' }
   | { name: 'sandbox' }
   | { name: 'lab'; labId: string; run: number }
@@ -91,7 +94,10 @@ export default function App() {
             })
           }
         }}
-        onReset={() => game.reset()}
+        onReset={() => {
+          game.reset()
+          saveExam(null)
+        }}
         onTransfer={() => setScreen({ name: 'transfer' })}
         onArcade={() => setScreen({ name: 'arcade' })}
         onCables={() => setScreen({ name: 'cables' })}
@@ -101,6 +107,7 @@ export default function App() {
           setRun((r) => r + 1)
           setScreen({ name: 'review', run })
         }}
+        onExam={() => setScreen({ name: 'exam' })}
         onLabs={() => setScreen({ name: 'labs' })}
         onSandbox={() => setScreen({ name: 'sandbox' })}
       />
@@ -125,6 +132,16 @@ export default function App() {
             extra: t('{right} of {total} remembered first try', { right, total }),
             then: MAP,
           })
+        }}
+      />
+    )
+  } else if (screen.name === 'exam') {
+    view = (
+      <MockExam
+        onBack={() => setScreen(MAP)}
+        onPractice={(lessonId) => {
+          setRun((r) => r + 1)
+          setScreen({ name: 'lesson', lessonId, practice: true, run })
         }}
       />
     )

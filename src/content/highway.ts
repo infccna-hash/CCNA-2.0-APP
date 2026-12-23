@@ -56,7 +56,7 @@ export const highway: District = {
         },
         {
           type: 'mcq',
-          prompt: 'Same route. What is 10.0.12.2?',
+          prompt: 'In "O 10.2.0.0/16 [110/3] via 10.0.12.2", what is 10.0.12.2?',
           options: ['The next-hop router', 'The destination host', 'The router\'s own address', 'The DNS server'],
           answer: 0,
           explain: '"via" names the next hop: the neighbor the packet is handed to.',
@@ -120,7 +120,7 @@ export const highway: District = {
         },
         {
           type: 'mcq',
-          prompt: 'Same table. Which route carries a packet to 10.1.5.5?',
+          prompt: 'Routes 10.0.0.0/8, 10.1.0.0/16 and 10.1.1.0/24 all exist. Which one carries a packet to 10.1.5.5?',
           options: ['10.1.0.0/16', '10.1.1.0/24', '10.0.0.0/8', '0.0.0.0/0'],
           answer: 0,
           explain: '10.1.5.5 is not inside 10.1.1.0/24, so the next most specific match is the /16.',
@@ -684,7 +684,7 @@ export const highway: District = {
         },
         {
           type: 'mcq',
-          prompt: 'Same story, but with VRRP and default settings. Who ends up Master?',
+          prompt: 'VRRP with default settings: R1 (priority 110) was Master, failed, and came back. R2 (100) took over meanwhile. Who ends up Master?',
           options: ['R1, because VRRP preempts by default', 'R2 stays Master', 'Neither', 'Both'],
           answer: 0,
           explain: 'VRRP preemption is on by default, so the higher-priority R1 takes Master back.',

@@ -1,7 +1,7 @@
 import { dirOf, isRtl, t } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Challenge } from '../game/types'
-import { matchesCommand, norm } from '../game/cli'
+import { acceptsTyped, isIos, norm } from '../game/cli'
 import { sfx } from '../game/sfx'
 
 export interface ChallengeProps<T extends Challenge = Challenge> {
@@ -217,8 +217,9 @@ function Match({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { type: 
 
 // ---------- Terminal ----------
 /** Title bar that matches the prompt: a Cisco console, a Windows shell or a Linux terminal. */
-function windowTitle(device: string) {
-  if (/router|switch/i.test(device)) return `NEON-GRID-${device.match(/router|switch/i)![0].toUpperCase().slice(0, 1)}1 · console`
+export function windowTitle(device: string) {
+  if (/^(router|switch)/i.test(device)) return `NEON-GRID-${device[0].toUpperCase()}1 · console`
+  if (isIos(device)) return `${device.match(/^[\w-]+/)![0]} · console`
   if (/^[a-z]:\\/i.test(device)) return 'NEON-GRID-PC · Command Prompt'
   const host = device.match(/@([\w-]+)/)?.[1]
   return host ? `${host} · terminal` : 'NEON-GRID-PC · terminal'
@@ -230,9 +231,7 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
   useEffect(() => ref.current?.focus(), [])
   const submit = () => {
     if (!val.trim() || locked) return
-    // Only Cisco IOS takes shortened keywords; PC shells need the full command.
-    const ios = /router|switch/i.test(c.device)
-    onDone(c.accept.some((a) => (ios ? matchesCommand(val, a) : norm(a) === norm(val))))
+    onDone(acceptsTyped(c.device, c.accept, val))
   }
   return (
     <Body footer={<CheckButton disabled={!val.trim() || locked} onClick={submit} label={t('Enter')} />}>
@@ -260,7 +259,7 @@ function Terminal({ c, locked, onDone }: ChallengeProps<Extract<Challenge, { typ
           />
         </form>
       </div>
-      {/router|switch/i.test(c.device) && (
+      {isIos(c.device) && (
         <p className="mt-3 text-sm text-white/40">{t('Shorten keywords like a real router: "sh ip int b" and "conf t" work.')}</p>
       )}
     </Body>
