@@ -387,3 +387,15 @@ test('static routes refuse a next hop of 0.0.0.0 or the router itself', () => {
   assert.equal(b.cli('R1', 'ip route 10.9.9.0 255.255.255.0 172.16.0.1').trim(), '') // recursive next hops are legal, like IOS
   assert.deepEqual(b.sb.devices.find((d) => d.name === 'R1')!.routes.length, 1)
 })
+
+test('global commands work from a sub-mode and leave it, as on IOS', () => {
+  const b = bench([['R1', 'router']], [])
+  b.cli('R1', 'conf t', 'int g0/0', 'ip address 10.0.0.1 255.255.255.0', 'router ospf 1')
+  assert.match(b.cli('R1', 'network 10.0.0.0 0.0.0.255 area 0', 'do show run'), /network 10\.0\.0\.0 0\.0\.0\.255 area 0/)
+  // After a global command the prompt is back in global config, so an interface command is refused.
+  assert.match(b.cli('R1', 'int g0/0', 'ip route 0.0.0.0 0.0.0.0 10.0.0.2', 'no shutdown'), /another mode \(you are in R1\(config\)#\)/)
+  assert.equal(b.sb.devices[0].routes.length, 1)
+  // A half-typed command is still incomplete, and nonsense is still invalid.
+  assert.match(b.cli('R1', 'int g0/0', 'ip address 10.0.0.1'), /% Incomplete command/)
+  assert.match(b.cli('R1', 'int g0/0', 'flurb'), /% Invalid input detected/)
+})

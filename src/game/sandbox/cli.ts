@@ -977,14 +977,19 @@ export function run(sb0: Sandbox, devId: string, mode0: Mode, raw: string): CliR
       out: [],
     }
 
-  const cands = CMDS.filter((k) => k.modes.includes(mode.m) && k.kinds.includes(d.kind))
   const hits: { k: Cmd; a: Arg[] }[] = []
   let incomplete = false
-  for (const k of cands) {
-    const r = matchPat(toks, k.pat, d)
-    if (r === 'incomplete') incomplete = true
-    else if (r) hits.push({ k, a: r })
+  const tryMode = (m: Mode['m']) => {
+    for (const k of CMDS.filter((k) => k.modes.includes(m) && k.kinds.includes(d.kind))) {
+      const r = matchPat(toks, k.pat, d)
+      if (r === 'incomplete') incomplete = true
+      else if (r) hits.push({ k, a: r })
+    }
   }
+  tryMode(mode.m)
+  // Like IOS, a sub-mode also takes global commands, and typing one leaves the sub-mode.
+  const viaGlobal = !hits.length && mode.m !== 'exec' && mode.m !== 'config'
+  if (viaGlobal) tryMode('config')
   // A literal keyword beats a value slot ("allowed vlan add 20" is not "allowed vlan <list>").
   const best =
     hits.length > 1
@@ -1013,5 +1018,5 @@ export function run(sb0: Sandbox, devId: string, mode0: Mode, raw: string): CliR
   }
   c.mode = mode0.m === 'exec' || mode.m !== 'exec' ? mode0 : mode
   const next = best[0].k.run(c, best[0].a)
-  return { sb, mode: next ?? mode0, out: c.out, anim: c.anim }
+  return { sb, mode: next ?? (viaGlobal ? { m: 'config' } : mode0), out: c.out, anim: c.anim }
 }

@@ -2,6 +2,7 @@ import { dirOf, t, tn } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allLessons, districts } from '../content'
 import { isDecision, labEntries } from '../content/allLabs'
+import { incidents } from '../content/incidents'
 import { type ConsoleState, type FixState, isIos, promptFor, runLine } from '../game/labsim'
 import type { DecisionLab, Lab, LabDevice } from '../game/types'
 import { scramble } from './Challenges'
@@ -17,7 +18,7 @@ const colorOf = (districtId: string) => districts.find((d) => d.id === districtI
 export const labXp = (first: boolean, hints: number) => (first ? Math.max(10, 25 - hints * 5) : 5)
 
 /** The list of troubleshooting labs, grouped by district. */
-export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: string) => void }) {
+export function LabList({ onBack, onOpen, onIncidents }: { onBack: () => void; onOpen: (id: string) => void; onIncidents: () => void }) {
   const s = useGame()
   const done = labEntries.filter((l) => s.labs.includes(l.id)).length
   return (
@@ -33,6 +34,15 @@ export function LabList({ onBack, onOpen }: { onBack: () => void; onOpen: (id: s
           <p className="text-sm text-white/60">{t('Something in the city is broken. Find the fault from the consoles, fix it, prove it with a test.')}</p>
         </div>
       </div>
+      <button onClick={onIncidents} className="chip mb-5 border-ember text-start">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-display text-sm text-ember">⚠ {t('Blackout Runs')}</span>
+          <span className="shrink-0 text-xs text-white/60">
+            {t('{done}/{total} restored', { done: incidents.filter((i) => i.id in s.incidents).length, total: incidents.length })}
+          </span>
+        </div>
+        <div className="mt-1 text-xs text-white/60">{t('Harder labs: 2 to 4 random faults at once, and a clock.')}</div>
+      </button>
       <div className="grid gap-5 pb-10">
         {districts
           .filter((d) => labEntries.some((l) => l.district === d.id))

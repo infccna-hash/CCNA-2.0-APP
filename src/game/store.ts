@@ -27,6 +27,7 @@ export interface Save {
   review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
   builds: string[] // free-build sandbox goals cleared
   exams: ExamRecord[] // finished mock exams, oldest first
+  incidents: Record<string, number> // blackout runs won: best time in seconds
 }
 
 /** One finished mock exam. Kept small, because it travels in transfer codes. */
@@ -84,6 +85,7 @@ export const fresh = (): Save => ({
   review: {},
   builds: [],
   exams: [],
+  incidents: {},
 })
 
 function load(): Save {
@@ -258,6 +260,12 @@ export const game = {
     for (const k of missed) review[k] = { box: 0, due: today(), misses: (review[k]?.misses ?? 0) + 1 }
     set({ ...state, review, exams: mergeExams(state.exams, [rec]) })
   },
+  /** A blackout run was won. Keeps the fastest time; returns true on the first win. */
+  clearIncident(id: string, seconds: number) {
+    const prev = state.incidents[id]
+    if (prev === undefined || seconds < prev) set({ ...state, incidents: { ...state.incidents, [id]: seconds } })
+    return prev === undefined
+  },
   setArcadeBest(score: number) {
     if (score > state.arcadeBest) set({ ...state, arcadeBest: score })
   },
@@ -334,6 +342,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
     builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
     exams: mergeExams(a.exams ?? [], b.exams ?? []),
+    incidents: mergeTimes(a.incidents ?? {}, b.incidents ?? {}),
     review: mergeReview(a.review ?? {}, b.review ?? {}),
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
@@ -352,6 +361,13 @@ function mergeExams(a: ExamRecord[], b: ExamRecord[]) {
 function mergeBest(a: Record<string, number>, b: Record<string, number>) {
   const out = { ...a }
   for (const [id, n] of Object.entries(b)) out[id] = Math.max(out[id] ?? 0, n)
+  return out
+}
+
+/** Best times from both saves: the faster one wins. */
+function mergeTimes(a: Record<string, number>, b: Record<string, number>) {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) out[k] = Math.min(out[k] ?? v, v)
   return out
 }
 

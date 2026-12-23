@@ -14,7 +14,10 @@ import { Review } from './components/Review'
 import { MockExam } from './components/MockExam'
 import { saveExam } from './game/exam'
 import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
+import { IncidentList, IncidentPlayer } from './components/Incidents'
 import { isDecision, labEntries } from './content/allLabs'
+import { incidents } from './content/incidents'
+import { clock, incidentXp } from './game/incident'
 import { sfx } from './game/sfx'
 import { useEffect } from 'react'
 import { BossBattle } from './components/BossBattle'
@@ -37,6 +40,8 @@ type Screen =
   | { name: 'exam' }
   | { name: 'labs' }
   | { name: 'sandbox' }
+  | { name: 'incidents' }
+  | { name: 'incident'; id: string; run: number }
   | { name: 'lab'; labId: string; run: number }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
@@ -154,6 +159,7 @@ export default function App() {
     view = (
       <LabList
         onBack={() => setScreen(MAP)}
+        onIncidents={() => setScreen({ name: 'incidents' })}
         onOpen={(labId) => {
           setRun((r) => r + 1)
           setScreen({ name: 'lab', labId, run })
@@ -197,6 +203,47 @@ export default function App() {
     ) : (
       <LabPlayer key={screen.run} lab={lab} onExit={() => setScreen(LABS)} onWin={win} />
     )
+  } else if (screen.name === 'incidents' || screen.name === 'incident') {
+    const LIST: Screen = { name: 'incidents' }
+    const open = (id: string) => {
+      setRun((r) => r + 1)
+      setScreen({ name: 'incident', id, run: run + 1 })
+    }
+    const inc = screen.name === 'incident' ? incidents.find((i) => i.id === screen.id)! : null
+    view =
+      inc && screen.name === 'incident' ? (
+        <IncidentPlayer
+          key={screen.run}
+          inc={inc}
+          onExit={() => setScreen(LIST)}
+          onRetry={() => open(inc.id)}
+          onWin={(usedMs, hints) => {
+            const seconds = Math.ceil(usedMs / 1000)
+            const best = save.incidents[inc.id]
+            const xp = incidentXp(inc, best === undefined, usedMs, hints)
+            game.clearIncident(inc.id, seconds)
+            const res = game.finish({ xp, accuracy: 0 })
+            game.track('labs')
+            setScreen({
+              name: 'result',
+              title: t('{title} restored', { title: inc.title }),
+              xp,
+              accuracy: 100,
+              hints,
+              streak: res.streak,
+              streakBefore: res.streakBefore,
+              rankUp: res.rankUp,
+              extra: t(best !== undefined && seconds < best ? '{n} faults fixed in {time}, your best time yet' : '{n} faults fixed in {time}', {
+                n: inc.draw,
+                time: clock(seconds * 1000),
+              }),
+              then: LIST,
+            })
+          }}
+        />
+      ) : (
+        <IncidentList onBack={() => setScreen({ name: 'labs' })} onOpen={open} />
+      )
   } else if (screen.name === 'sandbox') {
     view = <Sandbox onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'arcade') {
@@ -303,6 +350,8 @@ export default function App() {
           ? `review-${screen.run}`
           : screen.name === 'lab'
           ? `lab-${screen.run}`
+          : screen.name === 'incident'
+          ? `incident-${screen.run}`
           : screen.name === 'story'
           ? `story-${screen.panels[0]?.text}`
           : screen.name

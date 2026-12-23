@@ -20,7 +20,7 @@ import { ink } from '../game/theme'
 const KEY = 'neon-grid-sandbox-v1'
 const W = 100
 const H = 70
-const HOP_MS = 230
+export const HOP_MS = 230
 const COLOR = 'var(--color-acid)'
 
 function loadNet(): Net {
@@ -54,7 +54,7 @@ function freeSpot(sb: Net, kind: Kind) {
 }
 
 type Tool = 'move' | 'cable' | 'delete'
-interface Term {
+export interface Term {
   mode: Mode
   lines: (Line | { text: string; tone: 'cmd' })[]
 }
@@ -343,7 +343,7 @@ function Goal(p: { n: number; title: string; brief: string; hint: string; xp: nu
 }
 
 // ---------- Canvas ----------
-function Canvas({
+export function Canvas({
   sb,
   sel,
   tool,
@@ -425,9 +425,12 @@ function Canvas({
           return <circle cx={p.x} cy={p.y} r="0.9" fill={physUp(sb, d, port) ? 'var(--color-acid)' : 'var(--color-ember)'} />
         }
         const label = (d: Device, port: string) => {
-          const p = along(d, 7.5, Math.abs(uy) > 0.9 ? 5 : 2.4)
+          // A cable leaving downward starts past the device's name, which sits right under the icon.
+          const down = d === a ? uy : -uy
+          const upright = Math.abs(uy) > 0.9
+          const p = along(d, down > 0.5 ? 12 : 7.5, upright ? 1.5 : 2.4)
           return (
-            <text x={p.x} y={p.y + 0.7} fontSize="2.1" fill={ink(53)} textAnchor={Math.abs(uy) > 0.9 ? 'start' : 'middle'} fontFamily="monospace">
+            <text x={p.x} y={p.y + 0.7} fontSize="2.1" fill={ink(53)} textAnchor={upright ? (uy > 0 ? 'end' : 'start') : 'middle'} fontFamily="monospace">
               {prettyIf(port, true)}
             </text>
           )
@@ -528,8 +531,8 @@ const TONE: Record<string, string> = {
 }
 
 /** Starter commands for the current mode, so a phone keyboard has less to type. */
-function chipsFor(d: Device, mode: Mode): string[] {
-  if (d.kind === 'pc') return ['ip 192.168.1.10 255.255.255.0 192.168.1.1', 'ipconfig', 'ping ', 'tracert ']
+function chipsFor(d: Device, mode: Mode, lab?: boolean): string[] {
+  if (d.kind === 'pc') return [lab ? 'ip ' : 'ip 192.168.1.10 255.255.255.0 192.168.1.1', 'ipconfig', 'ping ', 'tracert ']
   switch (mode.m) {
     case 'exec':
       return d.kind === 'router'
@@ -552,7 +555,8 @@ function chipsFor(d: Device, mode: Mode): string[] {
   }
 }
 
-function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSend: (raw: string) => void }) {
+/** lab: the network is already configured, so skip the from-scratch tips. */
+export function SbConsole({ device, term, onSend, lab }: { device: Device; term: Term; onSend: (raw: string) => void; lab?: boolean }) {
   const [val, setVal] = useState('')
   const [hist, setHist] = useState<string[]>([])
   const [hi, setHi] = useState(-1)
@@ -573,9 +577,11 @@ function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSen
       <div ref={box} className="h-56 overflow-y-auto px-3 py-2" onClick={() => input.current?.focus()}>
         {term.lines.length === 0 && (
           <div className="text-acid/40">
-            {ios
-              ? `${t('Connected to {device}. You are in privileged EXEC: conf t to configure.', { device: device.name })}${device.kind === 'router' ? ` ${t('Router ports start shut down.')}` : ''}`
-              : t('{device} has no address yet. Try: {cmd}', { device: device.name, cmd: 'ip 192.168.1.10 255.255.255.0 192.168.1.1' })}
+            {lab
+              ? t(ios ? 'Connected to {device}. Start with a show command.' : 'Connected to {device}. Try ipconfig or a ping.', { device: device.name })
+              : ios
+                ? `${t('Connected to {device}. You are in privileged EXEC: conf t to configure.', { device: device.name })}${device.kind === 'router' ? ` ${t('Router ports start shut down.')}` : ''}`
+                : t('{device} has no address yet. Try: {cmd}', { device: device.name, cmd: 'ip 192.168.1.10 255.255.255.0 192.168.1.1' })}
           </div>
         )}
         {term.lines.map((l, i) => (
@@ -630,7 +636,7 @@ function SbConsole({ device, term, onSend }: { device: Device; term: Term; onSen
         </button>
       </form>
       <div className="flex flex-wrap gap-1.5 border-t border-acid/20 px-3 py-2">
-        {chipsFor(device, term.mode).map((c) => (
+        {chipsFor(device, term.mode, lab).map((c) => (
           <button
             key={c}
             type="button"
