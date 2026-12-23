@@ -19,6 +19,7 @@ export interface Save {
   muted: boolean // sound only; vibration follows the device's reduce-motion setting
   arcadeBest: number
   cableBest: number // Cable Match: most pairs in one run
+  runBest: number // Cable Run: most links cabled right in one run
   daily: Daily
   labs: string[] // troubleshooting labs cleared
   review: Record<string, Card> // weak spots: missed questions, keyed lessonId#index
@@ -62,6 +63,7 @@ export const fresh = (): Save => ({
   muted: false,
   arcadeBest: 0,
   cableBest: 0,
+  runBest: 0,
   daily: { date: '', progress: {}, claimed: [] },
   labs: [],
   review: {},
@@ -240,6 +242,9 @@ export const game = {
   setCableBest(score: number) {
     if (score > state.cableBest) set({ ...state, cableBest: score })
   },
+  setRunBest(score: number) {
+    if (score > state.runBest) set({ ...state, runBest: score })
+  },
   reset() {
     set(fresh())
   },
@@ -299,6 +304,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     muted: a.muted, // the device you are on keeps its own sound setting
     arcadeBest: Math.max(a.arcadeBest ?? 0, b.arcadeBest ?? 0),
     cableBest: Math.max(a.cableBest ?? 0, b.cableBest ?? 0),
+    runBest: Math.max(a.runBest ?? 0, b.runBest ?? 0),
     labs: [...new Set([...(a.labs ?? []), ...(b.labs ?? [])])],
     builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
     review: mergeReview(a.review ?? {}, b.review ?? {}),

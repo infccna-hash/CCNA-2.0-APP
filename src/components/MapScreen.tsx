@@ -20,6 +20,7 @@ export function MapScreen({
   onTransfer,
   onArcade,
   onCables,
+  onCableRun,
   onCodex,
   onLabs,
   onSandbox,
@@ -30,6 +31,7 @@ export function MapScreen({
   onTransfer: () => void
   onArcade: () => void
   onCables: () => void
+  onCableRun: () => void
   onCodex: () => void
   onLabs: () => void
   onSandbox: () => void
@@ -86,6 +88,9 @@ export function MapScreen({
             </button>
             <button onClick={onCables} className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt">
               ⇄ Cable Match
+            </button>
+            <button onClick={onCableRun} className="neon-btn border-2 border-acid bg-acid/10 px-4 py-2 text-xs text-acid">
+              ⌇ Cable Run
             </button>
             <button onClick={onTransfer} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
               ⇅ Move progress

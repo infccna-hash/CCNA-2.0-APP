@@ -8,7 +8,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 
 - Opening story, callsign, and comic-style cutscenes with Mara, Byte the drone, and NULL
 - City map with a Duolingo-style path. All 5 acts are playable; each district opens after the previous boss falls
-- 9 missions covering all 7 objectives of CCNA domain 1.0: OSI and TCP/IP, cables and interfaces, IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
+- 11 Undercity missions covering all 7 objectives of CCNA domain 1.0: network devices (routers, switches, firewalls and NGFWs, clients and servers), OSI and TCP/IP, cables and interfaces, pins and cable types with Auto MDI-X off plus fiber reach, IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
 - 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands, keywords can be shortened like on a real router), Subnet sprint (timed)
 - XP and ranks, Uplink streak, firewall hearts that recharge, practice runs, wrong answers that come back at the end of a mission
 - Boss battle against the Blackout Bot: 14 questions, 12 hits to win, 3 shields (the third miss ends the fight)
@@ -22,6 +22,7 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 - Sound: synthesized WebAudio effects (no audio files), with its own mute button saved in progress
 - Subnet Arcade: 60-second run of generated subnetting questions (hosts, masks, network and broadcast addresses, prefixes, subnet counts), best score saved; unlocks after Subnet Sprint
 - Cable Match: 60-second tap-to-pair drill for the four copper Ethernet standards (speed, common name, IEEE standard, informal name), with a memory trick for the 802.3 letters. A wrong pair costs 3 seconds and shows the right one; the end screen lists what you mixed up. Open from the start, best score saved
+- Cable Run: 12 links per run (PC, server, router, firewall, switch; 2 m to 30 km). Auto MDI-X is off, so pick straight-through, crossover, multimode or single-mode fiber. Each answer explains the choice and draws the pin map (TX 1-2 vs 3-6). Open from the start, best score saved
 - Weak spots: every question you miss in a mission or boss fight goes into a review deck and comes back on a spaced schedule (same day, then 1, 3, 7, 16 and 35 days) until it graduates. Shows memory strength per box and your weakest missions; due count badge on the map; carried across devices by transfer codes.
 - Daily quests: three goals a day with XP rewards, picked from the date and stored on the device
 - The Codex: every CCNA 200-301 v2.0 topic as an expandable tree (7 branches, 54 topics including AI & operations). Tap one to open it: what it does, ports and numbers, an animated message-flow diagram, the IOS commands and the mission that trains it. Searchable; the counter only counts real topics.
@@ -45,4 +46,4 @@ Missions are plain data in `src/content/`. Each district follows one domain of t
 
 ## Tests
 
-`npm test` runs the Node test runner over `tests/` (via jiti, with an in-memory localStorage): the spaced-repetition schedule and merge, transfer codes and save merging, IOS command matching, daily quest picking across 3 years of dates, the Cable Match table and boards, content and Codex integrity, every lab (show commands, the fix in full and abbreviated form, alternatives and traps), and the Free Build network (VLAN isolation, trunk allowed lists, router-on-a-stick, static routes and return paths, OSPF area matching and AD, SVI management, console errors). CI runs it before every deploy.
+`npm test` runs the Node test runner over `tests/` (via jiti, with an in-memory localStorage): the spaced-repetition schedule and merge, transfer codes and save merging, IOS command matching, daily quest picking across 3 years of dates, the Cable Match table and boards, Cable Run answers (copper by device kind, fiber by distance, the Day 2 lab key), content and Codex integrity, every lab (show commands, the fix in full and abbreviated form, alternatives and traps), and the Free Build network (VLAN isolation, trunk allowed lists, router-on-a-stick, static routes and return paths, OSPF area matching and AD, SVI management, console errors). CI runs it before every deploy.

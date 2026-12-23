@@ -1,4 +1,5 @@
 import type { District } from '../game/types'
+import { devicesLesson, pinsLesson } from './undercity-basics'
 
 // Act 1: Undercity. CCNA 200-301 v2.0, domain 1.0 Network Infrastructure and Connectivity (25%).
 export const undercity: District = {
@@ -10,6 +11,7 @@ export const undercity: District = {
   color: '#00f0ff',
   available: true,
   lessons: [
+    devicesLesson,
     {
       id: 'u1-models',
       title: 'Layer Cake',
@@ -187,9 +189,10 @@ export const undercity: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Links green. You plug cables like a pro. A pro who still needs me.' },
-        { speaker: 'mara', text: 'The lights are on, but nobody knows their address. Fix the addressing.' },
+        { speaker: 'mara', text: 'Not so fast. NULL switched off Auto MDI-X. Every cable has to be the right one now.' },
       ],
     },
+    pinsLesson,
     {
       id: 'u3-ipv4',
       title: 'Address Lost',
