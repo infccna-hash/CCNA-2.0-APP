@@ -1,4 +1,5 @@
 import type { District } from '../game/types'
+import { dtpLesson, switchingLesson } from './core-skills'
 
 // Act 2: Market District. CCNA 200-301 v2.0, domain 2.0 Switching and Network Access (25%).
 // Objective coverage: 2.1.a-d, 2.2.a-e, 2.3, 2.4, 2.5.a-d.
@@ -11,6 +12,7 @@ export const market: District = {
   color: '#ff2bd6',
   available: true,
   lessons: [
+    switchingLesson,
     {
       id: 'm1-vlans',
       title: 'Neon Stalls',
@@ -181,9 +183,10 @@ export const market: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Freight tagged and checked. The Hoppers are stuck in VLAN 999. Nobody lives there.' },
-        { speaker: 'mara', text: 'Now the stall owners: phones, access points, servers. Each one wants something different from its port.' },
+        { speaker: 'mara', text: 'Tags work. But some switches here still make trunk deals on their own. Stop that.' },
       ],
     },
+    dtpLesson,
     {
       id: 'm3-edge',
       title: 'Plug and Pray',

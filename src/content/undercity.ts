@@ -1,5 +1,6 @@
 import type { District } from '../game/types'
 import { devicesLesson, pinsLesson } from './undercity-basics'
+import { cliLesson, vlsmLesson } from './core-skills'
 
 // Act 1: Undercity. CCNA 200-301 v2.0, domain 1.0 Network Infrastructure and Connectivity (25%).
 export const undercity: District = {
@@ -193,6 +194,7 @@ export const undercity: District = {
       ],
     },
     pinsLesson,
+    cliLesson,
     {
       id: 'u3-ipv4',
       title: 'Address Lost',
@@ -352,9 +354,10 @@ export const undercity: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Your brain did binary. I almost felt something.' },
-        { speaker: 'mara', text: 'NULL is hiding in the new protocol space. IPv6. Follow it.' },
+        { speaker: 'mara', text: 'Equal slices waste space. Next, cut each subnet to fit.' },
       ],
     },
+    vlsmLesson,
     {
       id: 'u5-ipv6',
       title: 'Hex Tunnels',

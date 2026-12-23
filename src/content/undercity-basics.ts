@@ -199,6 +199,6 @@ export const pinsLesson: Lesson = {
   ],
   outro: [
     { speaker: 'byte', text: 'Send meets receive. Every link green. Try Cable Run on the map for more reps.' },
-    { speaker: 'mara', text: 'Lights on, nobody knows their address. Fix the addressing.' },
+    { speaker: 'mara', text: 'Every link is up. Now learn to talk to the routers on the other end.' },
   ],
 }

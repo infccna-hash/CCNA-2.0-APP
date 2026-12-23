@@ -1,4 +1,5 @@
 import type { District } from '../game/types'
+import { packetLesson } from './core-skills'
 
 // Act 3: Highway Nexus. CCNA 200-301 v2.0, domain 3.0 IP Routing (20%).
 // Objective coverage: 3.1, 3.2.a-d, 3.3.a-d, 3.4.
@@ -177,9 +178,10 @@ export const highway: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Fast lane found. Traffic flows. NULL\'s jam dissolved into a sulk.' },
-        { speaker: 'mara', text: 'Where there is no map yet, we draw the roads by hand. Static routes.' },
+        { speaker: 'mara', text: 'Before you draw roads, ride one packet end to end.' },
       ],
     },
+    packetLesson,
     {
       id: 'h3-static',
       title: 'Hand-Drawn Roads',
