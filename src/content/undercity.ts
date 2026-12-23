@@ -1,6 +1,7 @@
 import type { District } from '../game/types'
 import { devicesLesson, pinsLesson } from './undercity-basics'
 import { cliLesson, vlsmLesson } from './core-skills'
+import { architectureLesson, wlanSecLesson } from './more-skills'
 
 // Act 1: Undercity. CCNA 200-301 v2.0, domain 1.0 Network Infrastructure and Connectivity (25%).
 export const undercity: District = {
@@ -617,9 +618,10 @@ export const undercity: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Airwaves secured. NULL\'s jammers are just making static now. Like your jokes.' },
-        { speaker: 'mara', text: 'NULL is hiding inside our servers, in machines that do not physically exist. Virtual ones.' },
+        { speaker: 'mara', text: 'Open radios are not enough. NULL is listening. Lock the air down.' },
       ],
     },
+    wlanSecLesson,
     {
       id: 'u8-virtual',
       title: 'Ghost Machines',
@@ -712,9 +714,10 @@ export const undercity: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Found NULL\'s VM. Deleted it. It had a lot of opinions in its logs.' },
-        { speaker: 'mara', text: 'Last check before the power node: our runners\' own laptops. If their settings are wrong, nothing works.' },
+        { speaker: 'mara', text: 'VMs are only one piece. Step back and plan the whole grid.' },
       ],
     },
+    architectureLesson,
     {
       id: 'u9-clients',
       title: 'Field Check',

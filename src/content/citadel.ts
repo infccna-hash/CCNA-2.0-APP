@@ -1,4 +1,5 @@
 import type { District } from '../game/types'
+import { ntpLesson, qosLesson, securityLesson } from './more-skills'
 
 // Act 4: Citadel. CCNA 200-301 v2.0, domain 4.0 Network Services and Security (20%).
 // Objective coverage: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7.a-e.
@@ -11,6 +12,7 @@ export const citadel: District = {
   color: '#39ff88',
   available: true,
   lessons: [
+    securityLesson,
     {
       id: 'c1-access',
       title: 'Gatekeeper',
@@ -441,9 +443,11 @@ export const citadel: District = {
       ],
       outro: [
         { speaker: 'byte', text: 'Names resolve. Mail flows. NULL changed its own PTR to "definitely-not-null". Sure.' },
-        { speaker: 'mara', text: 'Our outposts need to talk privately across NULL\'s internet. Build tunnels. IPsec.' },
+        { speaker: 'mara', text: 'Names resolve, but every tower disagrees on the time. Fix the clocks.' },
       ],
     },
+    ntpLesson,
+    qosLesson,
     {
       id: 'c6-vpn',
       title: 'Ghost Tunnels',

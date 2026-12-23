@@ -8,8 +8,8 @@ A cyberpunk game for learning the Cisco CCNA (200-301 v2.0). A rogue AI called N
 
 - Opening story, callsign, and comic-style cutscenes with Mara, Byte the drone, and NULL
 - City map with a Duolingo-style path. All 5 acts are playable; each district opens after the previous boss falls
-- 13 Undercity missions covering all 7 objectives of CCNA domain 1.0: network devices (routers, switches, firewalls and NGFWs, clients and servers), OSI and TCP/IP, cables and interfaces, pins and cable types with Auto MDI-X off plus fiber reach, the IOS CLI (modes, running vs startup config, enable secret), VLSM, IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
-- Core-skill missions in later acts: Ethernet switching and ARP and DTP/VTP (Market), the life of a packet across routers (Highway)
+- 15 Undercity missions covering all 7 objectives of CCNA domain 1.0: network devices (routers, switches, firewalls and NGFWs, clients and servers), OSI and TCP/IP, cables and interfaces, pins and cable types with Auto MDI-X off plus fiber reach, the IOS CLI (modes, running vs startup config, enable secret), VLSM, wireless security and WLC setup (802.1X roles, EAP methods, WPA2/WPA3, WLC ports and interfaces, WLAN QoS), LAN and WAN architectures (star and mesh, two and three tier, spine-leaf, SOHO, VPNs, multihoming), IPv4, subnetting, IPv6, DHCP, wireless principles, hypervisors/VMs/containers, client IP settings on Windows, macOS and Linux
+- Core-skill missions in later acts: Ethernet switching and ARP and DTP/VTP (Market), the life of a packet across routers (Highway), security concepts, NTP and QoS (Citadel)
 - 6 challenge types: Decrypt (multiple choice), Link match, Packet order, Fill the config, Terminal (type Cisco IOS commands, keywords can be shortened like on a real router), Subnet sprint (timed)
 - XP and ranks, Uplink streak, firewall hearts that recharge, practice runs, wrong answers that come back at the end of a mission
 - Boss battle against the Blackout Bot: 14 questions, 12 hits to win, 3 shields (the third miss ends the fight)
