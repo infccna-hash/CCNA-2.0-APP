@@ -5,6 +5,7 @@ import { game, useGame } from './game/store'
 import { Transfer } from './components/Transfer'
 import { FxLayer } from './components/Fx'
 import { Arcade } from './components/Arcade'
+import { CableMatch } from './components/CableMatch'
 import { Codex } from './components/Codex'
 import { Review } from './components/Review'
 import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
@@ -23,6 +24,7 @@ type Screen =
   | { name: 'map' }
   | { name: 'transfer' }
   | { name: 'arcade' }
+  | { name: 'cables' }
   | { name: 'codex' }
   | { name: 'review'; run: number }
   | { name: 'labs' }
@@ -88,6 +90,7 @@ export default function App() {
         onReset={() => game.reset()}
         onTransfer={() => setScreen({ name: 'transfer' })}
         onArcade={() => setScreen({ name: 'arcade' })}
+        onCables={() => setScreen({ name: 'cables' })}
         onCodex={() => setScreen({ name: 'codex' })}
         onReview={() => {
           setRun((r) => r + 1)
@@ -165,6 +168,8 @@ export default function App() {
     view = <Sandbox onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'arcade') {
     view = <Arcade onBack={() => setScreen(MAP)} />
+  } else if (screen.name === 'cables') {
+    view = <CableMatch onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'transfer') {
     view = <Transfer onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'lesson') {

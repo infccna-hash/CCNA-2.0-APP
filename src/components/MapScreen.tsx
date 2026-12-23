@@ -19,6 +19,7 @@ export function MapScreen({
   onReset,
   onTransfer,
   onArcade,
+  onCables,
   onCodex,
   onLabs,
   onSandbox,
@@ -28,6 +29,7 @@ export function MapScreen({
   onReset: () => void
   onTransfer: () => void
   onArcade: () => void
+  onCables: () => void
   onCodex: () => void
   onLabs: () => void
   onSandbox: () => void
@@ -81,6 +83,9 @@ export function MapScreen({
               className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt"
             >
               ◢ Subnet Arcade{s.completed['u4-subnet'] ? '' : ' (locked)'}
+            </button>
+            <button onClick={onCables} className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt">
+              ⇄ Cable Match
             </button>
             <button onClick={onTransfer} className="neon-btn border-2 border-edge bg-transparent px-4 py-2 text-xs text-white/70">
               ⇅ Move progress
