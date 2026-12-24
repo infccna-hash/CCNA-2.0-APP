@@ -53,7 +53,7 @@ export function Hud() {
           {s.hearts < MAX_HEARTS && <span className="ms-1 text-xs text-white/40">{t('+1 in {time}', { time: fmt(msToNextHeart(s)) })}</span>}
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-cyan">{s.xp} XP</span>
+          <bdi dir="ltr" className="text-cyan">{s.xp} XP</bdi>
           <button
             onClick={() => game.toggleMute()}
             className="grid h-8 w-8 place-items-center rounded-full border border-edge text-white/70"

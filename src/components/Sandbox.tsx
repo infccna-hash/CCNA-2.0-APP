@@ -576,7 +576,7 @@ export function SbConsole({ device, term, onSend, lab }: { device: Device; term:
       </div>
       <div ref={box} className="h-56 overflow-y-auto px-3 py-2" onClick={() => input.current?.focus()}>
         {term.lines.length === 0 && (
-          <div className="text-acid/40">
+          <div dir={isRtl() ? 'rtl' : 'ltr'} className="text-acid/40">
             {lab
               ? t(ios ? 'Connected to {device}. Start with a show command.' : 'Connected to {device}. Try ipconfig or a ping.', { device: device.name })
               : ios

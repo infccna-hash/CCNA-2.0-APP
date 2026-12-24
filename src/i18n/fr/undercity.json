@@ -652,5 +652,7 @@
  "THIS IS ONE DISTRICT. THE MARKET IS MINE. MY VLAN HOPPERS ARE WAITING.": "CE N'EST QU'UN DISTRICT. LE MARCHÉ EST À MOI. MES VLAN HOPPERS T'ATTENDENT.",
  "The Undercity is ours again. Rest up, runner. The Market District is next.": "Les Bas-Fonds sont de nouveau à nous. Repose-toi, runner. Le district du Marché est le prochain.",
  "DARKNESS SUITS YOU.": "L'OBSCURITÉ TE VA BIEN.",
- "We regroup. Replay a lesson, then hit it again.": "On se regroupe. Rejoue une leçon, puis frappe encore."
+ "We regroup. Replay a lesson, then hit it again.": "On se regroupe. Rejoue une leçon, puis frappe encore.",
+ "The WLC": "Le WLC",
+ "On a Linux box, show the routing table so you can see the default gateway.": "Sur une machine Linux, affiche la table de routage pour voir la passerelle par défaut."
 }

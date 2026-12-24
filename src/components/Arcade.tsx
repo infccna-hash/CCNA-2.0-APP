@@ -91,7 +91,7 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
       <div className="font-display text-7xl text-volt glow-volt">{shown}</div>
       {result.best && result.score > 0 && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       <p className="text-white/60">
-        +{result.xp} XP · {rank}
+        <bdi dir="ltr">+{result.xp} XP</bdi> · {rank}
       </p>
     </div>
   )

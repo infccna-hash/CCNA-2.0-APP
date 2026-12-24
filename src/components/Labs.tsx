@@ -1,4 +1,4 @@
-import { dirOf, t, tn } from '../i18n'
+import { dirOf, isRtl, t, tn } from '../i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allLessons, districts } from '../content'
 import { isDecision, labEntries } from '../content/allLabs'
@@ -407,7 +407,7 @@ function Console({ lab, device, term, onSend }: { lab: Lab; device: LabDevice; t
       </div>
       <div ref={box} className="h-56 overflow-y-auto px-3 py-2" onClick={() => input.current?.focus()}>
         {term.lines.length === 0 && (
-          <div className="text-acid/40">
+          <div dir={isRtl() ? 'rtl' : 'ltr'} className="text-acid/40">
             {lab.consoles[device.id] ? t('Connected to {device}. Start with a show command.', { device: device.name }) : t('No console access to {device}.', { device: device.name })}
           </div>
         )}

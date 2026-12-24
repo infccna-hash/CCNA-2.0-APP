@@ -116,7 +116,7 @@ function Over({ result, rank }: { result: { score: number; best: boolean; xp: nu
         <span className="text-3xl text-white/40">/{LINKS}</span>
       </div>
       <p className="text-white/60">
-        {t('links lit')} · +{result.xp} XP · {rank}
+        {t('links lit')} · <bdi dir="ltr">+{result.xp} XP</bdi> · {rank}
       </p>
       {result.best && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       {result.missed.length > 0 ? (

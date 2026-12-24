@@ -14,9 +14,6 @@ export type Entry = string | Partial<Record<Intl.LDMLPluralRule, string>>
 export type Dict = Record<string, Entry>
 type Params = Record<string, string | number>
 
-/** Off while French and Arabic are still being written: everyone gets English and the picker is hidden. */
-export const READY: boolean = false
-
 export const LANGS: { id: Lang; name: string }[] = [
   { id: 'en', name: 'English' },
   { id: 'fr', name: 'Français' },
@@ -40,7 +37,6 @@ export function setLanguage(l: Lang, d: Dict = {}) {
 
 /** The saved choice. A brand-new player gets the browser's language; an existing save stays in English until changed. */
 export function preferredLang(): Lang {
-  if (!READY) return 'en'
   const known = (l: string | null | undefined) => LANGS.find((x) => x.id === l)?.id
   try {
     const saved = known(localStorage.getItem(KEY))
@@ -88,10 +84,11 @@ function fill(text: string, params?: Params) {
 
 const show = (text: string) => (lang === 'ar' ? isolate(text) : text)
 
-/** Translate. {name} placeholders are filled from params. */
+/** Translate. {name} placeholders are filled from params. An entry with plural forms picks one by {n}. */
 export function t(en: string, params?: Params): string {
   const hit = dict[en]
-  return show(fill(typeof hit === 'string' ? hit : (hit?.other ?? en), params))
+  const text = typeof hit === 'object' && typeof params?.n === 'number' ? hit[new Intl.PluralRules(lang).select(params.n)] : undefined
+  return show(fill(text ?? (typeof hit === 'string' ? hit : (hit?.other ?? en)), params))
 }
 
 /** Translate a sentence with a count. The key is the "other" form; {n} is the count. */

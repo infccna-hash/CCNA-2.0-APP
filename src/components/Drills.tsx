@@ -140,7 +140,7 @@ function Over({ deck, result, rank }: { deck: Deck; result: RunResult & { best: 
     <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       <div className="font-display text-7xl text-volt glow-volt">{shown}</div>
       <p className="text-white/60">
-        {t('pairs matched')} · +{result.xp} XP · {rank}
+        {t('pairs matched')} · <bdi dir="ltr">+{result.xp} XP</bdi> · {rank}
       </p>
       {result.best && <p className="anim-combo font-display text-pink glow-pink">{t('NEW BEST')}</p>}
       {result.missed.length > 0 ? (

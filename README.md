@@ -49,6 +49,15 @@ npm run build:single  # one self-contained HTML file in dist-single/
 
 Missions are plain data in `src/content/`. Each district follows one domain of the CCNA exam topics. Copy `undercity.ts` to start a new district, then add it to `src/content/index.ts`.
 
+## Languages
+
+The game runs in English, Arabic and French: menus, story, missions, bosses, Codex, Field Labs, Speed Drills, mock exam and Blackout Runs. The picker is on the title screen and on the city map. Arabic is laid out right to left.
+
+- English is the source. Code calls `t('English text')`, or `tn(n, 'one', 'many')` for plurals, and content files stay in English.
+- Translations are in `src/i18n/ar/*.json` and `src/i18n/fr/*.json`, keyed by the English text. A missing entry shows in English.
+- After you add or change English text, `npm run i18n` counts what is missing and `npm run i18n -- list fr` (or `ar`) prints it.
+- IOS commands, console output, protocol names and terms such as trunk or root port stay in English on purpose, because the exam and real devices use them.
+
 ## Colours and light mode
 
 Both themes are token sets in `src/index.css`; `src/game/theme.ts` flips `data-theme` on the page. Use the token classes (`text-cyan`, `bg-panel`, `text-white/60`) or `var(--color-…)` in inline styles and SVG, never a raw hex, and a new screen works in both. For a see-through colour use `fade(color, percent)` or `ink(percent)`. `bg-black` marks a terminal, which stays dark.

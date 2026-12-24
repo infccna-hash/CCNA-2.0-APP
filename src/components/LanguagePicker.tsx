@@ -1,8 +1,7 @@
-import { LANGS, READY, chooseLang, getLang } from '../i18n'
+import { LANGS, chooseLang, getLang } from '../i18n'
 
 /** English, French or Arabic. Picking one reloads the page in that language; progress is untouched. */
 export function LanguagePicker({ className = '' }: { className?: string }) {
-  if (!READY) return null
   return (
     <div className={`flex justify-center gap-2 ${className}`} role="group" aria-label="Language">
       {LANGS.map((l) => {

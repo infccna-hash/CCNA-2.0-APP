@@ -48,7 +48,7 @@ export function Quests() {
                     }
                   }}
                 >
-                  +{q.xp} XP
+                  <bdi dir="ltr">+{q.xp} XP</bdi>
                 </button>
               ) : (
                 <span className="w-20 text-center text-xs text-white/50">

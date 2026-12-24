@@ -648,5 +648,7 @@
  "THIS IS ONE DISTRICT. THE MARKET IS MINE. MY VLAN HOPPERS ARE WAITING.": "هذا حيّ واحد فقط. السوق ملكي. وقافزو VLAN التابعون لي في انتظارك.",
  "The Undercity is ours again. Rest up, runner. The Market District is next.": "عاد العالم السفلي إلينا. استرح أيها العدّاء. حيّ السوق هو التالي.",
  "DARKNESS SUITS YOU.": "الظلام يليق بك.",
- "We regroup. Replay a lesson, then hit it again.": "نعيد ترتيب صفوفنا. أعد لعب درس، ثم اضربه مجددًا."
+ "We regroup. Replay a lesson, then hit it again.": "نعيد ترتيب صفوفنا. أعد لعب درس، ثم اضربه مجددًا.",
+ "The WLC": "وحدة التحكم WLC",
+ "On a Linux box, show the routing table so you can see the default gateway.": "على جهاز Linux، اعرض جدول التوجيه لترى البوابة الافتراضية."
 }

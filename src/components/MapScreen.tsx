@@ -250,7 +250,7 @@ function DistrictPath({
                   color: done ? 'var(--color-void)' : locked ? ink(20) : d.color,
                   boxShadow: locked ? '0 5px 0 var(--shade)' : `0 5px 0 var(--shade), 0 0 18px ${fade(d.color, 53)}`,
                 }}
-                aria-label={`${l.title}${done ? ' (cleared)' : locked ? ' (locked)' : ''}`}
+                aria-label={`${l.title}${done ? ` (${t('cleared')})` : locked ? ` (${t('LOCKED').toLowerCase()})` : ''}`}
               >
                 {locked ? '⌧' : l.icon}
                 {done && (s.completed[l.id]?.best ?? 0) === 100 && (
@@ -281,13 +281,13 @@ function DistrictPath({
                 opacity: allDone ? 1 : 0.4,
                 boxShadow: '0 6px 0 var(--shade)',
               }}
-              aria-label={`Boss: ${d.boss.name}`}
+              aria-label={`${t('BOSS')}: ${d.boss.name}`}
             >
               {restored ? <span className="font-display text-3xl" style={{ color: d.color }}>✓</span> : <NullFace size={56} />}
             </button>
             <span className="mt-1 text-xs text-ember">
               {t('BOSS')} · {d.boss.name}
-              {restored ? ' (defeated)' : ''}
+              {restored ? ` (${t('defeated')})` : ''}
             </span>
           </div>
         )}
