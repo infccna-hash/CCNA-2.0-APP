@@ -1,10 +1,10 @@
 // npm run i18n            counts what still needs a translation
 // npm run i18n -- list fr [area]   prints the English strings with no French (or "ar") entry yet
 //
-// Areas: ui, undercity, market, highway, citadel, aicore, codex, labs, incidents. Each has its own JSON file per language.
+// Areas: ui, undercity, market, highway, citadel, aicore, codex, labs, incidents, designs. Each has its own JSON file per language.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { mapCodex, mapDecision, mapDistrict, mapIncident, mapLab } from '../src/i18n/content'
+import { mapCodex, mapDecision, mapDesign, mapDistrict, mapIncident, mapLab } from '../src/i18n/content'
 
 const root = join(import.meta.dirname, '..')
 
@@ -38,6 +38,7 @@ export async function strings(): Promise<Record<string, string[]>> {
   const { codex } = await import('../src/content/codex')
   const { decisionLabs, labs } = await import('../src/content/allLabs')
   const { incidents } = await import('../src/content/incidents')
+  const { designs } = await import('../src/content/designs')
   const seen = new Set<string>()
   const collect = (run: (f: (s: string) => string) => void, skip = sameEverywhere) => {
     const out: string[] = []
@@ -56,6 +57,7 @@ export async function strings(): Promise<Record<string, string[]>> {
     codex: collect((f) => codex.forEach((n) => mapCodex(n, f))),
     labs: collect((f) => (labs.forEach((l) => mapLab(l, f)), decisionLabs.forEach((l) => mapDecision(l, f)))),
     incidents: collect((f) => incidents.forEach((i) => mapIncident(i, f))),
+    designs: collect((f) => designs.forEach((m) => mapDesign(m, f))),
   }
 }
 

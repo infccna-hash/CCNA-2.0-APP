@@ -15,6 +15,9 @@ import { MockExam } from './components/MockExam'
 import { saveExam } from './game/exam'
 import { DecisionPlayer, LabList, LabPlayer, labXp } from './components/Labs'
 import { IncidentList, IncidentPlayer } from './components/Incidents'
+import { DesignList, DesignPlayer } from './components/Designs'
+import { designs } from './content/designs'
+import { designXp, saveDraft } from './game/design'
 import { isDecision, labEntries } from './content/allLabs'
 import { incidents } from './content/incidents'
 import { clock, incidentXp } from './game/incident'
@@ -42,6 +45,8 @@ type Screen =
   | { name: 'sandbox' }
   | { name: 'incidents' }
   | { name: 'incident'; id: string; run: number }
+  | { name: 'designs' }
+  | { name: 'design'; id: string; run: number }
   | { name: 'lab'; labId: string; run: number }
   | { name: 'lesson'; lessonId: string; practice: boolean; run: number }
   | { name: 'boss'; districtId: string; run: number }
@@ -104,6 +109,7 @@ export default function App() {
         onReset={() => {
           game.reset()
           saveExam(null)
+          saveDraft()
         }}
         onTransfer={() => setScreen({ name: 'transfer' })}
         onArcade={() => setScreen({ name: 'arcade' })}
@@ -118,6 +124,7 @@ export default function App() {
         onExam={() => setScreen({ name: 'exam' })}
         onLabs={() => setScreen({ name: 'labs' })}
         onSandbox={() => setScreen({ name: 'sandbox' })}
+        onDesigns={() => setScreen({ name: 'designs' })}
       />
     )
   } else if (screen.name === 'review') {
@@ -244,6 +251,44 @@ export default function App() {
       ) : (
         <IncidentList onBack={() => setScreen({ name: 'labs' })} onOpen={open} />
       )
+  } else if (screen.name === 'designs') {
+    view = (
+      <DesignList
+        onBack={() => setScreen(MAP)}
+        onOpen={(id) => {
+          setRun((r) => r + 1)
+          setScreen({ name: 'design', id, run })
+        }}
+      />
+    )
+  } else if (screen.name === 'design') {
+    const m = designs.find((x) => x.id === screen.id)!
+    const LIST: Screen = { name: 'designs' }
+    view = (
+      <DesignPlayer
+        key={screen.run}
+        m={m}
+        onExit={() => setScreen(LIST)}
+        onWin={({ stars, cost, hints }) => {
+          const first = game.clearDesign(m.id, { stars, cost })
+          const xp = designXp(m, first, stars, hints)
+          const res = game.finish({ xp, accuracy: 0 })
+          game.track('labs')
+          setScreen({
+            name: 'result',
+            title: t('{title} holds', { title: m.title }),
+            xp,
+            accuracy: 100,
+            hints,
+            streak: res.streak,
+            streakBefore: res.streakBefore,
+            rankUp: res.rankUp,
+            extra: `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`,
+            then: LIST,
+          })
+        }}
+      />
+    )
   } else if (screen.name === 'sandbox') {
     view = <Sandbox onBack={() => setScreen(MAP)} />
   } else if (screen.name === 'arcade') {
@@ -352,6 +397,8 @@ export default function App() {
           ? `lab-${screen.run}`
           : screen.name === 'incident'
           ? `incident-${screen.run}`
+          : screen.name === 'design'
+          ? `design-${screen.run}`
           : screen.name === 'story'
           ? `story-${screen.panels[0]?.text}`
           : screen.name

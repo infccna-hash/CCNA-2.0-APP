@@ -53,7 +53,7 @@ function freeSpot(sb: Net, kind: Kind) {
   return { x: 50, y: 33 }
 }
 
-type Tool = 'move' | 'cable' | 'delete'
+export type Tool = 'move' | 'cable' | 'delete'
 export interface Term {
   mode: Mode
   lines: (Line | { text: string; tone: 'cmd' })[]
@@ -343,6 +343,10 @@ function Goal(p: { n: number; title: string; brief: string; hint: string; xp: nu
 }
 
 // ---------- Canvas ----------
+type Spot = { x: number; y: number }
+/** A cable (two ends) or a device (one spot) that has failed. */
+export type Dead = [Spot] | [Spot, Spot]
+
 export function Canvas({
   sb,
   sel,
@@ -352,6 +356,7 @@ export function Canvas({
   onTap,
   onMove,
   onCut,
+  dead,
 }: {
   sb: Net
   sel: string | null
@@ -361,6 +366,7 @@ export function Canvas({
   onTap: (id: string) => void
   onMove: (id: string, x: number, y: number) => void
   onCut: (i: number) => void
+  dead?: Dead // what a stress test just broke, drawn where it used to be
 }) {
   const svg = useRef<SVGSVGElement>(null)
   const drag = useRef<{
@@ -506,6 +512,7 @@ export function Canvas({
           </g>
         )
       })}
+      {dead && <DeadMark at={dead} />}
       {at && (
         <circle
           r="1.5"
@@ -518,6 +525,17 @@ export function Canvas({
         />
       )}
     </svg>
+  )
+}
+
+function DeadMark({ at: [a, b] }: { at: Dead }) {
+  const x = b ? (a.x + b.x) / 2 : a.x
+  const y = b ? (a.y + b.y) / 2 : a.y
+  return (
+    <g stroke="var(--color-ember)" pointerEvents="none">
+      {b && <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth="0.6" strokeDasharray="1.6 1.6" />}
+      <path d={`M${x - 2.6} ${y - 2.6}l5.2 5.2m0 -5.2l-5.2 5.2`} strokeWidth="1.1" strokeLinecap="round" className="anim-pop" style={{ transformOrigin: `${x}px ${y}px` }} />
+    </g>
   )
 }
 

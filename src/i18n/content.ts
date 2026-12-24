@@ -1,3 +1,4 @@
+import type { DesignMission } from '../game/design'
 import type { Incident } from '../game/incident'
 import type { Boss, Challenge, CodexNode, DecisionLab, District, Lab, Lesson, Panel } from '../game/types'
 import { getLang, t } from '.'
@@ -85,6 +86,15 @@ export const mapIncident = (i: Incident, f: Tr): Incident => ({
   ticket: i.ticket.map(f),
   faults: i.faults.map((x) => ({ ...x, title: f(x.title), hint: f(x.hint), why: f(x.why) })),
   checks: i.checks.map((c) => ({ ...c, label: f(c.label) })),
+})
+
+export const mapDesign = (m: DesignMission, f: Tr): DesignMission => ({
+  ...m,
+  title: f(m.title),
+  brief: f(m.brief),
+  needs: m.needs.map(f),
+  hints: [f(m.hints[0]), f(m.hints[1]), f(m.hints[2])],
+  review: m.review.map(f),
 })
 
 export const mapDecision = (l: DecisionLab, f: Tr): DecisionLab => ({

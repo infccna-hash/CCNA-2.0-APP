@@ -51,18 +51,21 @@ export function applyCfg(sb: Sandbox, cfgs: Cfg[]): Sandbox {
   return sb
 }
 
-/** The network as designed, before anything is broken. */
-export function healthy(inc: Incident): Sandbox {
+/** Place, cable and configure a prepared network. Device ids are their names. */
+export function buildNet(net: Pick<Incident, 'devices' | 'links' | 'setup'>): Sandbox {
   const sb = emptySandbox()
-  for (const d of inc.devices) sb.devices.push({ ...newDevice(sb, d.kind, d.x, d.y), id: d.name, name: d.name })
+  for (const d of net.devices) sb.devices.push({ ...newDevice(sb, d.kind, d.x, d.y), id: d.name, name: d.name })
   const end = (s: string) => {
     const [dev, port] = s.split(' ')
     return { dev, port }
   }
-  sb.links = inc.links.map(([a, b]) => ({ a: end(a), b: end(b) }))
+  sb.links = net.links.map(([a, b]) => ({ a: end(a), b: end(b) }))
   sb.seq = sb.devices.length + 1
-  return applyCfg(sb, inc.setup)
+  return applyCfg(sb, net.setup)
 }
+
+/** The network as designed, before anything is broken. */
+export const healthy = (inc: Incident): Sandbox => buildNet(inc)
 
 export const breakNet = (inc: Incident, faults: Fault[]) =>
   applyCfg(

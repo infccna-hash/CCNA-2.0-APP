@@ -5,8 +5,8 @@ import { type Kind, type Sandbox, freePort, newDevice } from './model'
 
 export const MAX_DEVICES = 12
 
-export function addDevice(sb: Sandbox, kind: Kind, x: number, y: number): { sb: Sandbox; id?: string } {
-  if (sb.devices.length >= MAX_DEVICES) return { sb }
+export function addDevice(sb: Sandbox, kind: Kind, x: number, y: number, max = MAX_DEVICES): { sb: Sandbox; id?: string } {
+  if (sb.devices.length >= max) return { sb }
   const d = newDevice(sb, kind, x, y)
   return {
     sb: { ...sb, devices: [...sb.devices, d], seq: sb.seq + 1 },

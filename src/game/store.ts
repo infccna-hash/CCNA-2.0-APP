@@ -28,6 +28,12 @@ export interface Save {
   builds: string[] // free-build sandbox goals cleared
   exams: ExamRecord[] // finished mock exams, oldest first
   incidents: Record<string, number> // blackout runs won: best time in seconds
+  designs: Record<string, DesignBest> // design missions won
+}
+
+export interface DesignBest {
+  stars: number // 1-3, most in one win
+  cost: number // cheapest design that held, in credits
 }
 
 /** One finished mock exam. Kept small, because it travels in transfer codes. */
@@ -86,6 +92,7 @@ export const fresh = (): Save => ({
   builds: [],
   exams: [],
   incidents: {},
+  designs: {},
 })
 
 function load(): Save {
@@ -266,6 +273,12 @@ export const game = {
     if (prev === undefined || seconds < prev) set({ ...state, incidents: { ...state.incidents, [id]: seconds } })
     return prev === undefined
   },
+  /** A design held. Keeps the most stars and the lowest cost; returns true on the first win. */
+  clearDesign(id: string, won: DesignBest) {
+    const prev = state.designs[id]
+    set({ ...state, designs: mergeDesigns(state.designs, { [id]: won }) })
+    return prev === undefined
+  },
   setArcadeBest(score: number) {
     if (score > state.arcadeBest) set({ ...state, arcadeBest: score })
   },
@@ -343,6 +356,7 @@ export function mergeSaves(a: Save, b: Save): Save {
     builds: [...new Set([...(a.builds ?? []), ...(b.builds ?? [])])],
     exams: mergeExams(a.exams ?? [], b.exams ?? []),
     incidents: mergeTimes(a.incidents ?? {}, b.incidents ?? {}),
+    designs: mergeDesigns(a.designs ?? {}, b.designs ?? {}),
     review: mergeReview(a.review ?? {}, b.review ?? {}),
     daily: (b.daily?.date ?? '') > (a.daily?.date ?? '') ? b.daily : a.daily,
     streak: streakSrc.streak,
@@ -368,6 +382,16 @@ function mergeBest(a: Record<string, number>, b: Record<string, number>) {
 function mergeTimes(a: Record<string, number>, b: Record<string, number>) {
   const out = { ...a }
   for (const [k, v] of Object.entries(b)) out[k] = Math.min(out[k] ?? v, v)
+  return out
+}
+
+/** Design missions from both: the most stars and the lowest cost, each on its own. */
+function mergeDesigns(a: Record<string, DesignBest>, b: Record<string, DesignBest>) {
+  const out = { ...a }
+  for (const [k, v] of Object.entries(b)) {
+    const o = out[k]
+    out[k] = o ? { stars: Math.max(o.stars, v.stars), cost: Math.min(o.cost, v.cost) } : v
+  }
   return out
 }
 

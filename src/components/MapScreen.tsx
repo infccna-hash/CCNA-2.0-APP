@@ -30,6 +30,7 @@ export function MapScreen({
   onCodex,
   onLabs,
   onSandbox,
+  onDesigns,
   onReview,
   onExam,
 }: {
@@ -43,6 +44,7 @@ export function MapScreen({
   onCodex: () => void
   onLabs: () => void
   onSandbox: () => void
+  onDesigns: () => void
   onReview: () => void
   onExam: () => void
 }) {
@@ -90,6 +92,9 @@ export function MapScreen({
             </button>
             <button onClick={onSandbox} className="neon-btn border-2 border-acid bg-transparent px-4 py-2 text-xs text-acid">
               ✥ {t('Free Build')}
+            </button>
+            <button onClick={onDesigns} className="neon-btn border-2 border-volt bg-volt/10 px-4 py-2 text-xs text-volt">
+              ✎ {t('Design Missions')}
             </button>
             <button
               onClick={onArcade}
