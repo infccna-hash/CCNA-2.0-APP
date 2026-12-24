@@ -299,7 +299,7 @@ function ReportView({
         <p className="mt-2 text-sm text-white/50">
           {t('{n} of {total} right in {time}', { n: r.right, total: r.total, time: clock(session.finishedAt! - session.startedAt) })}
           {unreached > 0 && ` · ${t('{n} not reached', { n: unreached })}`}
-          {fresh && r.right > 0 && ` · +${xpFor(r.right)} XP`}
+          {fresh && r.right > 0 && <> · <bdi dir="ltr">+{xpFor(r.right)} XP</bdi></>}
         </p>
       </div>
 

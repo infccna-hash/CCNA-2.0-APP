@@ -329,7 +329,7 @@ function Goal(p: { n: number; title: string; brief: string; hint: string; xp: nu
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className={`font-display text-xs ${p.cleared ? 'text-acid' : 'text-white'}`}>{p.title}</span>
-            <span className="shrink-0 text-[11px] text-white/40">{p.cleared ? (p.live ? t('working now') : t('cleared')) : `+${p.xp} XP`}</span>
+            <span className="shrink-0 text-[11px] text-white/40">{p.cleared ? (p.live ? t('working now') : t('cleared')) : <bdi dir="ltr">+{p.xp} XP</bdi>}</span>
           </div>
           <p className="mt-0.5 text-white/65">{p.brief}</p>
           <button className="mt-1 text-[11px] text-volt/80 hover:text-volt" onClick={() => setOpen((v) => !v)}>
